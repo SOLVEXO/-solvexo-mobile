@@ -277,19 +277,23 @@ class LuxeChip extends StatelessWidget {
           duration: const Duration(milliseconds: 250),
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: selected ? (dark ? Luxe.goldGradient : Luxe.inkGradient) : null,
             color: selected ? null : cs.surface,
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: selected ? Colors.transparent : cs.outlineVariant),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
-              Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700)),
-            ],
+          // widthFactor 1: size to the content (a Container with `alignment`
+          // would stretch to the full width inside a Wrap).
+          child: Center(
+            widthFactor: 1,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
+                Flexible(child: Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700))),
+              ],
+            ),
           ),
         ),
       ),
