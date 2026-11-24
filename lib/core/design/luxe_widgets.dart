@@ -488,10 +488,16 @@ class LuxeSegmented extends StatelessWidget {
 // ───────────────────────────── Floating dock ─────────────────────────────
 
 class LuxeDockItem {
-  const LuxeDockItem({required this.icon, required this.activeIcon, required this.label, this.badge = 0});
+  const LuxeDockItem({this.icon, this.activeIcon, this.svgAsset, this.activeSvgAsset, required this.label, this.badge = 0})
+      : assert(icon != null || svgAsset != null, 'Provide an IconData or an SVG asset');
 
-  final IconData icon;
-  final IconData activeIcon;
+  final IconData? icon;
+  final IconData? activeIcon;
+
+  /// Optional SVG asset; when set it replaces [icon] and is tinted with the
+  /// dock colour for the current state.
+  final String? svgAsset;
+  final String? activeSvgAsset;
   final String label;
   final int badge;
 }
@@ -598,7 +604,14 @@ class _DockTile extends StatelessWidget {
     Widget icon = AnimatedScale(
       scale: selected ? 1.1 : 1,
       duration: const Duration(milliseconds: 300),
-      child: Icon(selected ? item.activeIcon : item.icon, size: 23, color: color),
+      child: item.svgAsset != null
+          ? SvgPicture.asset(
+              (selected ? item.activeSvgAsset : null) ?? item.svgAsset!,
+              width: 23,
+              height: 23,
+              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            )
+          : Icon(selected ? (item.activeIcon ?? item.icon) : item.icon, size: 23, color: color),
     );
     if (item.badge > 0) {
       icon = Badge(
