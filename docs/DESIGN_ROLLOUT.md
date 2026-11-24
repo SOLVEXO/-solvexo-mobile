@@ -18,12 +18,12 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## Auth (dark)
 | HTML id | Flutter module | Status |
 |---|---|---|
-| role | (new: choose Buyer/Seller before signup; today `welcome`) | TODO |
-| login | `login` (+ `auth_tabs`) | TODO |
-| signup | `signup` | TODO |
-| otp | `otp` | TODO |
-| forgot / reset | `forget_password`, `reset_password`, `new_password` | TODO |
-| maint | `maintenance` | TODO |
+| role | (new: choose Buyer/Seller before signup; today `welcome` = seller-only landing, restyled; chooser itself waits for a product decision) | TODO |
+| login | `login` (+ `auth_tabs`) | DONE |
+| signup | `signup` | DONE |
+| otp | `otp` | DONE |
+| forgot / reset | `forget_password`, `reset_password`, `new_password` | DONE |
+| maint | `maintenance` | DONE |
 
 ## Buyer
 | HTML id | Flutter module | Status |

@@ -1,6 +1,10 @@
 import 'package:book_store_app/app/services/maintenance_service.dart';
+import 'package:book_store_app/core/design/edudeen_logo.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -14,63 +18,66 @@ class MaintenanceView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ends = state.endsAt;
-    return Material(
-      color: theme.colorScheme.surface,
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(BaseSpacing.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.construction_rounded,
-                        size: 44, color: theme.colorScheme.primary),
-                  ),
-                  const SizedBox(height: BaseSpacing.lg),
-                  Text(
-                    state.title?.isNotEmpty == true
-                        ? state.title!
-                        : 'We’ll be right back'.tr,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: BaseSpacing.sm),
-                  Text(
-                    state.message?.isNotEmpty == true
-                        ? state.message!
-                        : 'Edudeen is being updated. Please check back shortly.'.tr,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (ends != null) ...[
-                    const SizedBox(height: BaseSpacing.md),
-                    Chip(
-                      avatar: const Icon(Icons.schedule_rounded, size: 18),
-                      label: Text(
-                        '${'Expected back'.tr}: ${DateFormat('d MMM, h:mm a').format(ends)}',
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Material(
+        color: Luxe.midnight,
+        child: LuxeNightBackdrop(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(BaseSpacing.xl),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const LuxeRise(child: EdudeenLogoTile(size: 96, radius: 30)),
+                      const SizedBox(height: BaseSpacing.lg),
+                      LuxeRise(
+                        order: 1,
+                        child: Text(
+                          state.title?.isNotEmpty == true ? state.title! : 'We’ll be right back'.tr,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: BaseSpacing.xl),
-                  FilledButton.icon(
-                    onPressed: MaintenanceService.to.check,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text('Try again'.tr),
+                      const SizedBox(height: BaseSpacing.sm),
+                      LuxeRise(
+                        order: 1,
+                        child: Text(
+                          state.message?.isNotEmpty == true
+                              ? state.message!
+                              : 'Edudeen is being updated. Please check back shortly.'.tr,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 15, height: 1.5),
+                        ),
+                      ),
+                      if (ends != null) ...[
+                        const SizedBox(height: BaseSpacing.md),
+                        LuxeRise(
+                          order: 2,
+                          child: LuxeBadge(
+                            '${'Expected back'.tr}: ${DateFormat('d MMM, h:mm a').format(ends)}',
+                            dark: true,
+                            icon: Icons.schedule_rounded,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: BaseSpacing.xl),
+                      LuxeRise(
+                        order: 3,
+                        child: LuxeButton(
+                          label: 'Try again'.tr,
+                          icon: Icons.refresh_rounded,
+                          expand: false,
+                          onPressed: MaintenanceService.to.check,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
