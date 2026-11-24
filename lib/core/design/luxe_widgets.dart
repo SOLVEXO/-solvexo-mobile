@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/edudeen_logo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// Shared "Luxe" building blocks. Screens should use these instead of
@@ -240,6 +242,7 @@ class LuxeField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         errorText: errorText,
+        errorStyle: dark ? const TextStyle(color: Color(0xFFFF9C94), fontWeight: FontWeight.w600) : null,
         counterText: '',
         suffixIcon: suffix,
         filled: true,
@@ -634,6 +637,172 @@ class _DockTile extends StatelessWidget {
           style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
         ),
       ],
+    );
+  }
+}
+
+
+// ───────────────────────────── Motion ─────────────────────────────
+
+/// Fade + rise on first paint. Siblings pass an increasing [order] so they
+/// stagger by 45 ms (capped, total stays under 600 ms). Skipped when the
+/// system asks to reduce motion.
+class LuxeRise extends StatefulWidget {
+  const LuxeRise({super.key, required this.child, this.order = 0});
+
+  final Widget child;
+  final int order;
+
+  @override
+  State<LuxeRise> createState() => _LuxeRiseState();
+}
+
+class _LuxeRiseState extends State<LuxeRise> with SingleTickerProviderStateMixin {
+  static const int _baseMs = 400;
+  late final int _delayMs = (widget.order * 45).clamp(0, 180);
+  late final AnimationController _c = AnimationController(vsync: this, duration: Duration(milliseconds: _baseMs + _delayMs));
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(_delayMs / (_baseMs + _delayMs), 1, curve: Curves.easeOutCubic),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _t,
+      child: widget.child,
+      builder: (_, child) => Opacity(
+        opacity: _t.value,
+        child: Transform.translate(offset: Offset(0, 16 * (1 - _t.value)), child: child),
+      ),
+    );
+  }
+}
+
+// ───────────────────────────── Auth scaffold ─────────────────────────────
+
+/// Shared frame of the dark auth screens: night backdrop, logo tile, optional
+/// back button, serif title + subtitle, then [children] in a scroll view.
+/// RTL-safe (directional paddings and a direction-aware back arrow).
+class LuxeAuthScaffold extends StatelessWidget {
+  const LuxeAuthScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.children,
+    this.showBack = true,
+    this.onBack,
+    this.titleWidget,
+    this.subtitleWidget,
+    this.scrollKey,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+  final bool showBack;
+  final VoidCallback? onBack;
+
+  /// Replaces the title text (e.g. an animated switcher).
+  final Widget? titleWidget;
+  final Widget? subtitleWidget;
+  final Key? scrollKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = showBack && Navigator.of(context).canPop();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Luxe.midnight,
+        body: LuxeNightBackdrop(
+          child: SafeArea(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: SingleChildScrollView(
+                key: scrollKey,
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LuxeRise(
+                      child: Row(
+                        children: [
+                          const EdudeenLogoTile(size: 56, radius: 18),
+                          const Spacer(),
+                          if (canPop)
+                            Semantics(
+                              button: true,
+                              label: MaterialLocalizations.of(context).backButtonTooltip,
+                              child: GestureDetector(
+                                onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: .08),
+                                    borderRadius: BorderRadius.circular(15),
+                                    border: Border.all(color: Colors.white.withValues(alpha: .14)),
+                                  ),
+                                  child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    LuxeRise(
+                      order: 1,
+                      child: titleWidget ??
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontFamily: Luxe.serif,
+                              fontSize: 34,
+                              height: 1.15,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                    ),
+                    if (subtitle != null || subtitleWidget != null) ...[
+                      const SizedBox(height: 8),
+                      LuxeRise(
+                        order: 1,
+                        child: subtitleWidget ?? Text(subtitle!, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 15, height: 1.45)),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    ...children,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

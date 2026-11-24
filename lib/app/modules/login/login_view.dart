@@ -1,146 +1,118 @@
 import 'package:book_store_app/app/components/auth_or_row.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/components/social_sign_in_row.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/auth/controller/auth_controller.dart';
+import 'package:book_store_app/app/modules/login/controller/auth_tabs_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Login form (dark Luxe). Embedded in `AuthTabsView`, which owns the scroll
+/// view, so this is a plain column.
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
-    return SingleChildScrollView(
-      key: const PageStorageKey("signin"),
-      padding: EdgeInsets.symmetric(vertical: BaseSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Form ─────────────────────────────────────────────────────────
-          Form(
-            key: authController.loginFormKey,
-            child: Column(
-              children: [
-                _LabeledField(
-                  label: 'Phone or email',
-                  child: CustomTextField(
-                    prefixIcon: SvgIcon(
-                      assetName: AppIcons.emailIcon,
-                      color: AppColors.gray600,
-                    ),
-                    controller: authController.loginEmailController,
-                    hintText: 'Enter your phone or email.',
-                    isborder: true,
-                    fillColor: AppColors.white,
-                    filled: true,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: authController.validateEmail,
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Form(
+          key: authController.loginFormKey,
+          child: Column(
+            children: [
+              LuxeRise(
+                order: 3,
+                child: LuxeField(
+                  dark: true,
+                  label: 'Phone or email'.tr,
+                  controller: authController.loginEmailController,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.username],
+                  validator: authController.validateEmail,
                 ),
-
-                SizedBox(height: BaseSpacing.sm),
-
-                _LabeledField(
-                  label: 'Password',
-                  child: Obx(
-                    () => CustomTextField(
-                      hintText: '* * * * *',
-                      prefixIcon: SvgIcon(
-                        assetName: AppIcons.lockPassword,
-                        color: AppColors.gray600,
-                      ),
-                      isborder: true,
-                      fillColor: AppColors.white,
-                      filled: true,
-                      controller: authController.loginPasswordController,
-                      obscureText: !authController.isPasswordVisible.value,
-                      validator: authController.validatePassword,
-                      suffixIcon: SvgIcon(
-                        assetName: authController.isPasswordVisible.value
-                            ? AppIcons.hidePassword
-                            : AppIcons.showPassword,
-                        color: AppColors.grey,
+              ),
+              const SizedBox(height: 14),
+              LuxeRise(
+                order: 4,
+                child: Obx(
+                  () => LuxeField(
+                    dark: true,
+                    label: 'Password'.tr,
+                    controller: authController.loginPasswordController,
+                    obscure: !authController.isPasswordVisible.value,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    validator: authController.validatePassword,
+                    suffix: IconButton(
+                      tooltip: (authController.isPasswordVisible.value ? 'Hide password' : 'Show password').tr,
+                      onPressed: authController.togglePasswordVisibility,
+                      icon: Icon(
+                        authController.isPasswordVisible.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                        color: Luxe.mutedOnDark,
                         size: 22,
-                        onTap: authController.togglePasswordVisibility,
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldLight),
+            onPressed: () => Get.toNamed(Routes.forgetPasswordView),
+            child: Text('Forgot password?'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ),
+        const SizedBox(height: 4),
+        LuxeRise(
+          order: 4,
+          child: Obx(
+            () => LuxeButton(
+              label: (authController.isLoading.value ? 'Signing In…' : 'Log in').tr,
+              trailing: Icons.chevron_right_rounded,
+              loading: authController.isLoading.value,
+              onPressed: authController.isLoading.value ? null : authController.login,
             ),
           ),
-
-          // ── Forgot password ───────────────────────────────────────────────
-          Align(
-            alignment: Alignment.centerRight,
-            child: GhostButton(
-              label: 'Forgot password?',
-              onPressed: () => Get.toNamed(Routes.forgetPasswordView),
-            ),
-          ),
-
-          // ── Login button ──────────────────────────────────────────────────
-          Obx(
-            () => PrimaryButton(
-              label: authController.isLoading.value ? 'Signing In…' : 'Log in',
-              isLoading: authController.isLoading.value,
-              onPressed: authController.isLoading.value
-                  ? null
-                  : authController.login,
-            ),
-          ),
-
-          SizedBox(height: BaseSpacing.lg),
-
-          // ── Divider ───────────────────────────────────────────────────────
-          const AuthOrRow(label: 'or continue with'),
-
-          SizedBox(height: BaseSpacing.md),
-
-          // ── Social buttons ──────────────────────────────────────────────
-          Obx(
+        ),
+        const SizedBox(height: 26),
+        LuxeRise(order: 4, child: const AuthOrRow(label: 'or continue with', dark: true)),
+        const SizedBox(height: 18),
+        LuxeRise(
+          order: 4,
+          child: Obx(
             () => SocialSignInRow(
+              dark: true,
               onGoogle: authController.signInWithGoogle,
               onApple: authController.signInWithApple,
               isBusy: authController.isSocialLoading.value,
               activeProvider: authController.activeSocialProvider.value,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Label-above field, matching the flat marketplace form style ─────────────
-
-class _LabeledField extends StatelessWidget {
-  const _LabeledField({required this.label, required this.child});
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomText(
-          text: label,
-          color: AppColors.black2,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
         ),
-        SizedBox(height: BaseSpacing.xxs + 2),
-        child,
+        const SizedBox(height: 18),
+        Center(
+          child: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: () => Get.find<AuthTabsController>().switchTab(1),
+            child: Text.rich(
+              TextSpan(
+                text: '${'New here?'.tr} ',
+                style: const TextStyle(color: Luxe.mutedOnDark),
+                children: [
+                  TextSpan(text: 'Create account'.tr, style: const TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w800)),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
