@@ -24,11 +24,24 @@ class BaseTypography {
         letterSpacing: size >= 24 ? -0.4 : 0,
       );
 
-  static TextStyle displayLarge({Color? color}) => _s(34, FontWeight.w800, height: 1.15, color: color);
-  static TextStyle displayMedium({Color? color}) => _s(28, FontWeight.w800, height: 1.2, color: color);
+  /// Luxe display serif (Fraunces, bundled) for titles and big numbers.
+  static const String displayFamily = 'Fraunces';
 
-  static TextStyle headlineLarge({Color? color}) => _s(24, FontWeight.w700, height: 1.25, color: color);
-  static TextStyle headlineMedium({Color? color}) => _s(20, FontWeight.w700, height: 1.3, color: color);
+  static TextStyle _d(double size, {double? height, Color? color}) => TextStyle(
+        fontFamily: displayFamily,
+        fontFamilyFallback: const [urduFontFamily],
+        fontSize: size,
+        fontWeight: FontWeight.w600,
+        height: height,
+        color: color ?? BaseColors.onSurfaceLight,
+        letterSpacing: -0.3,
+      );
+
+  static TextStyle displayLarge({Color? color}) => _d(38, height: 1.08, color: color);
+  static TextStyle displayMedium({Color? color}) => _d(30, height: 1.12, color: color);
+
+  static TextStyle headlineLarge({Color? color}) => _d(27, height: 1.15, color: color);
+  static TextStyle headlineMedium({Color? color}) => _d(22, height: 1.2, color: color);
   static TextStyle headlineSmall({Color? color}) => _s(18, FontWeight.w600, height: 1.3, color: color);
 
   static TextStyle titleLarge({Color? color}) => _s(17, FontWeight.w600, height: 1.3, color: color);

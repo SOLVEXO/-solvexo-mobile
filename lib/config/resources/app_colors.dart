@@ -7,14 +7,14 @@ class AppColors {
     end: Alignment.centerRight,
   );
   // EduDeen brand blue (from Edudeen-Logo icon mark)
-  static const Color primaryColor = Color(0xFF3474B9);
-  static const Color primaryColorLight = Color.fromARGB(179, 82, 148, 205);
+  static const Color primaryColor = Color(0xFF144474); // brand navy (app icon)
+  static const Color primaryColorLight = Color.fromARGB(179, 31, 90, 156);
   // EduDeen brand green ("Your partner in Tarbiyyah" tag)
   static const Color secondryColor = Color(0xFF72BE45);
   static const Color secondryColorLight = Color.fromARGB(179, 114, 190, 69);
   // EduDeen brand gold (minaret/crescent)
-  static const Color accentColor = Color(0xFF3474B9);
-  static const Color lightgradianColor = Color.fromARGB(69, 52, 116, 185);
+  static const Color accentColor = Color(0xFF1F5A9C);
+  static const Color lightgradianColor = Color.fromARGB(69, 20, 68, 116);
   static const Color white = Color(0xFFFFFFFF);
   static const Color white2 = Color(0xFFF0F0F0);
   static const Color background = Color.fromARGB(242, 249, 249, 249);
