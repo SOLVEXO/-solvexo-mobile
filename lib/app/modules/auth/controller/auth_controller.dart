@@ -352,6 +352,9 @@ class AuthController extends BaseController {
     currentUser.value = null;
 
     await _authRepository.logout();
+    // Home / Account read the permanent ProfileController: clear it so the
+    // previous buyer's name (and personal rails) never show to a guest.
+    ProfileController.onSessionChanged(null);
     // Logout returns to guest-mode Home, not a login wall.
     Get.offAllNamed(Routes.mainHome);
     ToastUtil.showToast('Logged out successfully');
