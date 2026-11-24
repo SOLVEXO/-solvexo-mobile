@@ -49,7 +49,6 @@ class AppTranslations extends Translations {
 
     // Splash / onboarding
     'Skip': 'چھوڑیں',
-    'Next': 'آگے',
     'Get started': 'شروع کریں',
     'Knowledge · Beautifully Delivered': 'علم · خوبصورتی سے',
 

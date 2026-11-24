@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Shared "Luxe" building blocks. Screens should use these instead of
 /// hand-styled containers so the whole app stays consistent
