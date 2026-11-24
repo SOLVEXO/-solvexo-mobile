@@ -148,7 +148,7 @@ class _ProductGrid extends StatelessWidget {
             totalWidth - TrendingProductsView._gridHPad * 2;
         final double cellWidth =
             (gridWidth - TrendingProductsView._crossGap * (cols - 1)) / cols;
-        final double cellHeight = cellWidth * 1.55;
+        final double cellHeight = cellWidth * 1.68;
 
         return Padding(
           padding: const EdgeInsets.symmetric(

@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/home/widgets/icon_badge.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_animations.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -73,13 +72,15 @@ class AppSearchField extends StatelessWidget {
       ),
       builder: (hintController) {
         hintController.syncHints(rotatingHints);
+        final cs = Theme.of(context).colorScheme;
         return Container(
-          height: 50,
-          padding: EdgeInsets.symmetric(horizontal: 5),
+          height: 56,
+          padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 0),
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-            border: Border.all(color: AppColors.primaryColor, width: 0.2),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: cs.outlineVariant),
+            boxShadow: Luxe.shadowSoft(Theme.of(context).brightness == Brightness.dark),
           ),
           child: Row(
             children: [
@@ -87,7 +88,7 @@ class AppSearchField extends StatelessWidget {
               SizedBox(width: BaseSpacing.xs),
               Expanded(
                 child: Stack(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   children: [
                     CustomTextField(
                       controller: controller,
@@ -122,9 +123,9 @@ class AppSearchField extends StatelessWidget {
                             child: CustomText(
                               key: ValueKey(hintController.currentHint),
                               text: hintController.currentHint,
-                              color: AppColors.iosGrey,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              color: cs.onSurfaceVariant,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                             ),

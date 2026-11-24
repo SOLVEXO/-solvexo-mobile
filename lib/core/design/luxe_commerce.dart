@@ -1,0 +1,373 @@
+import 'package:book_store_app/app/components/common_image_view.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:flutter/material.dart';
+
+/// Commerce building blocks shared by the buyer screens (cards, covers,
+/// chips, hero). Colours come from the theme / Luxe tokens, never from a
+/// hard-coded surface colour, so dark mode is a theme switch away.
+
+const List<List<Color>> _coverPalettes = [
+  [Color(0xFF1F5A9C), Color(0xFF0A2342)],
+  [Color(0xFF6D28D9), Color(0xFF2E1065)],
+  [Color(0xFF15803D), Color(0xFF052E16)],
+  [Color(0xFFC2410C), Color(0xFF431407)],
+  [Color(0xFFBE185D), Color(0xFF4A0D2B)],
+  [Color(0xFF0F766E), Color(0xFF042F2E)],
+];
+
+/// A product cover. [style] 'book' adds a spine and soft sheen, anything else
+/// is flat. With no image it paints a gradient cover with the [title] in the
+/// display serif, so a product without a photo still looks intentional.
+class LuxeProductCover extends StatelessWidget {
+  const LuxeProductCover({super.key, required this.title, this.imageUrl, this.style, this.radius = 16});
+
+  final String title;
+  final String? imageUrl;
+  final String? style;
+  final double radius;
+
+  bool get _book => style == 'book';
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
+    final palette = _coverPalettes[title.hashCode.abs() % _coverPalettes.length];
+    final br = BorderRadiusDirectional.only(
+      topStart: Radius.circular(_book ? 6 : radius),
+      bottomStart: Radius.circular(_book ? 6 : radius),
+      topEnd: Radius.circular(radius),
+      bottomEnd: Radius.circular(radius),
+    );
+    final cover = ClipRRect(
+      borderRadius: br,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (hasImage)
+            CommonImageView(url: imageUrl, fit: BoxFit.cover, width: double.infinity, height: double.infinity)
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: palette),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Align(
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: Text(
+                    title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 16, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          if (_book) ...[
+            // Spine: a dark band with a bright hinge line, mirrored in RTL.
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 9,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.centerStart,
+                    end: AlignmentDirectional.centerEnd,
+                    colors: [Colors.black.withValues(alpha: .38), Colors.white.withValues(alpha: .22), Colors.transparent],
+                    stops: const [0, .55, 1],
+                  ),
+                ),
+              ),
+            ),
+            // Soft sheen across the cover.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Colors.white.withValues(alpha: .14), Colors.transparent, Colors.black.withValues(alpha: .12)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: br,
+        boxShadow: _book
+            ? [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 16, offset: const Offset(3, 8), spreadRadius: -6)]
+            : null,
+      ),
+      child: cover,
+    );
+  }
+}
+
+/// Grid/rail product card. Everything shown is passed in already formatted
+/// (prices come from the server and are formatted by the caller); the card
+/// never computes money. [ratingCount] below 1 hides the rating.
+class LuxeProductCard extends StatelessWidget {
+  const LuxeProductCard({
+    super.key,
+    required this.title,
+    required this.priceText,
+    this.imageUrl,
+    this.coverStyle,
+    this.compareAtText,
+    this.subtitle,
+    this.badge,
+    this.rating = 0,
+    this.ratingCount = 0,
+    this.heart,
+    this.onAddToCart,
+    this.onTap,
+    this.verified = false,
+  });
+
+  final String title;
+  final String priceText;
+  final String? imageUrl;
+  final String? coverStyle;
+  final String? compareAtText;
+  final String? subtitle;
+  final String? badge;
+  final double rating;
+  final int ratingCount;
+  final Widget? heart;
+  final VoidCallback? onAddToCart;
+  final VoidCallback? onTap;
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: .6)),
+            boxShadow: Luxe.shadowSoft(dark),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(child: LuxeProductCover(title: title, imageUrl: imageUrl, style: coverStyle)),
+                    if (badge != null)
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
+                          child: Text(badge!, style: const TextStyle(color: Luxe.onGold, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    if (heart != null) PositionedDirectional(top: 4, end: 4, child: heart!),
+                    if (onAddToCart != null)
+                      PositionedDirectional(
+                        bottom: 6,
+                        end: 6,
+                        child: Semantics(
+                          button: true,
+                          label: 'Add to cart',
+                          child: GestureDetector(
+                            onTap: onAddToCart,
+                            behavior: HitTestBehavior.opaque,
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Center(
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    gradient: Luxe.inkGradient,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .3), blurRadius: 10, offset: const Offset(0, 4))],
+                                  ),
+                                  child: const Icon(Icons.add_shopping_cart_rounded, size: 17, color: Colors.white),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Flexible(child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant))),
+                    if (verified) ...[const SizedBox(width: 3), Icon(Icons.verified_rounded, size: 12, color: Luxe.royal)],
+                  ],
+                ),
+              ],
+              const SizedBox(height: 4),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                children: [
+                  Text(priceText, style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  if (compareAtText != null)
+                    Text(compareAtText!, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
+                ],
+              ),
+              if (ratingCount >= 1) ...[
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    const Icon(Icons.star_rounded, size: 13, color: Luxe.gold),
+                    const SizedBox(width: 2),
+                    Text(rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Selectable pill (filters, child picker, store tabs). Min height 44.
+class LuxeChip extends StatelessWidget {
+  const LuxeChip({super.key, required this.label, required this.selected, this.onTap, this.icon});
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fg = selected ? (dark ? Luxe.onGold : Colors.white) : cs.onSurface;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: selected ? (dark ? Luxe.goldGradient : Luxe.inkGradient) : null,
+            color: selected ? null : cs.surface,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: selected ? Colors.transparent : cs.outlineVariant),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
+              Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A thin progress bar that fills on first paint (250-600 ms). [value] is
+/// 0..1. Only for non-money values (progress, ratings, stock).
+class LuxeProgressBar extends StatelessWidget {
+  const LuxeProgressBar({super.key, required this.value, this.height = 8});
+
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        height: height,
+        color: cs.outlineVariant.withValues(alpha: .6),
+        alignment: AlignmentDirectional.centerStart,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: value.clamp(0, 1)),
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, __) => FractionallySizedBox(
+            widthFactor: v,
+            child: DecoratedBox(decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99))),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Navy hero surface with soft glows, for sale / premium / course banners.
+class LuxeHeroCard extends StatelessWidget {
+  const LuxeHeroCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = 26, this.backgroundImage});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final String? backgroundImage;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: Luxe.heroGradient,
+          boxShadow: Luxe.shadowSoft(false),
+        ),
+        child: Stack(
+          children: [
+            if (backgroundImage != null && backgroundImage!.isNotEmpty)
+              Positioned.fill(
+                child: Opacity(opacity: .28, child: CommonImageView(url: backgroundImage, fit: BoxFit.cover, width: double.infinity, height: double.infinity)),
+              ),
+            PositionedDirectional(
+              end: -40,
+              top: -40,
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Luxe.gold.withValues(alpha: .3), Luxe.gold.withValues(alpha: 0)]),
+                ),
+              ),
+            ),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      ),
+    );
+  }
+}

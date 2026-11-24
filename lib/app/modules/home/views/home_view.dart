@@ -28,11 +28,13 @@ import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/base/base_view.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/children/views/for_your_child_rail.dart';
 import 'package:flutter/material.dart';
+import 'package:book_store_app/app/modules/home/widgets/continue_learning_card.dart';
+import 'package:book_store_app/app/modules/home/widgets/premium_banner.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:get/get.dart';
 
 class HomeView extends BaseView<HomeController> {
@@ -83,8 +85,9 @@ class HomeView extends BaseView<HomeController> {
     return Get.find<NetworkController>();
   }
 
+  // Theme background (ivory in light) so the cards read as raised surfaces.
   @override
-  Color? get backgroundColor => AppColors.white;
+  Color? get backgroundColor => null;
 
   // `BaseView`'s default `SafeArea` reserves bottom padding matching the
   // floating bottom-nav bar's full height (Scaffold.extendBody feeds that
@@ -143,17 +146,19 @@ class HomeView extends BaseView<HomeController> {
                           onDismiss: controller.dismissAnnouncement,
                         ),
                       ),
-                      SizedBox(height: BaseSpacing.sm),
-                      const HomeSearchFilterRow(),
-                      // ── Greeting ──────────────────────────────────────────
+                      // ── Greeting (real name, or a neutral welcome) ────────
                       const HomeGreetingHeader(),
+                      const HomeSearchFilterRow(),
+                      SizedBox(height: BaseSpacing.md),
 
-                      // ── Active marketing campaigns ─────────────────────────
+                      // ── Mega Sale hero: live campaigns only ───────────────
                       CampaignsSection(),
-                      SizedBox(height: BaseSpacing.xs),
 
                       // ── For your child (B4) ────────────────────────────────
                       const ForYourChildRail(),
+
+                      // ── Continue learning: a started course only ──────────
+                      const ContinueLearningCard(),
 
                       // ── Platform trust stats ──────────────────────────────
                       PlatformStatsStrip(),
@@ -168,6 +173,10 @@ class HomeView extends BaseView<HomeController> {
                       // ── Browse by Category ───────────────────────────────
                       const HomeSectionHeader(title: 'Browse by Category'),
                       CategoriesGrid(),
+
+                      // ── Premium ───────────────────────────────────────────
+                      const PremiumBanner(),
+                      SizedBox(height: BaseSpacing.md),
 
                       // SizedBox(height: BaseSpacing.sm),
 
@@ -331,15 +340,13 @@ class _ProductsSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimen.allPadding,
                     ),
-                    child: OutlineButton(
-                      onPressed: isFetching
-                          ? null
-                          : controller.loadMoreProducts,
-                      isLoading: isFetching,
-                      label: 'Load More',
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      expand: false,
-                      compact: true,
+                    child: LuxeButton(
+                      style: LuxeButtonStyle.ghost,
+                      height: 48,
+                      onPressed: isFetching ? null : controller.loadMoreProducts,
+                      loading: isFetching,
+                      label: 'Load More'.tr,
+                      icon: Icons.keyboard_arrow_down_rounded,
                     ),
                   )
                 else

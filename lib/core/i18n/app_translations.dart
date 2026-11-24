@@ -101,6 +101,24 @@ class AppTranslations extends Translations {
     'Get Started': 'شروع کریں',
     'By continuing you agree to our Terms & Privacy Policy': 'جاری رکھ کر آپ ہماری شرائط اور پرائیویسی پالیسی سے اتفاق کرتے ہیں',
 
+    // Home (Luxe)
+    'by': 'از',
+    'See All': 'سب دیکھیں',
+    'Welcome': 'خوش آمدید',
+    'Good morning': 'صبح بخیر',
+    'Good afternoon': 'سہ پہر بخیر',
+    'Good evening': 'شام بخیر',
+    'FOR YOUR CHILD': 'آپ کے بچے کے لیے',
+    'CONTINUE LEARNING': 'سیکھنا جاری رکھیں',
+    'Unlock member prices and more': 'ممبر قیمتیں اور مزید حاصل کریں',
+    'MEGA SALE': 'میگا سیل',
+    'stores': 'اسٹورز',
+    'Deal ended': 'ڈیل ختم',
+    'Browse by Category': 'زمرے کے مطابق دیکھیں',
+    'Top Stores': 'ٹاپ اسٹورز',
+    'Trending near you': 'آپ کے قریب ٹرینڈنگ',
+    'What buyers say': 'خریدار کیا کہتے ہیں',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

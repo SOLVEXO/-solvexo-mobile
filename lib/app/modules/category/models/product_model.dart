@@ -201,6 +201,10 @@ class ProductModel {
   final String? storeLogo;
   final int storeFollowersCount;
 
+  /// Card style the seller chose: 'book' (cover with a spine) or 'flat'.
+  /// Null when the API does not send it.
+  final String? coverStyle;
+
   // Analytics fields
   final int viewCount;
   final int wishlistCount;
@@ -243,6 +247,7 @@ class ProductModel {
     this.storeName,
     this.storeLogo,
     this.storeFollowersCount = 0,
+    this.coverStyle,
     this.activeCampaign,
   });
 
@@ -295,6 +300,7 @@ class ProductModel {
       storeName: json['storeName'] as String?,
       storeLogo: json['storeLogo'] as String?,
       storeFollowersCount: json['storeFollowersCount'] as int? ?? 0,
+      coverStyle: json['coverStyle']?.toString(),
       activeCampaign: json['activeCampaign'] is Map
           ? ActiveCampaign.fromJson(json['activeCampaign'] as Map<String, dynamic>)
           : null,
@@ -315,6 +321,7 @@ class ProductModel {
       'wishlistCount': wishlistCount,
       'purchaseCount': purchaseCount,
       'averageRating': averageRating,
+      if (coverStyle != null) 'coverStyle': coverStyle,
       'totalRatings': totalRatings,
       'status': status,
       'createdAt': createdAt.toIso8601String(),

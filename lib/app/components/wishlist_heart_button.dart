@@ -1,6 +1,5 @@
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -24,34 +23,45 @@ class WishlistHeartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HomeController>();
-    return Obx(
-      () => GestureDetector(
-        onTap: () => controller.addorRemoveWishList(productId, variantId),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: AppColors.white.withOpacity(0.9),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(5),
-              topRight: Radius.circular(5),
-              bottomRight: Radius.circular(5),
+    final cs = Theme.of(context).colorScheme;
+    return Obx(() {
+      final fav = controller.isFavourite(productId);
+      // 44 px tap target around a 34 px glass circle.
+      return Semantics(
+        button: true,
+        toggled: fav,
+        label: 'Wishlist',
+        child: GestureDetector(
+          onTap: () => controller.addorRemoveWishList(productId, variantId),
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: size + 10,
+            height: size + 10,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: size + 6,
+                height: size + 6,
+                decoration: BoxDecoration(
+                  color: cs.surface.withValues(alpha: .9),
+                  shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 8, offset: const Offset(0, 3))],
+                ),
+                alignment: Alignment.center,
+                child: AnimatedScale(
+                  scale: fav ? 1.12 : 1,
+                  duration: const Duration(milliseconds: 250),
+                  child: SvgIcon(
+                    assetName: fav ? AppIcons.heartFill : AppIcons.heartIcon,
+                    size: (size + 6) * .48,
+                    color: fav ? const Color(0xFFDE4560) : cs.onSurface,
+                  ),
+                ),
+              ),
             ),
-            border: Border.all(
-              color: AppColors.primaryColor.withOpacity(0.5),
-              width: 1,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: SvgIcon(
-            assetName: controller.isFavourite(productId)
-                ? AppIcons.heartFill
-                : AppIcons.heartIcon,
-            size: size * 13 / 28,
-            color: AppColors.primaryColor,
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

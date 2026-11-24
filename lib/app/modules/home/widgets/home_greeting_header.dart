@@ -1,16 +1,12 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/home/widgets/currency_selector.dart';
 import 'package:book_store_app/app/modules/home/widgets/icon_badge.dart';
 import 'package:book_store_app/app/modules/messaging/controllers/messaging_badge_controller.dart';
 import 'package:book_store_app/app/modules/notifications/controllers/notifications_badge_controller.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/edudeen_logo.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -36,88 +32,76 @@ class HomeGreetingHeader extends StatelessWidget {
     final messagingBadge = Get.put(MessagingBadgeController());
     final notificationsBadge = Get.put(NotificationsBadgeController());
 
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        BaseSpacing.md,
-        BaseSpacing.sm,
-        BaseSpacing.md,
-        BaseSpacing.xs,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 20, 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Obx(() {
               final user = profileController.user.value;
-              final name = (user?.name.trim().isNotEmpty ?? false)
-                  ? user!.name.trim()
-                  : 'Guest';
+              final named = user?.name.trim().isNotEmpty ?? false;
+              final name = named ? user!.name.trim() : 'Welcome'.tr;
               final address = user?.address?.trim();
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              return Row(
                 children: [
-                  CustomText(
-                    text: _timeGreeting,
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
+                  // Avatar: the buyer's initial, or the logo for a guest.
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: Luxe.goldGradient,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: Luxe.shadowGold,
+                    ),
+                    alignment: Alignment.center,
+                    child: named
+                        ? Text(name.characters.first.toUpperCase(),
+                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w800, color: Luxe.onGold))
+                        : const EdudeenLogo(size: 28),
                   ),
-                  CustomText(
-                    text: name,
-                    color: AppColors.black2,
-                    fontFamily: AppTextStyles.headingFontFamily,
-                    fontSize: AppFontSize.regular,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  if (address != null && address.isNotEmpty) ...[
-                    SizedBox(height: BaseSpacing.xxs / 2),
-                    Row(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SvgIcon(
-                          assetName: AppIcons.locationIcon,
-                          size: 14,
-                          color: AppColors.gray600,
+                        Text(_timeGreeting.tr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface),
                         ),
-                        SizedBox(width: BaseSpacing.xxs / 2),
-                        Expanded(
-                          child: CustomText(
-                            text: address,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            color: AppColors.gray600,
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
+                        if (address != null && address.isNotEmpty)
+                          Row(
+                            children: [
+                              Icon(Icons.location_on_outlined, size: 13, color: cs.onSurfaceVariant),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                              ),
+                            ],
                           ),
-                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ],
               );
             }),
           ),
-          SizedBox(width: BaseSpacing.sm),
+          const SizedBox(width: 8),
           const CurrencySelector(),
-          SizedBox(width: BaseSpacing.xs),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: () => Get.toNamed(Routes.messagesView),
-            child: Obx(
-              () => IconBadge(
-                icon: AppIcons.messageIcon,
-                count: messagingBadge.unreadCount.value,
-              ),
-            ),
+            child: Obx(() => IconBadge(icon: AppIcons.messageIcon, count: messagingBadge.unreadCount.value)),
           ),
-          SizedBox(width: BaseSpacing.xs),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: () => Get.toNamed(Routes.notifications),
-            child: Obx(
-              () => IconBadge(
-                icon: AppIcons.notificationIcon,
-                count: notificationsBadge.unreadCount.value,
-              ),
-            ),
+            child: Obx(() => IconBadge(icon: AppIcons.notificationIcon, count: notificationsBadge.unreadCount.value)),
           ),
         ],
       ),
