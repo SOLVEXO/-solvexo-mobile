@@ -44,7 +44,10 @@ class ProductHorizontalSection extends StatelessWidget {
           ),
           SizedBox(height: BaseSpacing.sm),
           SizedBox(
-            height: 145,
+            // A horizontal list needs a bounded height, so it follows the text
+            // scale; Nastaliq (Urdu) lines are taller than Latin ones.
+            height: (145 + (Get.locale?.languageCode == 'ur' ? 44 : 0)) *
+                MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
