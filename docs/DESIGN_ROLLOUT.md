@@ -18,7 +18,7 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## Auth (dark)
 | HTML id | Flutter module | Status |
 |---|---|---|
-| role | (new: choose Buyer/Seller before signup; today `welcome` = seller-only landing, restyled; chooser itself waits for a product decision) | TODO |
+| role | `welcome` stays the seller-only landing; buyers go straight to guest Home | N/A (flow decision) |
 | login | `login` (+ `auth_tabs`) | DONE |
 | signup | `signup` | DONE |
 | otp | `otp` | DONE |
