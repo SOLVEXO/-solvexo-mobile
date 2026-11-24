@@ -10,8 +10,9 @@ import 'package:get/get.dart';
 class AppNavBar extends StatelessWidget {
   AppNavBar({super.key});
 
-  /// Breathing room screens leave at the end of scrolling content.
-  static const double contentBottomInset = 16;
+  /// Space screens leave at the end of scrolling content so the last item
+  /// is never hidden behind the floating dock (dock 74 + margins + a gap).
+  static const double contentBottomInset = 110;
 
   final BottomNavController controller = Get.put(BottomNavController());
 

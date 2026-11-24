@@ -12,6 +12,7 @@ class SellerMainView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       backgroundColor: AppColors.background,
       body: Obx(() => controller.screens[controller.selectedIndex.value]),
       bottomNavigationBar: const SellerBottomNav(),

@@ -14,7 +14,9 @@ class MainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // extendBody: the glass dock floats over the tab content (see LuxeDock).
     return Scaffold(
+      extendBody: true,
       body: Obx(() {
         final index = controller.selectedIndex.value;
         _visited.add(index);
