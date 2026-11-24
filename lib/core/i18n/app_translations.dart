@@ -148,6 +148,27 @@ class AppTranslations extends Translations {
     'Try different keywords or check our recommendations': 'مختلف الفاظ آزمائیں یا ہماری تجاویز دیکھیں',
     'Search': 'تلاش',
 
+    // Product page
+    'Verified': 'تصدیق شدہ',
+    'Sold by': 'بیچنے والا',
+    'Visit Store': 'اسٹور دیکھیں',
+    'Store': 'اسٹور',
+    'reviews': 'جائزے',
+    'Sold': 'فروخت',
+    'Quantity': 'مقدار',
+    'Product not found': 'پروڈکٹ نہیں ملی',
+    'In stock': 'اسٹاک میں ہے',
+    'in stock': 'اسٹاک میں',
+    'Out of stock': 'اسٹاک ختم',
+    'Unlimited': 'لامحدود',
+    'Adding...': 'شامل ہو رہا ہے...',
+    'Add to cart': 'کارٹ میں ڈالیں',
+    'Description': 'تفصیل',
+    'Related Products': 'متعلقہ مصنوعات',
+    'Reviews': 'جائزے',
+    'For Premium members': 'پریمیم ممبرز کے لیے',
+    'Preview before you buy': 'خریدنے سے پہلے پیش منظر',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

@@ -1,4 +1,5 @@
 import 'package:book_store_app/app/data/repositories/buyer_extras_repository.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -106,12 +107,20 @@ class _DeliveryInfoRowState extends State<DeliveryInfoRow> {
     final t = Theme.of(context);
     return Padding(
       key: const Key('deliveryInfoRow'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(d.isDigital ? Icons.bolt_rounded : Icons.local_shipping_outlined, size: 18, color: t.colorScheme.primary),
-        const SizedBox(width: 8),
-        Expanded(child: Text(DeliveryInfoRow.lines(d).join(' · '), style: t.textTheme.bodySmall)),
-      ]),
+      padding: const EdgeInsets.only(top: 10),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: t.colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.colorScheme.outlineVariant.withValues(alpha: .7)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(d.isDigital ? Icons.bolt_rounded : Icons.local_shipping_outlined, size: 20, color: Luxe.goldDeep),
+          const SizedBox(width: 10),
+          Expanded(child: Text(DeliveryInfoRow.lines(d).join(' · '), style: TextStyle(fontSize: 13, height: 1.4, color: t.colorScheme.onSurface))),
+        ]),
+      ),
     );
   }
 }

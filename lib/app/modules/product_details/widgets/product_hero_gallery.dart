@@ -1,22 +1,17 @@
 import 'package:book_store_app/app/components/cart_icon_with_count.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/components/wishlist_heart_button.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
-import 'package:book_store_app/app/modules/home/widgets/notched_image_box.dart';
 import 'package:book_store_app/app/modules/product_details/controller/product_detail_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
-/// Hero image carousel with floating back/share buttons and a wishlist heart
-/// sitting inside the notch — stateless, since the `PageController` +
-/// current-page index live on `ProductDetailController` (disposed in its
-/// `onClose`), so this widget never needs its own `State`.
+/// Hero image carousel with floating back / cart buttons and a wishlist
+/// heart. Stateless: the `PageController` + current-page index live on
+/// `ProductDetailController` (disposed in its `onClose`).
 class ProductHeroGallery extends StatelessWidget {
   final ProductDetailController controller;
   final ProductModel product;
@@ -29,88 +24,78 @@ class ProductHeroGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final book = product.coverStyle == 'book';
     return Obx(() {
       final images = controller.displayImages;
       return Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: BaseSpacing.md,
-          vertical: BaseSpacing.sm,
-        ),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 8),
         child: Column(
-          spacing: 20,
           children: [
             Row(
               children: [
-                _CircleIconButton(
+                _GlassButton(
                   label: 'Back'.tr,
-                  assetName: AppIcons.chevronLeft,
+                  icon: Icons.arrow_back_rounded,
                   onTap: () => Get.back(),
                 ),
-                Spacer(),
+                const Spacer(),
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.accentColor.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(BaseRadius.sm),
+                    color: cs.surface,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: cs.outlineVariant),
                   ),
-                  child: Center(
-                    child: CartIconWithCount(
-                      color: AppColors.accentColor,
-                      size: 20,
-                    ),
-                  ),
+                  child: Center(child: CartIconWithCount(color: cs.primary, size: 20)),
                 ),
               ],
             ),
+            const SizedBox(height: 14),
             SizedBox(
-              height: Get.height / 3.1,
+              height: Get.height / 2.9,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Positioned.fill(
-                    child: NotchedImageBox(
-                      heartGap: BaseSpacing.xs,
-                      heartSize: 28,
-                      radius: BaseRadius.lg,
-                      child: images.isEmpty
-                          ? const Center(
-                              child: Icon(
-                                Icons.image_outlined,
-                                color: AppColors.lightGrey7,
-                                size: 48,
-                              ),
-                            )
-                          : PageView.builder(
-                              controller: controller.imagePageController,
-                              onPageChanged: (i) =>
-                                  controller.imagePage.value = i,
-                              itemCount: images.length,
-                              itemBuilder: (_, i) => CommonImageView(
-                                url: images[i],
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                    ),
-                  ),
+                  images.isEmpty
+                      ? LuxeProductCover(title: product.name, style: product.coverStyle, radius: 26)
+                      : PageView.builder(
+                          controller: controller.imagePageController,
+                          onPageChanged: (i) => controller.imagePage.value = i,
+                          itemCount: images.length,
+                          itemBuilder: (_, i) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 36),
+                            child: book
+                                ? LuxeProductCover(title: product.name, imageUrl: images[i], style: 'book', radius: 18)
+                                : DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(22),
+                                      boxShadow: Luxe.shadowSoft(false),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(22),
+                                      child: CommonImageView(url: images[i], fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+                                    ),
+                                  ),
+                          ),
+                        ),
 
-                  // Wishlist heart — sitting inside the notch, top right
-                  Positioned(
-                    top: 0,
-                    right: 0,
+                  // Wishlist heart
+                  PositionedDirectional(
+                    top: 4,
+                    end: 4,
                     child: WishlistHeartButton(
                       productId: product.id,
-                      variantId: product.variants.isNotEmpty
-                          ? product.variants.first.id
-                          : '',
+                      variantId: product.variants.isNotEmpty ? product.variants.first.id : '',
                     ),
                   ),
 
                   // Dot indicator
                   if (images.length > 1)
                     Positioned(
-                      bottom: BaseSpacing.sm,
+                      bottom: 0,
                       left: 0,
                       right: 0,
                       child: Center(
@@ -122,8 +107,8 @@ class ProductHeroGallery extends StatelessWidget {
                               dotHeight: 6,
                               dotWidth: 6,
                               spacing: 6,
-                              activeDotColor: AppColors.primaryColor,
-                              dotColor: AppColors.white,
+                              activeDotColor: Luxe.gold,
+                              dotColor: cs.outlineVariant,
                             ),
                             size: Size(Get.width * 0.18, 20),
                           ),
@@ -140,14 +125,15 @@ class ProductHeroGallery extends StatelessWidget {
   }
 }
 
-class _CircleIconButton extends StatelessWidget {
-  final String? assetName;
+class _GlassButton extends StatelessWidget {
+  final IconData icon;
   final VoidCallback? onTap;
   final String? label;
-  const _CircleIconButton({this.assetName, this.onTap, this.label});
+  const _GlassButton({required this.icon, this.onTap, this.label});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       label: label,
@@ -155,20 +141,17 @@ class _CircleIconButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          // 44 px tap target (R4).
+          // 44 px tap target.
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: AppColors.primaryColor.withOpacity(0.10),
-            borderRadius: BorderRadius.circular(BaseRadius.sm),
-            boxShadow: BaseShadows.forLevel(BaseElevation.level1),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: cs.outlineVariant),
           ),
           alignment: Alignment.center,
-          child: SvgIcon(
-            assetName: assetName!,
-            size: 18,
-            color: AppColors.primaryColor,
-          ),
+          // arrow_back mirrors in RTL.
+          child: Icon(icon, size: 22, color: cs.onSurface),
         ),
       ),
     );

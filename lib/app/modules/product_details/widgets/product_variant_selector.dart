@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/modules/product_details/controller/product_detail_controller.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_section_title.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,13 +33,13 @@ class ProductVariantSelector extends StatelessWidget {
         children: [
           for (final entry in optionValues.entries) ...[
             ProductSectionTitle(entry.key),
-            SizedBox(height: BaseSpacing.xs),
+            SizedBox(height: 8),
             _OptionChipWrap(
               controller: controller,
               name: entry.key,
               values: entry.value,
             ),
-            SizedBox(height: BaseSpacing.sm),
+            SizedBox(height: 12),
           ],
           _SelectedVariantBadgeRow(controller: controller),
         ],
@@ -68,51 +66,16 @@ class _OptionChipWrap extends StatelessWidget {
     return Obx(() {
       final selectedValue = controller.selectedOptions[name];
       return Wrap(
-        spacing: BaseSpacing.xs,
-        runSpacing: BaseSpacing.xs,
+        spacing: 8,
+        runSpacing: 8,
         children: values.map((value) {
-          final isSelected = selectedValue == value;
           final available = controller.isOptionValueAvailable(name, value);
-          return Semantics(
-            button: true,
-            selected: isSelected,
-            enabled: available,
-            label: available ? '$name $value' : '$name $value, unavailable',
-            child: GestureDetector(
-              onTap: available
-                  ? () => controller.selectOption(name, value)
-                  : null,
-              child: AnimatedContainer(
-                duration: BaseMotion.normal,
-                constraints: const BoxConstraints(minHeight: 40),
-                padding: EdgeInsets.symmetric(
-                  horizontal: BaseSpacing.xs + 2,
-                  vertical: BaseSpacing.xxs + 1,
-                ),
-                decoration: BoxDecoration(
-                  color: !available
-                      ? AppColors.lightGrey.withOpacity(0.3)
-                      : isSelected
-                      ? AppColors.primaryColor
-                      : AppColors.background,
-                  borderRadius: BorderRadius.circular(BaseRadius.sm),
-                  border: Border.all(
-                    color: isSelected ? AppColors.primaryColor : AppColors.lightGrey,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: CustomText(
-                  text: value,
-                  color: !available
-                      ? AppColors.gray600
-                      : isSelected
-                      ? AppColors.white
-                      : AppColors.textPrimary,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+          return Opacity(
+            opacity: available ? 1 : .4,
+            child: LuxeChip(
+              label: value,
+              selected: selectedValue == value,
+              onTap: available ? () => controller.selectOption(name, value) : null,
             ),
           );
         }).toList(),
@@ -133,57 +96,25 @@ class _SelectedVariantBadgeRow extends StatelessWidget {
       final v = controller.selectedVariant.value;
       if (v == null) return const SizedBox.shrink();
       return Padding(
-        padding: EdgeInsets.only(top: BaseSpacing.sm),
+        padding: const EdgeInsets.only(top: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: BaseSpacing.xs + 2,
-                vertical: BaseSpacing.xxs + 1,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(BaseRadius.pill),
-              ),
-              child: CustomText(
-                text: 'SKU: ${v.sku}',
-                color: AppColors.primaryColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-              ),
-            ),
+            LuxeBadge('SKU: ${v.sku}', tone: LuxeTone.muted),
             if (controller.isLoadingVariant.value)
-              SizedBox(
+              const SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primaryColor,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.gold)),
               )
             else
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: BaseSpacing.xs + 2,
-                  vertical: BaseSpacing.xxs + 1,
-                ),
-                decoration: BoxDecoration(
-                  color: v.isInStock
-                      ? AppColors.green2.withOpacity(0.10)
-                      : AppColors.red.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                ),
-                child: CustomText(
-                  text: v.isUnlimited
-                      ? '∞ Unlimited'
-                      : v.isInStock
-                      ? '${v.stock} in stock'
-                      : 'Out of stock',
-                  color: v.isInStock ? AppColors.green2 : AppColors.red,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11,
-                ),
+              LuxeBadge(
+                v.isUnlimited
+                    ? '∞ ${'Unlimited'.tr}'
+                    : v.isInStock
+                        ? '${v.stock} ${'in stock'.tr}'
+                        : 'Out of stock'.tr,
+                tone: v.isInStock ? LuxeTone.ok : LuxeTone.bad,
               ),
           ],
         ),

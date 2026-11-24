@@ -4,6 +4,8 @@ import 'package:book_store_app/app/modules/premium/controllers/premium_controlle
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -286,6 +288,7 @@ class _Deals extends GetView<PremiumController> {
 }
 
 /// Member price / early access on a product, only when the API sends them.
+/// The amount is the server's `premiumPrice`; it is never computed here.
 class MemberPriceChips extends StatelessWidget {
   const MemberPriceChips({super.key, this.premiumPrice, this.currency, this.earlyAccess = false});
   final num? premiumPrice;
@@ -295,17 +298,42 @@ class MemberPriceChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (premiumPrice == null && !earlyAccess) return const SizedBox.shrink();
-    final t = Theme.of(context);
-    return Wrap(spacing: 8, children: [
-      if (premiumPrice != null)
-        Chip(
-          key: const Key('memberPrice'),
-          avatar: const Icon(Icons.workspace_premium_rounded, size: 16),
-          label: Text('${'Member price'.tr} ${Money.format(premiumPrice, currency)}'),
-          backgroundColor: t.colorScheme.primaryContainer,
-        ),
-      if (earlyAccess)
-        Chip(key: const Key('earlyAccess'), label: Text('Early access'.tr), backgroundColor: t.colorScheme.tertiaryContainer),
-    ]);
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (premiumPrice != null)
+          Container(
+            key: const Key('memberPrice'),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: Luxe.gold.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Luxe.gold.withValues(alpha: .45)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.workspace_premium_rounded, color: Luxe.goldDeep, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Member price'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: cs.onSurface)),
+                      Text('For Premium members'.tr, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
+                Text(Money.format(premiumPrice, currency),
+                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+              ],
+            ),
+          ),
+        if (earlyAccess) ...[
+          if (premiumPrice != null) const SizedBox(height: 8),
+          LuxeBadge('Early access'.tr, key: const Key('earlyAccess'), icon: Icons.bolt_rounded),
+        ],
+      ],
+    );
   }
 }
