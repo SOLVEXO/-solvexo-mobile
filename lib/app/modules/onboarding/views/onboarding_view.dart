@@ -1,315 +1,195 @@
+import 'dart:math' as math;
+
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/onboarding_slide_model.dart';
 import 'package:book_store_app/app/modules/onboarding/controllers/onboarding_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/base_view_screen.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/edudeen_logo.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Luxe onboarding: night backdrop, frosted-white logo chip, orbiting rings
+/// around each admin-managed slide image, animated dots and a gold CTA.
+/// Slides still come from `GET /api/onboarding-slides` (Admin → App slides).
 class OnboardingView extends StatelessWidget {
   const OnboardingView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<OnboardingController>();
-    return BaseViewScreen(
-      backgroundColor: AppColors.blackColor,
-      useSafeArea: false,
-      child: SafeArea(
-        child: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryColor),
-            );
-          }
-
-          return Column(
-            children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppDimen.allPadding,
-                    BaseSpacing.sm,
-                    AppDimen.allPadding,
-                    0,
-                  ),
-                  child: TextButton(
-                    onPressed: controller.skip,
-                    child: CustomText(
-                      text: 'Skip',
-                      color: AppColors.white.withOpacity(0.6),
-                      fontSize: AppFontSize.verySmall,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: controller.pageController,
-                  onPageChanged: controller.onPageChanged,
-                  itemCount: controller.slides.length,
-                  itemBuilder: (_, i) =>
-                      _OnboardingSlide(slide: controller.slides[i]),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppDimen.allPadding * 1.6,
-                  0,
-                  AppDimen.allPadding * 1.6,
-                  BaseSpacing.xl,
-                ),
-                child: Row(
-                  children: [
-                    Obx(
-                      () => Row(
-                        children: List.generate(
-                          controller.slides.length,
-                          (i) => _PageIndicator(
-                            isActive: i == controller.currentPage.value,
-                          ),
+    final c = Get.find<OnboardingController>();
+    return Scaffold(
+      backgroundColor: Luxe.midnight,
+      body: LuxeNightBackdrop(
+        child: SafeArea(
+          child: Obx(() {
+            if (c.isLoading.value) {
+              return const Center(child: CircularProgressIndicator(color: Luxe.gold));
+            }
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                  child: Row(
+                    children: [
+                      const EdudeenLogoTile(size: 48, radius: 16, translucent: true),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: c.skip,
+                        child: Text(
+                          'Skip'.tr.toUpperCase(),
+                          style: const TextStyle(color: Luxe.mutedOnDark, fontWeight: FontWeight.w800, letterSpacing: 1),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                    Obx(
-                      () => _NextButton(
-                        isLastPage: controller.isLastPage,
-                        onTap: controller.next,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        }),
+                Expanded(
+                  child: PageView.builder(
+                    controller: c.pageController,
+                    onPageChanged: c.onPageChanged,
+                    itemCount: c.slides.length,
+                    itemBuilder: (_, i) => _Slide(slide: c.slides[i]),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < c.slides.length; i++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 350),
+                              margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                              width: i == c.currentPage.value ? 26 : 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: i == c.currentPage.value ? Luxe.gold : Colors.white.withValues(alpha: .25),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      LuxeButton(
+                        label: (c.isLastPage ? 'Get started' : 'Next').tr,
+                        trailing: Icons.chevron_right_rounded,
+                        onPressed: c.next,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
+        ),
       ),
     );
   }
 }
 
-// ── Slide content — admin-uploaded image + title/subtitle ─────────────────
-
-class _OnboardingSlide extends StatelessWidget {
+class _Slide extends StatelessWidget {
+  const _Slide({required this.slide});
   final OnboardingSlideModel slide;
-  const _OnboardingSlide({required this.slide});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Scales the whole hero graphic down on short screens instead of
-        // letting it overflow — everything below is relative to this.
-        final heroSize = constraints.maxHeight < 560 ? 180.0 : 220.0;
-
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppDimen.allPadding * 1.6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 5,
-                child: Center(
-                  child: _HeroGraphic(imageUrl: slide.imageUrl, size: heroSize),
-                ),
-              ),
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    CustomText(
-                      text: slide.title,
-                      textAlign: TextAlign.left,
-                      color: AppColors.white,
-                      fontFamily: AppTextStyles.headingFontFamily,
-                      fontSize: AppFontSize.veryLarge,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    SizedBox(height: BaseSpacing.sm),
-                    CustomText(
-                      text: slide.subtitle,
-                      textAlign: TextAlign.left,
-                      color: AppColors.white.withOpacity(0.6),
-                      fontSize: AppFontSize.small2,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ── Hero graphic — dotted bounding box + corner nodes framing the admin's
-// slide image, echoing the tag-corner notch motif used elsewhere in the app ─
-
-class _HeroGraphic extends StatelessWidget {
-  final String imageUrl;
-  final double size;
-  const _HeroGraphic({required this.imageUrl, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    final panelSize = size * 0.82;
-    const nodeSize = 14.0;
-
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 30),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CustomPaint(
-            size: Size(size, size),
-            painter: _DottedBoxPainter(
-              color: AppColors.white.withOpacity(0.22),
-            ),
+          _OrbitArt(imageUrl: slide.imageUrl),
+          const SizedBox(height: 30),
+          Text(
+            slide.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 32, height: 1.1, fontWeight: FontWeight.w600, color: Colors.white),
           ),
-          Container(
-            width: panelSize,
-            height: panelSize,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(BaseRadius.xxl),
-              boxShadow: BaseShadows.glow(AppColors.primaryColor),
-            ),
-            child: CommonImageView(
-              url: imageUrl,
-              height: panelSize,
-              width: panelSize,
-              fit: BoxFit.cover,
-              radius: BorderRadius.circular(BaseRadius.xxl),
-            ),
+          const SizedBox(height: 12),
+          Text(
+            slide.subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 14.5, height: 1.6),
           ),
-          for (final alignment in const [
-            Alignment.topLeft,
-            Alignment.topRight,
-            Alignment.bottomLeft,
-            Alignment.bottomRight,
-          ])
-            Align(
-              alignment: alignment,
-              child: Container(
-                width: nodeSize,
-                height: nodeSize,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
-                  borderRadius: BorderRadius.circular(BaseRadius.xs),
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
 
-class _DottedBoxPainter extends CustomPainter {
-  final Color color;
-  const _DottedBoxPainter({required this.color});
+/// Slide image inside two slowly counter-rotating dashed rings.
+class _OrbitArt extends StatefulWidget {
+  const _OrbitArt({required this.imageUrl});
+  final String imageUrl;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+  State<_OrbitArt> createState() => _OrbitArtState();
+}
 
-    const dashWidth = 6.0;
-    const dashGap = 5.0;
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+class _OrbitArtState extends State<_OrbitArt> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
 
-    void drawDashedLine(Offset start, Offset end) {
-      final total = (end - start).distance;
-      final direction = (end - start) / total;
-      var covered = 0.0;
-      while (covered < total) {
-        final segment = covered + dashWidth < total
-            ? dashWidth
-            : total - covered;
-        final p1 = start + direction * covered;
-        final p2 = start + direction * (covered + segment);
-        canvas.drawLine(p1, p2, paint);
-        covered += dashWidth + dashGap;
-      }
-    }
-
-    drawDashedLine(rect.topLeft, rect.topRight);
-    drawDashedLine(rect.topRight, rect.bottomRight);
-    drawDashedLine(rect.bottomRight, rect.bottomLeft);
-    drawDashedLine(rect.bottomLeft, rect.topLeft);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
   }
 
   @override
-  bool shouldRepaint(covariant _DottedBoxPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
-// ── Bottom controls — dash/dot progress + circular next button ─────────────
-
-class _PageIndicator extends StatelessWidget {
-  final bool isActive;
-  const _PageIndicator({required this.isActive});
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      margin: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs / 2),
-      width: isActive ? 20 : 6,
-      height: 6,
-      decoration: BoxDecoration(
-        color: isActive
-            ? AppColors.primaryColor
-            : AppColors.white.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(BaseRadius.pill),
-      ),
-    );
-  }
-}
-
-class _NextButton extends StatelessWidget {
-  final bool isLastPage;
-  final VoidCallback onTap;
-  const _NextButton({required this.isLastPage, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: isLastPage ? 'Get Started' : 'Next',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            shape: BoxShape.circle,
-            boxShadow: BaseShadows.forLevel(BaseElevation.level3),
-          ),
+    return SizedBox(
+      width: 250,
+      height: 250,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => Stack(
           alignment: Alignment.center,
-          child: Icon(
-            isLastPage ? Icons.check_rounded : Icons.arrow_forward_rounded,
-            color: AppColors.blackColor,
-            size: 22,
-          ),
+          children: [
+            Transform.rotate(angle: _c.value * math.pi * 2, child: const CustomPaint(size: Size(250, 250), painter: _DashedRing(Luxe.gold, 124))),
+            Transform.rotate(angle: -_c.value * math.pi * 2 * 1.4, child: CustomPaint(size: const Size(250, 250), painter: _DashedRing(Luxe.royal.withValues(alpha: .9), 96))),
+            Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: Luxe.goldGradient,
+                boxShadow: [BoxShadow(color: Luxe.gold.withValues(alpha: .5), blurRadius: 60)],
+              ),
+              padding: const EdgeInsets.all(4),
+              child: ClipOval(
+                child: widget.imageUrl.isEmpty
+                    ? const ColoredBox(color: Luxe.ink, child: Center(child: EdudeenLogo(size: 84)))
+                    : CommonImageView(url: widget.imageUrl, width: 142, height: 142, fit: BoxFit.cover),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _DashedRing extends CustomPainter {
+  const _DashedRing(this.color, this.radius);
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: .45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    const dashes = 64;
+    for (var i = 0; i < dashes; i++) {
+      final a = i / dashes * math.pi * 2;
+      canvas.drawArc(Rect.fromCircle(center: size.center(Offset.zero), radius: radius), a, math.pi * 2 / dashes * .55, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRing old) => old.color != color || old.radius != radius;
 }

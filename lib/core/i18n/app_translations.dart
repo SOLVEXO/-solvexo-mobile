@@ -47,6 +47,12 @@ class AppTranslations extends Translations {
     'Save': 'محفوظ کریں',
     'Close': 'بند کریں',
 
+    // Splash / onboarding
+    'Skip': 'چھوڑیں',
+    'Next': 'آگے',
+    'Get started': 'شروع کریں',
+    'Knowledge · Beautifully Delivered': 'علم · خوبصورتی سے',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
