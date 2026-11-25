@@ -278,6 +278,16 @@ class AppTranslations extends Translations {
     'Orders': 'آرڈرز',
     'Re-upload Proof': 'ثبوت دوبارہ اپ لوڈ کریں',
 
+    // Categories
+    'Categories': 'زمرے',
+    'All Categories': 'تمام زمرے',
+    'Search categories': 'زمرے تلاش کریں',
+    'products': 'مصنوعات',
+    'product': 'مصنوع',
+    'No subcategories': 'کوئی ذیلی زمرہ نہیں',
+    'No categories found': 'کوئی زمرہ نہیں ملا',
+    'Check back later': 'بعد میں دیکھیں',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

@@ -6,10 +6,10 @@ import 'package:book_store_app/app/modules/category/controllers/category_control
 import 'package:book_store_app/app/modules/category/models/category_model.dart';
 import 'package:book_store_app/app/modules/category/widgets/category_search_bar.dart';
 import 'package:book_store_app/app/modules/category/widgets/category_search_list.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_animations.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -36,7 +36,6 @@ class CategoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = this.controller;
     return Scaffold(
-      backgroundColor: AppColors.white,
       appBar: CustomAppBarTwo(title: "Categories"),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +77,7 @@ class _CategoryRail extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 88,
-      color: AppColors.background,
+      color: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
       child: Obx(() {
         final selected = controller.railSelection.value;
         return ListView(
@@ -128,7 +127,7 @@ class _RailItem extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: BaseMotion.normal,
-        color: selected ? AppColors.white : AppColors.transparent,
+        color: selected ? Get.theme.colorScheme.surface : Colors.transparent,
         padding: EdgeInsets.symmetric(vertical: BaseSpacing.sm),
         child: Row(
           children: [
@@ -139,8 +138,8 @@ class _RailItem extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: selected
-                    ? AppColors.primaryColor
-                    : AppColors.transparent,
+                    ? Luxe.goldDeep
+                    : Colors.transparent,
                 borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(2),
                 ),
@@ -154,8 +153,8 @@ class _RailItem extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       color: selected
-                          ? AppColors.primaryColor.withOpacity(0.12)
-                          : AppColors.lightGrey10,
+                          ? Luxe.goldDeep.withOpacity(0.12)
+                          : Get.theme.colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(BaseRadius.md),
                     ),
                     clipBehavior: Clip.antiAlias,
@@ -165,8 +164,8 @@ class _RailItem extends StatelessWidget {
                             fallbackIcon,
                             size: 20,
                             color: selected
-                                ? AppColors.primaryColor
-                                : AppColors.gray600,
+                                ? Luxe.goldDeep
+                                : Get.theme.colorScheme.onSurfaceVariant,
                           ),
                   ),
                   SizedBox(height: BaseSpacing.xxs + 1),
@@ -174,7 +173,7 @@ class _RailItem extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs),
                     child: CustomText(
                       text: label,
-                      color: selected ? AppColors.black2 : AppColors.gray600,
+                      color: selected ? Get.theme.colorScheme.onSurface : Get.theme.colorScheme.onSurfaceVariant,
                       fontSize: AppFontSize.tiny,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       maxLines: 1,
@@ -222,7 +221,7 @@ class _SubcategoryPane extends StatelessWidget {
                 Expanded(
                   child: CustomText(
                     text: parent?.name ?? 'All Categories',
-                    color: AppColors.black2,
+                    color: Get.theme.colorScheme.onSurface,
                     fontSize: AppFontSize.small2,
                     fontWeight: FontWeight.bold,
                     maxLines: 1,
@@ -236,14 +235,14 @@ class _SubcategoryPane extends StatelessWidget {
                       children: [
                         const CustomText(
                           text: 'View all',
-                          color: AppColors.primaryColor,
+                          color: Luxe.goldDeep,
                           fontSize: AppFontSize.tiny,
                           fontWeight: FontWeight.w700,
                         ),
                         const Icon(
                           Icons.chevron_right_rounded,
                           size: 16,
-                          color: AppColors.primaryColor,
+                          color: Luxe.goldDeep,
                         ),
                       ],
                     ),
@@ -304,23 +303,23 @@ class _SubcategoryTile extends StatelessWidget {
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: AppColors.lightGrey10,
+                color: Get.theme.colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(BaseRadius.lg),
               ),
               clipBehavior: Clip.antiAlias,
               child: category.image != null && category.image!.isNotEmpty
                   ? CommonImageView(url: category.image, fit: BoxFit.cover)
-                  : const Icon(
+                  : Icon(
                       Icons.category_outlined,
                       size: 36,
-                      color: AppColors.lightGrey7,
+                      color: Get.theme.colorScheme.onSurfaceVariant,
                     ),
             ),
           ),
           SizedBox(height: BaseSpacing.xs),
           CustomText(
             text: category.name,
-            color: AppColors.black2,
+            color: Get.theme.colorScheme.onSurface,
             fontSize: AppFontSize.verySmall,
             fontWeight: FontWeight.w600,
             maxLines: 1,
@@ -332,7 +331,7 @@ class _SubcategoryTile extends StatelessWidget {
             CustomText(
               text:
                   '${category.productCount} product${category.productCount == 1 ? '' : 's'}',
-              color: AppColors.gray600,
+              color: Get.theme.colorScheme.onSurfaceVariant,
               fontSize: AppFontSize.tiny,
               textAlign: TextAlign.center,
             ),
@@ -356,15 +355,15 @@ class _NoSubcategories extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.category_outlined,
             size: 40,
-            color: AppColors.lightGrey7,
+            color: Get.theme.colorScheme.onSurfaceVariant,
           ),
           SizedBox(height: BaseSpacing.sm),
-          const CustomText(
+          CustomText(
             text: 'No subcategories',
-            color: AppColors.gray600,
+            color: Get.theme.colorScheme.onSurfaceVariant,
             fontSize: AppFontSize.verySmall,
             fontWeight: FontWeight.w600,
           ),
@@ -377,12 +376,12 @@ class _NoSubcategories extends StatelessWidget {
                 vertical: BaseSpacing.xs,
               ),
               decoration: BoxDecoration(
-                color: AppColors.primaryColor,
+                color: Luxe.goldDeep,
                 borderRadius: BorderRadius.circular(BaseRadius.pill),
               ),
               child: CustomText(
                 text: 'Browse ${parent.name}',
-                color: AppColors.white,
+                color: Get.theme.colorScheme.surface,
                 fontSize: AppFontSize.tiny,
                 fontWeight: FontWeight.w700,
               ),
@@ -409,26 +408,26 @@ class _EmptyState extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.primaryColor.withOpacity(0.08),
+              color: Luxe.goldDeep.withOpacity(0.08),
               borderRadius: BorderRadius.circular(BaseRadius.xxl),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.category_outlined,
               size: 40,
-              color: AppColors.primaryColor,
+              color: Luxe.goldDeep,
             ),
           ),
           SizedBox(height: BaseSpacing.md),
-          const CustomText(
+          CustomText(
             text: 'No categories found',
-            color: AppColors.textPrimary,
+            color: Get.theme.colorScheme.onSurface,
             fontSize: AppFontSize.small,
             fontWeight: FontWeight.w600,
           ),
           SizedBox(height: BaseSpacing.xxs + 2),
-          const CustomText(
+          CustomText(
             text: 'Check back later',
-            color: AppColors.gray600,
+            color: Get.theme.colorScheme.onSurfaceVariant,
             fontSize: AppFontSize.tiny,
             fontWeight: FontWeight.w600,
           ),
@@ -446,15 +445,15 @@ class _CategorySplitShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.lightGrey.withOpacity(0.4),
-      highlightColor: AppColors.lightGrey.withOpacity(0.7),
+      baseColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.4),
+      highlightColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Rail placeholders
           Container(
             width: 88,
-            color: AppColors.background,
+            color: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
             child: Column(
               children: List.generate(
                 6,
@@ -466,7 +465,7 @@ class _CategorySplitShimmer extends StatelessWidget {
                         width: 46,
                         height: 46,
                         decoration: BoxDecoration(
-                          color: AppColors.white,
+                          color: Get.theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(BaseRadius.md),
                         ),
                       ),
@@ -475,7 +474,7 @@ class _CategorySplitShimmer extends StatelessWidget {
                         width: 44,
                         height: 9,
                         decoration: BoxDecoration(
-                          color: AppColors.white,
+                          color: Get.theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(BaseRadius.xs),
                         ),
                       ),
@@ -503,7 +502,7 @@ class _CategorySplitShimmer extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        color: Get.theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(BaseRadius.lg),
                       ),
                     ),
@@ -513,7 +512,7 @@ class _CategorySplitShimmer extends StatelessWidget {
                     width: 70,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: Get.theme.colorScheme.surface,
                       borderRadius: BorderRadius.circular(BaseRadius.xs),
                     ),
                   ),

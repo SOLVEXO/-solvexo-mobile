@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/components/app_search_field.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/category/controllers/category_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +31,7 @@ class CategorySearchBar extends StatelessWidget {
                     controller.searchCategories('');
                   },
                   size: 15,
-                  color: AppColors.textPrimary,
+                  color: Get.theme.colorScheme.onSurface,
                 )
               : null,
         ),

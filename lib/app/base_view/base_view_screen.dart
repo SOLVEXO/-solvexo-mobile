@@ -126,7 +126,8 @@ class BaseViewScreen extends StatelessWidget {
           //     ),
           Scaffold(
             extendBody: true,
-            backgroundColor: backgroundColor ?? AppColors.transparent,
+            // Theme background (ivory in light mode) unless a screen sets its own.
+            backgroundColor: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
             extendBodyBehindAppBar: true,
             resizeToAvoidBottomInset: resizeToAvoidBottomInset ?? true,
             floatingActionButtonLocation: floatingActionButtonLocation,

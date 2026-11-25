@@ -9,11 +9,11 @@ import 'package:book_store_app/app/modules/sub_category/controller/sub_category_
 import 'package:book_store_app/app/modules/sub_category/widgets/floating_item_row.dart';
 import 'package:book_store_app/app/modules/home/widgets/banner_carousel.dart';
 import 'package:book_store_app/app/modules/home/widgets/product_card.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/core/theme/base_animations.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -33,20 +33,19 @@ class SubCategoryView extends StatelessWidget {
       horizontalPadding: false,
       verticalPadding: false,
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.white,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: CustomFloatingButton(),
       screenName: c.categoryName,
       actions: [
         IconBadge(
           ischild: true,
-          child: CartIconWithCount(color: AppColors.primaryColor, size: 20),
+          child: CartIconWithCount(color: Luxe.goldDeep, size: 20),
         ),
         SizedBox(width: BaseSpacing.xxs + 3),
         WishlistIconCount(),
       ],
       child: RefreshIndicator(
-        color: AppColors.primaryColor,
+        color: Luxe.goldDeep,
         onRefresh: c.refresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -99,7 +98,7 @@ class _SubCategoryBody extends StatelessWidget {
                   Obx(
                     () => CustomText(
                       text: '${c.products.length} items',
-                      color: AppColors.gray600,
+                      color: Get.theme.colorScheme.onSurfaceVariant,
                       fontSize: AppFontSize.tiny,
                       fontWeight: FontWeight.w500,
                     ),
@@ -135,14 +134,14 @@ class _SectionHeader extends StatelessWidget {
           width: 4,
           height: 18,
           decoration: BoxDecoration(
-            color: AppColors.primaryColor,
+            color: Luxe.goldDeep,
             borderRadius: BorderRadius.circular(BaseRadius.xs),
           ),
         ),
         SizedBox(width: BaseSpacing.xs),
         CustomText(
           text: title,
-          color: AppColors.textPrimary,
+          color: Get.theme.colorScheme.onSurface,
           fontFamily: AppTextStyles.headingFontFamily,
           fontSize: AppFontSize.small,
           fontWeight: FontWeight.w700,
@@ -211,18 +210,18 @@ class _SubCategoryChips extends StatelessWidget {
                     width: 72,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.primaryColor.withOpacity(0.08)
-                          : AppColors.white,
+                          ? Luxe.goldDeep.withOpacity(0.08)
+                          : Get.theme.colorScheme.surface,
                       borderRadius: BorderRadius.circular(BaseRadius.lg),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.primaryColor
-                            : AppColors.transparent,
+                            ? Luxe.goldDeep
+                            : Colors.transparent,
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.black.withOpacity(0.04),
+                          color: Get.theme.colorScheme.onSurface.withOpacity(0.04),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -237,8 +236,8 @@ class _SubCategoryChips extends StatelessWidget {
                           height: 44,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primaryColor.withOpacity(0.12)
-                                : AppColors.primaryColor.withOpacity(0.06),
+                                ? Luxe.goldDeep.withOpacity(0.12)
+                                : Luxe.goldDeep.withOpacity(0.06),
                             borderRadius: BorderRadius.circular(
                               BaseRadius.md - 1,
                             ),
@@ -260,7 +259,7 @@ class _SubCategoryChips extends StatelessWidget {
                                     chip.index == 0
                                         ? Icons.grid_view_rounded
                                         : Icons.category_rounded,
-                                    color: AppColors.primaryColor,
+                                    color: Luxe.goldDeep,
                                     size: 26,
                                   ),
                           ),
@@ -272,8 +271,8 @@ class _SubCategoryChips extends StatelessWidget {
                           overflow: TextOverflow.clip,
                           textAlign: TextAlign.center,
                           color: isSelected
-                              ? AppColors.primaryColor
-                              : AppColors.textPrimary,
+                              ? Luxe.goldDeep
+                              : Get.theme.colorScheme.onSurface,
                           fontSize: AppFontSize.tiny,
                           fontWeight: FontWeight.w600,
                         ),
@@ -346,11 +345,11 @@ class _ProductGrid extends StatelessWidget {
         childAspectRatio: 0.65,
       ),
       itemBuilder: (_, __) => Shimmer.fromColors(
-        baseColor: AppColors.lightGrey.withOpacity(0.5),
-        highlightColor: AppColors.lightGrey.withOpacity(0.9),
+        baseColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.5),
+        highlightColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.9),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: Get.theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(BaseRadius.lg),
           ),
         ),
@@ -368,26 +367,26 @@ class _ProductGrid extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.08),
+                color: Luxe.goldDeep.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(BaseRadius.xxl),
               ),
               child: Icon(
                 Icons.inventory_2_outlined,
                 size: 40,
-                color: AppColors.primaryColor,
+                color: Luxe.goldDeep,
               ),
             ),
             SizedBox(height: BaseSpacing.xs + 2),
             CustomText(
               text: 'No products found',
-              color: AppColors.textPrimary,
+              color: Get.theme.colorScheme.onSurface,
               fontSize: AppFontSize.small,
               fontWeight: FontWeight.w600,
             ),
             SizedBox(height: BaseSpacing.xxs + 2),
             CustomText(
               text: 'Try a different subcategory',
-              color: AppColors.gray600,
+              color: Get.theme.colorScheme.onSurfaceVariant,
               fontSize: AppFontSize.tiny,
               fontWeight: FontWeight.w600,
             ),
@@ -419,9 +418,9 @@ class _LoadMoreButton extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs + 2),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: Get.theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(BaseRadius.md),
-              border: Border.all(color: AppColors.primaryColor, width: 1.5),
+              border: Border.all(color: Luxe.goldDeep, width: 1.5),
             ),
             child: Center(
               child: c.isLoadingProducts.value
@@ -430,12 +429,12 @@ class _LoadMoreButton extends StatelessWidget {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.primaryColor,
+                        color: Luxe.goldDeep,
                       ),
                     )
                   : CustomText(
                       text: 'Load More',
-                      color: AppColors.primaryColor,
+                      color: Luxe.goldDeep,
                       fontSize: AppFontSize.small,
                       fontWeight: FontWeight.w600,
                     ),
