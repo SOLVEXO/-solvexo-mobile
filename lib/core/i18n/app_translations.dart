@@ -365,6 +365,18 @@ class AppTranslations extends Translations {
     'h ago': ' گھنٹے پہلے',
     'd ago': ' دن پہلے',
 
+    // Addresses
+    'Add Address': 'پتہ شامل کریں',
+    'Default': 'ڈیفالٹ',
+    'Edit address': 'پتہ ترمیم کریں',
+    'Delete address': 'پتہ حذف کریں',
+    'You don\'t have shipping address': 'آپ کا کوئی شپنگ پتہ نہیں',
+    'Label Address': 'پتے کا لیبل',
+    'Pick location on map': 'نقشے سے مقام چنیں',
+    'Country (optional)': 'ملک (اختیاری)',
+    'Make this as default address': 'اسے ڈیفالٹ پتہ بنائیں',
+    'Loading...': 'لوڈ ہو رہا ہے...',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

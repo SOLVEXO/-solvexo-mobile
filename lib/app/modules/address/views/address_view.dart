@@ -1,22 +1,17 @@
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
-import 'package:book_store_app/app/components/custom_icon_button.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/shimmer/shimmer_effect.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/address/controllers/address_controller.dart';
 import 'package:book_store_app/app/modules/address/models/address_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/core/design/luxe.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Saved addresses: one raised card each (default marked), edit / delete /
+/// make-default actions, and a gold Add button. Same controller as before.
 class AddressView extends StatelessWidget {
   AddressView({super.key});
 
@@ -26,15 +21,15 @@ class AddressView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        _screen(),
+        _screen(context),
         // Brief overlay while re-fetching the latest copy of an address by
         // id before opening the edit form (see `AddressController.startEditing`).
         Obx(
           () => controller.isFetchingForEdit.value
               ? Container(
-                  color: Get.theme.colorScheme.onSurface.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: .15),
                   alignment: Alignment.center,
-                  child: const CircularProgressIndicator(color: Luxe.goldDeep),
+                  child: const CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(Luxe.gold)),
                 )
               : const SizedBox.shrink(),
         ),
@@ -42,185 +37,116 @@ class AddressView extends StatelessWidget {
     );
   }
 
-  Widget _screen() {
+  void _add() {
+    controller.clearForm();
+    Get.toNamed(Routes.addAddressView);
+  }
+
+  Widget _screen(BuildContext context) {
     return BaseViewScreen(
       resizeToAvoidBottomInset: true,
-      backgroundColor: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
       screenName: 'Address',
       showCustomAppBar: true,
       horizontalPadding: false,
-      verticalPadding: true,
+      verticalPadding: false,
       customBottomBar: Obx(
         () => controller.addresses.isEmpty
             ? const SizedBox.shrink()
             : Padding(
-                padding: EdgeInsets.fromLTRB(BaseSpacing.xl, 0, BaseSpacing.xl, BaseSpacing.xxl - 2),
-                child: PrimaryButton(
-                  label: 'Add',
-                  onPressed: () {
-                    controller.clearForm();
-                    Get.toNamed(Routes.addAddressView);
-                  },
-                ),
+                padding: EdgeInsetsDirectional.fromSTEB(20, 8, 20, MediaQuery.of(context).padding.bottom + 12),
+                child: LuxeButton(label: 'Add'.tr, icon: Icons.add_rounded, onPressed: _add),
               ),
       ),
       child: CustomRefreshWrapper(
         onRefresh: () => controller.refreshaddress(),
         child: Obx(() {
-          // ── Shimmer loading ──────────────────────────────────────────
-          if (controller.loading.value) {
-            return const ShimmerEffect(itemCount: 2);
-          }
-
-          // ── Empty state ──────────────────────────────────────────────
-          if (controller.addresses.isEmpty) {
-            return _emptyState();
-          }
-
-          // ── Address list ─────────────────────────────────────────────
+          if (controller.loading.value) return const ShimmerEffect(itemCount: 2);
+          if (controller.addresses.isEmpty) return _emptyState(context);
+          final list = controller.addresses.toList();
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
-            itemCount: controller.addresses.length,
-            itemBuilder: (itemContext, i) {
-              final a = controller.addresses[i];
-              return _addressCard(itemContext, a, i);
-            },
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 24),
+            itemCount: list.length,
+            itemBuilder: (itemContext, i) => LuxeRise(order: i > 4 ? 4 : i, child: _addressCard(itemContext, list[i])),
           );
         }),
       ),
     );
   }
 
-  // ─── Empty state ──────────────────────────────────────────────────────────
-
-  Widget _emptyState() {
+  Widget _emptyState(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxl - 2),
+      padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
-        spacing: BaseSpacing.lg,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SvgIcon(assetName: AppIcons.mapsIcon, size: 80),
-          CustomText(
-            text: "You don't have shipping address",
-            textAlign: TextAlign.center,
-            color: Get.theme.colorScheme.onSurface,
-            fontSize: AppFontSize.medium,
-            fontWeight: FontWeight.w600,
+          Container(
+            width: 92,
+            height: 92,
+            decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(30), boxShadow: Luxe.shadowGold),
+            child: const Icon(Icons.location_on_outlined, size: 44, color: Luxe.onGold),
           ),
-          PrimaryButton(
-            label: 'Add Address',
-            onPressed: () {
-              controller.clearForm();
-              Get.toNamed(Routes.addAddressView);
-            },
-          ),
+          const SizedBox(height: 18),
+          Text("You don't have shipping address".tr, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          const SizedBox(height: 18),
+          LuxeButton(label: 'Add Address'.tr, expand: false, onPressed: _add),
         ],
       ),
     );
   }
 
-  // ─── Address card ─────────────────────────────────────────────────────────
-
-  Widget _addressCard(BuildContext context, AddressModel a, int index) {
-    return Container(
-      margin: EdgeInsets.only(top: BaseSpacing.xxs / 2),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xl, vertical: BaseSpacing.md - 1),
-      decoration: BoxDecoration(color: Get.theme.colorScheme.surface),
-      child: Column(
-        spacing: BaseSpacing.xs,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              customcontainer(
-                Row(
-                  children: [
-                    SvgIcon(assetName: AppIcons.locationIcon, color: Luxe.goldDeep),
-                    CustomText(
-                      text: a.label,
-                      color: Get.theme.colorScheme.onSurface,
-                      fontSize: AppFontSize.extraSmall,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ],
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: BaseSpacing.xs,
-                children: [
-                  Semantics(
-                    button: true,
-                    label: 'Edit address',
-                    child: GestureDetector(
-                      onTap: () async {
-                        await controller.startEditing(a);
-                        Get.toNamed(Routes.addAddressView);
-                      },
-                      child: customcontainer(
-                        CustomText(
-                          text: 'Edit',
-                          color: Get.theme.colorScheme.onSurface,
-                          fontSize: AppFontSize.extraSmall,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: 'Delete address',
-                    child: GestureDetector(
-                      onTap: () => _confirmDelete(context, a),
-                      child: customcontainer(
-                        SvgIcon(assetName: AppIcons.deleteIcon, size: 18, color: AppColors.red),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+  Widget _addressCard(BuildContext context, AddressModel a) {
+    final cs = Theme.of(context).colorScheme;
+    Widget action(IconData icon, String label, VoidCallback onTap, {Color? color}) => Semantics(
+          button: true,
+          label: label,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(width: 44, height: 44, child: Center(child: Icon(icon, size: 21, color: color ?? cs.onSurfaceVariant))),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  spacing: BaseSpacing.xxs / 2,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomText(
-                      text: a.recipientName,
-                      color: Get.theme.colorScheme.onSurface,
-                      fontSize: AppFontSize.extraSmall,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    CustomText(
-                      text:
-                          '${a.addressLine1.toUpperCase()}, ${a.city.toUpperCase()}, ${a.state.toUpperCase()}, ${a.zipCode}',
-                      color: Get.theme.colorScheme.onSurface,
-                      fontSize: AppFontSize.tiny,
-                    ),
-                    CustomText(
-                      text: a.phoneNumber,
-                      color: Get.theme.colorScheme.onSurface,
-                      fontSize: AppFontSize.tiny,
-                    ),
-                  ],
-                ),
-              ),
-              CustomIconButton(
-                semanticLabel: 'Set as default address'.tr,
-                assetName: AppIcons.checkIcon,
-                size: 30,
-                color: a.isDefault ? Luxe.goldDeep : Get.theme.colorScheme.onSurfaceVariant,
+        );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 6, 14),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: a.isDefault ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: a.isDefault ? 1.8 : 1),
+        boxShadow: a.isDefault ? Luxe.shadowSoft(false) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.location_on_rounded, size: 20, color: Luxe.goldDeep),
+            const SizedBox(width: 6),
+            Expanded(child: Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface))),
+            if (a.isDefault) LuxeBadge('Default'.tr, tone: LuxeTone.gold),
+          ]),
+          const SizedBox(height: 6),
+          Text(a.recipientName, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface)),
+          const SizedBox(height: 2),
+          Text('${a.addressLine1}, ${a.city}, ${a.state} ${a.zipCode}', style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
+          Text(a.phoneNumber, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+          const SizedBox(height: 2),
+          Row(children: [
+            if (!a.isDefault)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                 onPressed: () {
                   if (a.id != null) controller.setDefault(a.id!);
                 },
+                child: Text('Set as default address'.tr, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
               ),
-            ],
-          ),
+            const Spacer(),
+            action(Icons.edit_outlined, 'Edit address'.tr, () async {
+              await controller.startEditing(a);
+              Get.toNamed(Routes.addAddressView);
+            }),
+            action(Icons.delete_outline_rounded, 'Delete address'.tr, () => _confirmDelete(context, a), color: const Color(0xFFDE4560)),
+          ]),
         ],
       ),
     );
@@ -233,21 +159,8 @@ class AddressView extends StatelessWidget {
       title: 'Delete address?',
       message: 'This will permanently remove "${a.label}" from your saved addresses.',
       confirmLabel: 'Delete',
-      confirmColor: AppColors.red,
+      confirmColor: const Color(0xFFDE4560),
       onConfirm: () => controller.deleteAddress(a.id!),
-    );
-  }
-
-  Widget customcontainer(Widget child) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 40),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: BaseSpacing.xxs),
-      decoration: BoxDecoration(
-        border: Border.all(width: 0.2),
-        borderRadius: BorderRadius.circular(BaseRadius.sm),
-      ),
-      alignment: Alignment.center,
-      child: child,
     );
   }
 }
