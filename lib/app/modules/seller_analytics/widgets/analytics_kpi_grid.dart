@@ -21,7 +21,8 @@ class AnalyticsKpiGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: BaseSpacing.sm,
       mainAxisSpacing: BaseSpacing.sm,
-      childAspectRatio: 1.55,
+      // Cards grow with the text size so large text does not overflow.
+      childAspectRatio: 1.55 / MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
       children: [
         // Booked value is what the server compares with the previous
         // period (bookedValueChangePercent); collected is shown under it.

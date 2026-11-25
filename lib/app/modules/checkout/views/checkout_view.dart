@@ -1,3 +1,4 @@
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/components/skeleton.dart';
@@ -184,7 +185,7 @@ class CheckoutView extends StatelessWidget {
             () => CouponCodeListTile(
               isSubtitle: controller.hasCouponApplied,
               subTitle: "You saved ${CheckoutMoney.summary(controller.couponDiscountUSD.value, controller.currency.value)} — tap to remove",
-              title: controller.hasCouponApplied ? controller.appliedCouponCode.value : "Use Voucher",
+              title: controller.hasCouponApplied ? controller.appliedCouponCode.value : 'Use Voucher'.tr,
               onTap: () => controller.useVoucher(size),
             ),
           ),
@@ -311,9 +312,9 @@ class CheckoutView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(shipping.type, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                          Text(shipping.type.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                           const SizedBox(height: 2),
-                          Text(shipping.time, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                          if (shipping.time.isNotEmpty) Text('${'Estimated delivery'.tr}: ${AppFormat.ltr(shipping.time)}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                         ],
                       ),
                     ),
@@ -402,7 +403,7 @@ class CheckoutView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _summaryRow("Subtotal (${controller.totalItems} items)", controller.subtotal),
+              _summaryRow("${'Subtotal'.tr} (${controller.totalItems} ${'items'.tr})", controller.subtotal),
               if (!controller.isAllDigital) _summaryRow("Shipping Cost", controller.shippingCost.value),
               if (controller.hasCouponApplied)
                 _summaryRow("Discount (${controller.appliedCouponCode.value})", controller.couponDiscountUSD.value, negative: true),

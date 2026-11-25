@@ -1,3 +1,5 @@
+import 'package:book_store_app/utils/money.dart';
+
 class ShippingOption {
   final String id;
   final String type;
@@ -48,13 +50,14 @@ class ShippingZoneModel {
   factory ShippingZoneModel.fromJson(Map<String, dynamic> json) {
     return ShippingZoneModel(
       id: json['_id'] as String,
-      country: json['country'] as String,
-      province: json['province'] as String,
-      city: json['city'] as String,
+      // A national zone has no province/city (null from the API).
+      country: (json['country'] ?? '') as String,
+      province: (json['province'] ?? '') as String,
+      city: (json['city'] ?? '') as String,
       shippingPrice: (json['shippingPrice'] as num).toDouble(),
-      estimatedDeliveryTime: json['estimatedDeliveryTime'] as String,
-      status: json['status'] as String,
-      isDelete: json['isDelete'] as bool,
+      estimatedDeliveryTime: (json['estimatedDeliveryTime'] ?? '') as String,
+      status: (json['status'] ?? 'active') as String,
+      isDelete: (json['isDelete'] ?? false) as bool,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
@@ -77,10 +80,14 @@ class ShippingZoneModel {
   ShippingOption toShippingOption() {
     return ShippingOption(
       id: id,
-      type: "$city, $province",
-      charges: "Rs. ${shippingPrice.toStringAsFixed(0)}",
+      // A national zone has no city/province: fall back to the country.
+      type: [city, province].where((e) => e.isNotEmpty).isEmpty
+          ? (country.isEmpty ? 'Standard delivery' : country)
+          : [city, province].where((e) => e.isNotEmpty).join(', '),
+      // Zone prices are PKR from the server; one money format everywhere.
+      charges: Money.format(shippingPrice, 'PKR'),
       amount: shippingPrice,
-      time: "Estimated delivery: $estimatedDeliveryTime",
+      time: estimatedDeliveryTime,
       city: city,
       province: province,
       country: country,

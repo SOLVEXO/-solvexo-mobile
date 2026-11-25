@@ -224,7 +224,7 @@ class _FileCard extends StatelessWidget {
                     Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 3),
                     Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                    Text('#${file.orderNumber}', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                    Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),

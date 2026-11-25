@@ -12,7 +12,6 @@ import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// Returns & refunds (B5): your requests with status + timeline (and the
 /// seller's reject reason), then the form. Buyer screen: .tr, RTL-safe.
@@ -72,7 +71,6 @@ class _RequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = request;
     final cs = Theme.of(context).colorScheme;
-    final df = DateFormat('d MMM y, h:mm a');
     return Container(
       key: Key('refund_${r.id}'),
       margin: const EdgeInsets.only(bottom: 12),
@@ -103,7 +101,7 @@ class _RequestCard extends StatelessWidget {
                   Expanded(
                     child: Text([
                       _statusLabel('${h['status']}'),
-                      if (DateTime.tryParse('${h['at']}') != null) df.format(DateTime.parse('${h['at']}').toLocal()),
+                      if (DateTime.tryParse('${h['at']}') != null) AppFormat.date('d MMM y, h:mm a', DateTime.parse('${h['at']}').toLocal()),
                       if ((h['note'] ?? '').toString().isNotEmpty) '${h['note']}',
                     ].join(' · '), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ),

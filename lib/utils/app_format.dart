@@ -14,9 +14,16 @@ class AppFormat {
 
   /// `pattern` formatted in the app language and isolated, so the surrounding
   /// paragraph direction cannot reorder its parts ("25 Nov, 3:36 PM").
+  /// In Urdu a time-of-day is kept as one left-to-right unit ("3:39 PM"),
+  /// never "PM 3:39": the date part uses Urdu month names, the time stays LTR.
   static String date(String pattern, DateTime d) {
-    final text = DateFormat(pattern, _locale).format(d);
-    return _locale == 'ur' ? '$_fsi$text$_pdi' : text;
+    if (_locale != 'ur') return DateFormat(pattern, 'en').format(d);
+    const time = 'h:mm a';
+    if (!pattern.contains(time)) return '$_fsi${DateFormat(pattern, 'ur').format(d)}$_pdi';
+    final timeText = ltr(DateFormat(time, 'en').format(d));
+    final datePattern = pattern.replaceAll(RegExp(r'[,\s•]*h:mm a'), '').trim();
+    if (datePattern.isEmpty) return timeText;
+    return '$_fsi${DateFormat(datePattern, 'ur').format(d)}\u060c $timeText$_pdi';
   }
 
   /// Keeps an identifier such as `#ORD-123` as one left-to-right unit.

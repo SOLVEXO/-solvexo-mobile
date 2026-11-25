@@ -3,10 +3,10 @@ import 'package:book_store_app/core/design/edudeen_logo.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// Full-screen page shown while maintenance covers `all` or `buyer`.
 /// It is drawn over the navigator (see [MaintenanceGate]) so the user's place
@@ -59,7 +59,7 @@ class MaintenanceView extends StatelessWidget {
                         LuxeRise(
                           order: 2,
                           child: LuxeBadge(
-                            '${'Expected back'.tr}: ${DateFormat('d MMM, h:mm a').format(ends)}',
+                            '${'Expected back'.tr}: ${AppFormat.date('d MMM, h:mm a', ends)}',
                             dark: true,
                             icon: Icons.schedule_rounded,
                           ),
@@ -103,7 +103,7 @@ class MaintenanceGate extends StatelessWidget {
       }
       if (!s.enabled) return child;
       final text = s.isScheduled
-          ? '${'Scheduled maintenance'.tr}: ${DateFormat('d MMM, h:mm a').format(s.startsAt!)}'
+          ? '${'Scheduled maintenance'.tr}: ${AppFormat.date('d MMM, h:mm a', s.startsAt!)}'
           : (s.message?.isNotEmpty == true
               ? s.message!
               : 'Some features are being updated.'.tr);
