@@ -33,6 +33,7 @@ import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/children/views/for_your_child_rail.dart';
 import 'package:flutter/material.dart';
 import 'package:book_store_app/app/modules/home/widgets/continue_learning_card.dart';
+import 'package:book_store_app/app/modules/home/widgets/bestsellers_rail.dart';
 import 'package:book_store_app/app/modules/home/widgets/premium_banner.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:get/get.dart';
@@ -177,6 +178,9 @@ class HomeView extends BaseView<HomeController> {
                       // ── Premium ───────────────────────────────────────────
                       const PremiumBanner(),
                       SizedBox(height: BaseSpacing.md),
+
+                      // ── Bestsellers (hidden when the server has none) ────
+                      const BestsellersRail(),
 
                       // SizedBox(height: BaseSpacing.sm),
 

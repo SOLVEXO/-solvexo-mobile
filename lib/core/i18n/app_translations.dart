@@ -225,6 +225,14 @@ class AppTranslations extends Translations {
     'Track order': 'آرڈر ٹریک کریں',
     'Continue Shopping': 'خریداری جاری رکھیں',
 
+    // Home 2
+    'Bestsellers': 'بیسٹ سیلرز',
+    'sold': 'فروخت',
+    'Shop the sale': 'سیل دیکھیں',
+    'Could not load products': 'مصنوعات لوڈ نہیں ہو سکیں',
+    'No products found': 'کوئی مصنوعات نہیں ملیں',
+    'Deals & Campaigns': 'ڈیلز اور مہمات',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

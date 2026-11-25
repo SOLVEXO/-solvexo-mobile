@@ -16,11 +16,13 @@ import 'package:get/get.dart';
 class ProductHorizontalSection extends StatelessWidget {
   final String title;
   final List<ProductModel> products;
+  final bool showSold;
 
   const ProductHorizontalSection({
     super.key,
     required this.title,
     required this.products,
+    this.showSold = false,
   });
 
   @override
@@ -32,7 +34,7 @@ class ProductHorizontalSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          if (title.isNotEmpty) Padding(
             padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
             child: CustomText(
               text: title,
@@ -42,7 +44,7 @@ class ProductHorizontalSection extends StatelessWidget {
               color: AppColors.black2,
             ),
           ),
-          SizedBox(height: BaseSpacing.sm),
+          if (title.isNotEmpty) SizedBox(height: BaseSpacing.sm),
           SizedBox(
             // A horizontal list needs a bounded height, so it follows the text
             // scale; Nastaliq (Urdu) lines are taller than Latin ones.
@@ -60,6 +62,7 @@ class ProductHorizontalSection extends StatelessWidget {
                     width: 280,
                     child: HorizontalProductCard(
                       prod: product,
+                      showSold: showSold,
                       onTap: () => Get.toNamed(
                         Routes.productDetailsView,
                         arguments: {'productId': product.id},

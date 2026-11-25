@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:book_store_app/app/data/models/marketing/public_campaign_model.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -142,6 +144,18 @@ class _CampaignCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
+              if (campaign.id.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: LuxeButton(
+                    key: const Key('shopTheSale'),
+                    label: 'Shop the sale'.tr,
+                    trailing: Icons.chevron_right_rounded,
+                    expand: false,
+                    height: 44,
+                    onPressed: () => Get.toNamed(Routes.campaignProducts, arguments: {'campaignId': campaign.id, 'name': campaign.name}),
+                  ),
+                ),
               if (discountLabel != null)
                 Text(discountLabel, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w800, color: Luxe.goldLight)),
               if (discountLabel != null && campaign.storeCount > 0) const SizedBox(width: 12),

@@ -162,6 +162,7 @@ class ApiConstants {
     double? minRating,
     String? sortBy,
     String? classLevel,
+    String? campaignId,
   }) {
     String url = '$apiPrefix/products/products-by-category';
     List<String> queryParams = [];
@@ -171,6 +172,8 @@ class ApiConstants {
     if (categoryId != null && categoryId.isNotEmpty) {
       queryParams.add('id=$categoryId');
     }
+    // Products that joined a platform sale (docs §5.3).
+    if (campaignId != null && campaignId.isNotEmpty) queryParams.add('campaignId=$campaignId');
     queryParams.add('page=$page');
     queryParams.add('limit=$limit');
     if (productType != null && productType.isNotEmpty) {
@@ -191,6 +194,9 @@ class ApiConstants {
 
     return '$url?${queryParams.join('&')}';
   }
+
+  /// Public home shelf: best sellers by units on paid orders.
+  static String bestsellers({int limit = 10}) => '$apiPrefix/products/bestsellers?limit=$limit';
 
   // ============ Address Endpoints ============
   static const String addAdresses = "$baseUrl/address/add-address";

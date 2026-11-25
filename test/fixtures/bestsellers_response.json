@@ -1,0 +1,116 @@
+{
+ "success": true,
+ "data": {
+  "products": [
+   {
+    "_id": "6ae33f4c3da5d8d7d7033bd4",
+    "sellerId": "6abb71dbcac635e3c40d6a5e",
+    "storeId": "6abba0a352d0ac6ca143623d",
+    "name": "Basic Computer Skills Course",
+    "slug": "basic-computer-skills-course",
+    "description": "This free Basic Computer Skills Course is designed for Class 7 students and beginners. Students will learn how to use a computer, keyboard, mouse, manage files and folders, use the internet safely, and work with basic applications like MS Word and PowerPoint.\n\nBy the end of this course, students will have the basic computer knowledge and digital skills needed for their education and everyday life.\n\n**Course Level:** Beginner  \n**Suitable For:** Class 7 Students  \n**Course Fee:** Free",
+    "productType": "digital",
+    "type": "digital",
+    "categoryId": "6acdd1f7d7b2806e9110c2c1",
+    "subCategoryId": null,
+    "educationLevel": null,
+    "customLevel": null,
+    "curricula": [
+     "federal"
+    ],
+    "ageMin": null,
+    "ageMax": null,
+    "classFrom": "class-7",
+    "classTo": "class-7",
+    "coverStyle": "book",
+    "deliveryFormat": "course",
+    "images": [
+     "https://res.cloudinary.com/riaqwfoz/image/upload/v1793341971/uploads/images/w4scijrzabhc4tcvj0vi.jpg"
+    ],
+    "tags": [],
+    "digital": {
+     "pageCount": null,
+     "downloadLimit": "unlimited",
+     "linkExpiryDays": null,
+     "pdfStampingEnabled": true,
+     "licenseType": "personal",
+     "fileCount": 0,
+     "fileFormats": [],
+     "previewAvailable": false
+    },
+    "viewCount": 0,
+    "wishlistCount": 0,
+    "purchaseCount": 6,
+    "averageRating": 5,
+    "totalRatings": 1,
+    "lastViewedAt": null,
+    "lastPurchasedAt": null,
+    "lastWishlistedAt": null,
+    "status": "active",
+    "approvedAt": "2026-10-29T12:49:14.977Z",
+    "scheduledAt": null,
+    "earlyAccessUntil": null,
+    "isListedOnEdudeen": true,
+    "premiumDiscountPercent": null,
+    "premiumOptOut": false,
+    "isFeatured": false,
+    "previousSlugs": [
+     "online-course"
+    ],
+    "trust": null,
+    "removalReason": null,
+    "nameUr": null,
+    "descriptionUr": null,
+    "aiGenerated": false,
+    "seo": {
+     "metaTitle": null,
+     "metaDescription": null,
+     "ogImage": null,
+     "ogTitle": null,
+     "ogDescription": null,
+     "twitterCard": "summary_large_image",
+     "canonicalUrlOverride": null,
+     "noindex": false,
+     "keywords": [],
+     "aiGenerated": false,
+     "updatedAt": null
+    },
+    "createdAt": "2026-10-29T12:42:52.648Z",
+    "updatedAt": "2026-11-23T13:40:11.660Z",
+    "__v": 0,
+    "courseSummary": {
+     "lessonCount": 2,
+     "totalMinutes": 22
+    },
+    "sellerName": "Ahad Learning Studio",
+    "storeName": "Ahad Learning Studio",
+    "storeHoliday": null,
+    "sellerVerified": true,
+    "variants": [
+     {
+      "_id": "6ae33f4d3da5d8d7d7033bd5",
+      "productId": "6ae33f4c3da5d8d7d7033bd4",
+      "sku": "AHA-3D-261029-0032",
+      "barcode": null,
+      "price": 0,
+      "currency": "PKR",
+      "compareAtPrice": null,
+      "options": [],
+      "stock": 0,
+      "unlimitedStock": false,
+      "shippingWeight": null,
+      "images": [],
+      "isDefault": true,
+      "status": "active",
+      "isDelete": false,
+      "createdAt": "2026-10-29T12:42:53.212Z",
+      "updatedAt": "2026-10-30T07:05:27.907Z",
+      "__v": 0
+     }
+    ],
+    "lowQuality": true,
+    "activeCampaign": null
+   }
+  ]
+ }
+}

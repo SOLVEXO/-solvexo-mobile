@@ -7,6 +7,7 @@ import '../modules/notification_preferences/bindings/notification_preferences_bi
 import '../modules/notification_preferences/views/notification_preferences_view.dart';
 import '../modules/trending_products/bindings/trending_products_binding.dart';
 import '../modules/trending_products/views/trending_products_view.dart';
+import '../modules/campaign_products/views/campaign_products_view.dart';
 import '../modules/messaging/bindings/conversations_binding.dart';
 import '../modules/messaging/bindings/chat_binding.dart';
 import '../modules/messaging/views/conversations_view.dart';
@@ -530,6 +531,7 @@ class AppPages {
       page: () => NotificationPreferencesView(),
       binding: NotificationPreferencesBinding(),
     ),
+    GetPage(name: Routes.campaignProducts, page: () => const CampaignProductsView()),
     GetPage(
       name: Routes.trendingProducts,
       page: () => TrendingProductsView(),

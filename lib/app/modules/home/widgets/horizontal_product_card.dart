@@ -8,7 +8,10 @@ import 'package:get/get.dart';
 class HorizontalProductCard extends StatelessWidget {
   final ProductModel prod;
   final Function()? onTap;
-  const HorizontalProductCard({super.key, this.onTap, required this.prod});
+
+  /// Bestsellers: show "N sold" when the server count is at least 10.
+  final bool showSold;
+  const HorizontalProductCard({super.key, this.onTap, required this.prod, this.showSold = false});
 
   CurrencyController get currencyController {
     if (!Get.isRegistered<CurrencyController>()) {
@@ -86,6 +89,10 @@ class HorizontalProductCard extends StatelessWidget {
                         if (prod.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                       ],
                     ),
+                    if (showSold && prod.purchaseCount >= 10) ...[
+                      const SizedBox(height: 2),
+                      Text('${prod.purchaseCount} ${'sold'.tr}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+                    ],
                     const SizedBox(height: 6),
                     Row(
                       children: [
