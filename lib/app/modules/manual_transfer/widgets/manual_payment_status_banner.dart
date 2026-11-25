@@ -1,23 +1,21 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/payment/manual_payment_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-/// Reusable pending/approved/rejected banner for a manual bank-transfer
-/// proof — used on the status screen right after submission, and reusable
-/// anywhere else a buyer needs to see "we're verifying your payment"
-/// (e.g. an order-detail screen), so the messaging stays identical everywhere.
+/// Pending / approved / rejected banner for a manual bank-transfer proof.
+/// The messaging is shared by the status screen and anywhere else a buyer
+/// needs to see "we're verifying your payment".
 class ManualPaymentStatusBanner extends StatelessWidget {
   final ManualPaymentProof proof;
   const ManualPaymentStatusBanner({super.key, required this.proof});
 
-  ({IconData icon, Color color, String title, String body}) get _visual {
+  ({IconData icon, Color color, LuxeTone tone, String title, String body}) get _visual {
     if (proof.isApproved) {
       return (
         icon: Icons.check_circle_rounded,
-        color: AppColors.greenSuccess,
+        color: const Color(0xFF17A07A),
+        tone: LuxeTone.ok,
         title: 'Payment confirmed',
         body: 'Your bank transfer has been verified — your order is confirmed.',
       );
@@ -25,16 +23,16 @@ class ManualPaymentStatusBanner extends StatelessWidget {
     if (proof.isRejected) {
       return (
         icon: Icons.error_rounded,
-        color: AppColors.error,
+        color: const Color(0xFFDE4560),
+        tone: LuxeTone.bad,
         title: 'Payment could not be verified',
-        body: proof.rejectionReason?.isNotEmpty == true
-            ? proof.rejectionReason!
-            : 'Please re-upload your proof of payment.',
+        body: proof.rejectionReason?.isNotEmpty == true ? proof.rejectionReason! : 'Please re-upload your proof of payment.',
       );
     }
     return (
       icon: Icons.hourglass_top_rounded,
-      color: AppColors.amberDark,
+      color: const Color(0xFFB97A14),
+      tone: LuxeTone.warn,
       title: "We're verifying your payment",
       body: "This usually takes a few hours. We'll notify you as soon as it's confirmed.",
     );
@@ -42,27 +40,29 @@ class ManualPaymentStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final v = _visual;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.md),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: v.color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        border: Border.all(color: v.color.withOpacity(0.25)),
+        color: v.color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: v.color.withValues(alpha: .35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(v.icon, color: v.color, size: 26),
-          SizedBox(width: BaseSpacing.sm),
+          Icon(v.icon, color: v.color, size: 28),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(text: v.title, color: v.color, fontSize: AppFontSize.small2, fontWeight: FontWeight.w700),
-                SizedBox(height: BaseSpacing.xxs / 2),
-                CustomText(text: v.body, color: AppColors.gray600, fontSize: AppFontSize.tiny),
+                Text(v.title.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                const SizedBox(height: 2),
+                // Server text (rejection reason) is shown as-is.
+                Text(proof.isRejected && proof.rejectionReason?.isNotEmpty == true ? v.body : v.body.tr, style: TextStyle(fontSize: 13, height: 1.45, color: cs.onSurfaceVariant)),
               ],
             ),
           ),

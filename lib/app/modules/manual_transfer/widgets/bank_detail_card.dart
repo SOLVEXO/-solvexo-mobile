@@ -1,91 +1,65 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/payment/manual_payment_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
-/// Reusable "here's where to send the money" card — every account field the
-/// admin has configured, each row copyable with one tap. Used on the
-/// bank-transfer submission screen; kept as its own widget since it's a
-/// self-contained, reusable piece of UI (matches the seller-finance module's
-/// `widgets/` convention).
+/// "Here's where to send the money": every account field the admin has
+/// configured, each row copyable with one tap (44 px target).
 class BankDetailCard extends StatelessWidget {
   final ManualPaymentBankDetails details;
   final String? instructions;
 
   const BankDetailCard({super.key, required this.details, this.instructions});
 
-  void _copy(BuildContext context, String value) {
+  void _copy(String value) {
     Clipboard.setData(ClipboardData(text: value));
     ToastUtil.showToast('Copied to clipboard');
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final fields = details.filledFields;
     return Container(
-      padding: EdgeInsets.all(BaseSpacing.md),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.primaryColor.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        border: Border.all(color: AppColors.primaryColor.withOpacity(0.2)),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.account_balance_rounded, size: 18, color: AppColors.primaryColor),
-              SizedBox(width: BaseSpacing.xs),
-              CustomText(
-                text: 'Transfer to this account',
-                color: AppColors.black2,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-              ),
+              const Icon(Icons.account_balance_rounded, size: 20, color: Luxe.goldDeep),
+              const SizedBox(width: 8),
+              Text('Transfer to this account'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: cs.onSurface)),
             ],
           ),
-          SizedBox(height: BaseSpacing.sm),
+          const SizedBox(height: 10),
           if (fields.isEmpty)
-            CustomText(
-              text: 'Bank details are being set up — please check back shortly.',
-              color: AppColors.gray600,
-              fontSize: AppFontSize.tiny,
-            )
+            Text('Bank details are being set up — please check back shortly.'.tr, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant))
           else
             ...fields.map(
-              (entry) => Padding(
-                padding: EdgeInsets.symmetric(vertical: BaseSpacing.xxs),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: CustomText(text: entry.key, color: AppColors.gray600, fontSize: AppFontSize.tiny),
-                    ),
-                    Expanded(
-                      child: CustomText(
-                        text: entry.value,
-                        color: AppColors.black2,
-                        fontSize: AppFontSize.extraSmall,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => _copy(context, entry.value),
-                      child: const Icon(Icons.copy_rounded, size: 15, color: AppColors.primaryColor),
-                    ),
-                  ],
-                ),
+              (entry) => Row(
+                children: [
+                  SizedBox(width: 104, child: Text(entry.key, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant))),
+                  Expanded(child: Text(entry.value, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface))),
+                  IconButton(
+                    tooltip: 'Copy'.tr,
+                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    onPressed: () => _copy(entry.value),
+                    icon: const Icon(Icons.copy_rounded, size: 18, color: Luxe.goldDeep),
+                  ),
+                ],
               ),
             ),
           if (instructions != null && instructions!.isNotEmpty) ...[
-            SizedBox(height: BaseSpacing.xs),
-            const Divider(),
-            SizedBox(height: BaseSpacing.xxs),
-            CustomText(text: instructions!, color: AppColors.gray600, fontSize: AppFontSize.tiny),
+            Divider(color: cs.outlineVariant),
+            Text(instructions!, style: TextStyle(fontSize: 12.5, height: 1.45, color: cs.onSurfaceVariant)),
           ],
         ],
       ),

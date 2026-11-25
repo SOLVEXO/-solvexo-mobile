@@ -1,14 +1,11 @@
 import 'dart:io';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-/// Reusable "tap to add a receipt/screenshot" tile — dashed placeholder when
-/// empty, thumbnail + remove/replace affordance once a file is picked.
-/// Deliberately rectangular (a receipt, not an avatar) so it doesn't reuse
-/// `PhotoCircleUploader`.
+/// Bank-proof upload card: a dashed gold drop area when empty; once a file
+/// is picked, its thumbnail with a remove button (tap the image to replace).
+/// Deliberately rectangular (a receipt, not an avatar).
 class ProofUploadTile extends StatelessWidget {
   final File? file;
   final VoidCallback onTap;
@@ -18,31 +15,35 @@ class ProofUploadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     if (file == null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: DottedBorderBox(
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: BaseSpacing.xl),
-            alignment: Alignment.center,
-            child: Column(
-              children: [
-                const Icon(Icons.add_a_photo_outlined, size: 28, color: AppColors.primaryColor),
-                SizedBox(height: BaseSpacing.xs),
-                CustomText(
-                  text: 'Upload screenshot or receipt',
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w600,
-                ),
-                SizedBox(height: BaseSpacing.xxs / 2),
-                CustomText(
-                  text: 'Tap to take a photo or choose from gallery',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                ),
-              ],
+      return Semantics(
+        button: true,
+        label: 'Upload screenshot or receipt'.tr,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: DottedBorderBox(
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 150),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(gradient: Luxe.goldGradient, shape: BoxShape.circle, boxShadow: Luxe.shadowGold),
+                    child: const Icon(Icons.add_a_photo_outlined, color: Luxe.onGold),
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Upload screenshot or receipt'.tr, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                  const SizedBox(height: 2),
+                  Text('Tap to take a photo or choose from gallery'.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                ],
+              ),
             ),
           ),
         ),
@@ -54,20 +55,30 @@ class ProofUploadTile extends StatelessWidget {
         GestureDetector(
           onTap: onTap,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(BaseRadius.lg),
-            child: Image.file(file!, width: double.infinity, height: 180, fit: BoxFit.cover),
+            borderRadius: BorderRadius.circular(22),
+            child: Image.file(file!, width: double.infinity, height: 200, fit: BoxFit.cover),
           ),
         ),
         if (onRemove != null)
-          Positioned(
-            top: BaseSpacing.xs,
-            right: BaseSpacing.xs,
-            child: GestureDetector(
-              onTap: onRemove,
-              child: Container(
-                padding: EdgeInsets.all(BaseSpacing.xxs),
-                decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
+          PositionedDirectional(
+            top: 8,
+            end: 8,
+            child: Semantics(
+              button: true,
+              label: 'Remove'.tr,
+              child: GestureDetector(
+                onTap: onRemove,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                    child: const Icon(Icons.close_rounded, size: 18, color: Colors.white),
+                  ),
+                ),
               ),
             ),
           ),
@@ -76,18 +87,20 @@ class ProofUploadTile extends StatelessWidget {
   }
 }
 
-/// Lightweight dashed-border container — this app has no existing dashed-box
-/// primitive to reuse (`PhotoCircleUploader`'s dashed state is circular and
-/// private to that widget), so this is a small standalone `CustomPainter`.
+/// Dashed rounded border (gold), a small standalone painter.
 class DottedBorderBox extends StatelessWidget {
   final Widget child;
   const DottedBorderBox({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _DashedBorderPainter(color: AppColors.primaryColor.withOpacity(0.4), radius: BaseRadius.lg),
-      child: child,
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(22)),
+      child: CustomPaint(
+        painter: _DashedBorderPainter(color: Luxe.gold.withValues(alpha: .7), radius: 22),
+        child: child,
+      ),
     );
   }
 }
@@ -104,10 +117,10 @@ class _DashedBorderPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+      ..strokeWidth = 1.6;
 
-    const dashWidth = 6.0;
-    const dashGap = 4.0;
+    const dashWidth = 7.0;
+    const dashGap = 5.0;
     for (final metric in path.computeMetrics()) {
       double distance = 0;
       while (distance < metric.length) {
@@ -119,6 +132,5 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) => oldDelegate.color != color || oldDelegate.radius != radius;
 }

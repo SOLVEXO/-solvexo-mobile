@@ -253,6 +253,31 @@ class AppTranslations extends Translations {
     'Payment Failed': 'ادائیگی ناکام',
     'Refunded': 'رقم واپس',
 
+    // Manual transfer
+    'at': 'بشرح',
+    'the exact amount is confirmed when your order is verified.': 'درست رقم آرڈر کی تصدیق پر طے ہوگی۔',
+    'Transfer to this account': 'اس اکاؤنٹ میں رقم بھیجیں',
+    'Bank details are being set up — please check back shortly.': 'بینک تفصیلات ترتیب دی جا رہی ہیں — جلد دوبارہ دیکھیں۔',
+    'Payment Proof': 'ادائیگی کا ثبوت',
+    'Transaction Reference (optional)': 'ٹرانزیکشن حوالہ (اختیاری)',
+    'Sender Name (optional)': 'بھیجنے والے کا نام (اختیاری)',
+    'Upload screenshot or receipt': 'اسکرین شاٹ یا رسید اپ لوڈ کریں',
+    'Tap to take a photo or choose from gallery': 'تصویر لیں یا گیلری سے منتخب کریں',
+    'Submitting...': 'جمع ہو رہا ہے...',
+    'I\'ve Made the Transfer': 'میں نے رقم بھیج دی ہے',
+    'Your bank transfer has been verified — your order is confirmed.': 'آپ کا بینک ٹرانسفر تصدیق ہو گیا — آرڈر کنفرم ہے۔',
+    'Payment could not be verified': 'ادائیگی کی تصدیق نہیں ہو سکی',
+    'Please re-upload your proof of payment.': 'براہ کرم ادائیگی کا ثبوت دوبارہ اپ لوڈ کریں۔',
+    'We\'re verifying your payment': 'ہم آپ کی ادائیگی کی تصدیق کر رہے ہیں',
+    'This usually takes a few hours. We\'ll notify you as soon as it\'s confirmed.': 'اس میں عموماً چند گھنٹے لگتے ہیں۔ تصدیق ہوتے ہی ہم آپ کو بتائیں گے۔',
+    'Payment proof not found': 'ادائیگی کا ثبوت نہیں ملا',
+    'Order Summary': 'آرڈر کا خلاصہ',
+    'Amount transferred': 'منتقل شدہ رقم',
+    'USD equivalent': 'امریکی ڈالر کے برابر',
+    'Reference': 'حوالہ',
+    'Orders': 'آرڈرز',
+    'Re-upload Proof': 'ثبوت دوبارہ اپ لوڈ کریں',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

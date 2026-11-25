@@ -1,13 +1,11 @@
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/manual_transfer/controllers/manual_transfer_controller.dart';
 import 'package:book_store_app/app/modules/manual_transfer/widgets/bank_detail_card.dart';
 import 'package:book_store_app/app/modules/manual_transfer/widgets/proof_upload_tile.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,26 +23,28 @@ class ManualTransferView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseViewScreen(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       screenName: "Bank Transfer",
       showCustomAppBar: true,
       customBottomBar: _BottomBar(controller: controller),
       child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md, vertical: BaseSpacing.sm),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 24),
         child: Obx(() {
           if (controller.isLoadingBankDetails.value) {
             return const _LoadingState();
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: BaseSpacing.lg,
             children: [
-              _AmountToTransferCard(controller: controller),
-              BankDetailCard(
-                details: controller.bankDetails.value,
-                instructions: controller.bankDetails.value.instructions,
+              LuxeRise(child: _AmountToTransferCard(controller: controller)),
+              const SizedBox(height: 16),
+              LuxeRise(
+                order: 1,
+                child: BankDetailCard(details: controller.bankDetails.value, instructions: controller.bankDetails.value.instructions),
               ),
+              const SizedBox(height: 22),
               _section(
+                context,
                 title: 'Payment Proof',
                 child: Obx(
                   () => ProofUploadTile(
@@ -54,23 +54,10 @@ class ManualTransferView extends StatelessWidget {
                   ),
                 ),
               ),
-              _section(
-                title: 'Transaction Reference (optional)',
-                child: CustomTextField(
-                  controller: controller.referenceController,
-                  hintText: 'e.g. TXN123456789',
-                  isborder: true,
-                ),
-              ),
-              _section(
-                title: 'Sender Name (optional)',
-                child: CustomTextField(
-                  controller: controller.senderNameController,
-                  hintText: 'If different from your account name',
-                  isborder: true,
-                ),
-              ),
-              SizedBox(height: BaseSpacing.xl),
+              const SizedBox(height: 18),
+              LuxeField(label: 'Transaction Reference (optional)'.tr, controller: controller.referenceController, textInputAction: TextInputAction.next),
+              const SizedBox(height: 12),
+              LuxeField(label: 'Sender Name (optional)'.tr, controller: controller.senderNameController, textInputAction: TextInputAction.done),
             ],
           );
         }),
@@ -78,18 +65,20 @@ class ManualTransferView extends StatelessWidget {
     );
   }
 
-  Widget _section({required String title, required Widget child}) {
+  Widget _section(BuildContext context, {required String title, required Widget child}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: BaseSpacing.xs,
       children: [
-        CustomText(text: title, color: AppColors.black, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
+        Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+        const SizedBox(height: 10),
         child,
       ],
     );
   }
 }
 
+/// The approximate PKR amount to transfer. Both figures come from the server
+/// (approximateAmountPKR / totalAmountUSD); nothing is computed here.
 class _AmountToTransferCard extends StatelessWidget {
   final ManualTransferController controller;
   const _AmountToTransferCard({required this.controller});
@@ -97,36 +86,23 @@ class _AmountToTransferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      () => Container(
+      () => SizedBox(
         width: double.infinity,
-        padding: EdgeInsets.all(BaseSpacing.md),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF0D1117), Color(0xFF1C2333)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+        child: LuxeHeroCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Amount to transfer'.tr, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 13)),
+              const SizedBox(height: 4),
+              Text(Money.format(controller.approximateAmountPKR, 'PKR'),
+                  style: const TextStyle(fontFamily: Luxe.serif, fontSize: 38, height: 1.1, fontWeight: FontWeight.w700, color: Colors.white)),
+              const SizedBox(height: 6),
+              Text(
+                '≈ ${Money.usd(controller.totalAmountUSD)} USD ${'at'.tr} ${controller.bankDetails.value.usdToPkrRate.toStringAsFixed(0)} PKR/USD — ${'the exact amount is confirmed when your order is verified.'.tr}',
+                style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 12, height: 1.45),
+              ),
+            ],
           ),
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(text: 'Amount to transfer', color: AppColors.lightGrey8, fontSize: AppFontSize.verySmall),
-            SizedBox(height: BaseSpacing.xxs),
-            CustomText(
-              text: 'PKR ${controller.approximateAmountPKR.toStringAsFixed(0)}',
-              color: AppColors.white,
-              fontSize: AppFontSize.veryLarge,
-              fontWeight: FontWeight.w800,
-            ),
-            SizedBox(height: BaseSpacing.xxs / 2),
-            CustomText(
-              text:
-                  '≈ \$${controller.totalAmountUSD.toStringAsFixed(2)} USD at ${controller.bankDetails.value.usdToPkrRate.toStringAsFixed(0)} PKR/USD — the exact amount is confirmed when your order is verified.',
-              color: AppColors.lightGrey8,
-              fontSize: AppFontSize.tiny,
-            ),
-          ],
         ),
       ),
     );
@@ -139,16 +115,18 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Obx(
       () => Container(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.xl, BaseSpacing.sm + 2, BaseSpacing.xl, BaseSpacing.xxl - 8),
+        padding: EdgeInsetsDirectional.fromSTEB(20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, -3))],
+          color: cs.surface,
+          border: Border(top: BorderSide(color: cs.outlineVariant)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, -8))],
         ),
-        child: PrimaryButton(
-          label: controller.isSubmitting.value ? 'Submitting...' : "I've Made the Transfer",
-          isLoading: controller.isSubmitting.value,
+        child: LuxeButton(
+          label: (controller.isSubmitting.value ? 'Submitting...' : "I've Made the Transfer").tr,
+          loading: controller.isSubmitting.value,
           onPressed: controller.isSubmitting.value ? null : controller.submit,
         ),
       ),
@@ -163,7 +141,7 @@ class _LoadingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 80),
-      child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor)),
+      child: Center(child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.gold))),
     );
   }
 }
