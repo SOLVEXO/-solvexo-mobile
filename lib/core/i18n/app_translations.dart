@@ -196,6 +196,27 @@ class AppTranslations extends Translations {
     'Start Shopping': 'خریداری شروع کریں',
     'Featured Items you may like': 'آپ کو پسند آنے والی مصنوعات',
 
+    // Checkout
+    'Pay': 'ادائیگی',
+    'Review': 'جائزہ',
+    'Where should we deliver?': 'ہم کہاں ڈیلیور کریں؟',
+    'Please select the address': 'براہ کرم پتہ منتخب کریں',
+    'Change': 'تبدیل کریں',
+    'Voucher and reward points': 'واؤچر اور ریوارڈ پوائنٹس',
+    'Use Voucher': 'واؤچر استعمال کریں',
+    'Reward Points': 'ریوارڈ پوائنٹس',
+    'Your Order': 'آپ کا آرڈر',
+    'Shipping Option': 'شپنگ کا طریقہ',
+    'Select Shipping Method': 'شپنگ کا طریقہ منتخب کریں',
+    'Summary': 'خلاصہ',
+    'Total': 'کل',
+    'Shipping Cost': 'شپنگ لاگت',
+    'Cash on Delivery': 'کیش آن ڈیلیوری',
+    'Pay Online': 'آن لائن ادائیگی',
+    'Processing...': 'پروسیس ہو رہا ہے...',
+    'Split Payment': 'تقسیم شدہ ادائیگی',
+    'Bank Transfer': 'بینک ٹرانسفر',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

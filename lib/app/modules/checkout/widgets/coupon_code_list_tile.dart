@@ -1,7 +1,4 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
 class CouponCodeListTile extends StatelessWidget {
@@ -21,25 +18,38 @@ class CouponCodeListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(width: 0.3),
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-      ),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: isSubtitle ? AppColors.primaryColor : AppColors.gray600,
-          child: const Icon(Icons.local_offer_outlined, color: AppColors.white),
-        ),
-        title: CustomText(
-          text: title,
-          color: isSubtitle ? AppColors.primaryColor : AppColors.black,
-          fontSize: AppFontSize.extraSmall,
-          fontWeight: FontWeight.w600,
-        ),
-        subtitle: isSubtitle ? CustomText(text: subTitle ?? "", color: AppColors.black, fontSize: AppFontSize.tiny) : null,
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSubtitle ? Luxe.gold.withValues(alpha: .12) : cs.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: isSubtitle ? Luxe.gold : cs.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.local_offer_outlined, color: isSubtitle ? Luxe.goldDeep : cs.onSurfaceVariant, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: isSubtitle ? Luxe.goldDeep : cs.onSurface)),
+                    if (isSubtitle && (subTitle ?? '').isNotEmpty) Text(subTitle!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
       ),
     );
   }

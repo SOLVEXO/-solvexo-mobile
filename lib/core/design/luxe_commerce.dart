@@ -394,3 +394,99 @@ class LuxeCountUp extends StatelessWidget {
     );
   }
 }
+
+/// Horizontal stepper. [done] marks finished steps, [current] the active one.
+/// Purely visual: it reflects state the screen already has.
+class LuxeStepper extends StatelessWidget {
+  const LuxeStepper({super.key, required this.steps, required this.current, this.done = const {}});
+
+  final List<String> steps;
+  final int current;
+  final Set<int> done;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          Expanded(
+            child: Column(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    gradient: done.contains(i) || i == current ? Luxe.goldGradient : null,
+                    shape: BoxShape.circle,
+                    border: done.contains(i) || i == current ? null : Border.all(color: cs.outlineVariant, width: 1.5),
+                    boxShadow: i == current ? Luxe.shadowGold : null,
+                  ),
+                  alignment: Alignment.center,
+                  child: done.contains(i)
+                      ? const Icon(Icons.check_rounded, size: 18, color: Luxe.onGold)
+                      : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: i == current ? Luxe.onGold : cs.onSurfaceVariant)),
+                ),
+                const SizedBox(height: 6),
+                Text(steps[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w600, color: i == current ? cs.onSurface : cs.onSurfaceVariant)),
+              ],
+            ),
+          ),
+          if (i < steps.length - 1)
+            Container(
+              width: 24,
+              height: 2,
+              margin: const EdgeInsets.only(top: 16),
+              color: done.contains(i) ? Luxe.gold : cs.outlineVariant,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Selectable option card (address, delivery option, payment method).
+class LuxeOptionCard extends StatelessWidget {
+  const LuxeOptionCard({super.key, required this.child, required this.selected, this.onTap});
+
+  final Widget child;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? Luxe.gold : cs.outlineVariant, width: selected ? 1.8 : 1),
+          boxShadow: selected ? Luxe.shadowSoft(false) : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              margin: const EdgeInsetsDirectional.only(end: 12, top: 2),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: selected ? Luxe.gold : cs.outlineVariant, width: 2)),
+              child: selected ? Center(child: Container(width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: Luxe.gold))) : null,
+            ),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -23,7 +23,12 @@ class TopStoresRow extends StatelessWidget {
   static const double _cardWidth = 132;
   // Tight to the card's actual content (avatar + 3 text lines + padding) —
   // was 158, which left ~25px of dead space under every card.
-  static const double _rowHeight = 136;
+  static const double _baseRowHeight = 136;
+
+  /// Follows the text scale and the taller Urdu line height so large text
+  /// never overflows the card.
+  static double _rowHeightFor(BuildContext context) =>
+      (_baseRowHeight + (Get.locale?.languageCode == 'ur' ? 16 : 0)) * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
 
   final HomeController controller = Get.find();
   final CategoryController categoryController = Get.find();
@@ -44,7 +49,7 @@ class TopStoresRow extends StatelessWidget {
       if (stores.isEmpty) return const SizedBox.shrink();
 
       return SizedBox(
-        height: _rowHeight,
+        height: _rowHeightFor(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
@@ -162,7 +167,7 @@ class _TopStoresShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: TopStoresRow._rowHeight,
+      height: TopStoresRow._rowHeightFor(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),

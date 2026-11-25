@@ -91,8 +91,8 @@ class HomeGreetingHeader extends StatelessWidget {
               );
             }),
           ),
-          const SizedBox(width: 8),
-          const CurrencySelector(),
+          const SizedBox(width: 6),
+          const CurrencySelector(compact: true),
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () => Get.toNamed(Routes.messagesView),
