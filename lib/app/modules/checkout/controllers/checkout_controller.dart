@@ -17,7 +17,7 @@ import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
 import 'package:book_store_app/config/stripe_config.dart';
@@ -391,8 +391,8 @@ class CheckoutController extends GetxController {
             const SizedBox(height: 8),
             CustomText(
               text:
-                  "You'll pay ${CurrencyFormatter.amount(digitalSubtotal.value, currency.value)} now online for the digital items. "
-                  "${CurrencyFormatter.amount(codAmountDue, currency.value)} will be collected in cash when your physical order is delivered.",
+                  "You'll pay ${Money.format(digitalSubtotal.value, currency.value)} now online for the digital items. "
+                  "${Money.format(codAmountDue, currency.value)} will be collected in cash when your physical order is delivered.",
               fontSize: AppFontSize.verySmall,
               color: AppColors.grey,
               textAlign: TextAlign.center,

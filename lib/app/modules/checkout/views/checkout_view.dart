@@ -1,6 +1,7 @@
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/components/skeleton.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/coupon_code_list_tile.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
@@ -10,7 +11,6 @@ import 'package:book_store_app/app/modules/payment/controllers/payment_controlle
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/checkout_controller.dart';
@@ -183,20 +183,13 @@ class CheckoutView extends StatelessWidget {
           Obx(
             () => CouponCodeListTile(
               isSubtitle: controller.hasCouponApplied,
-              subTitle: "You saved ${CurrencyFormatter.amount(controller.couponDiscountUSD.value, controller.currency.value)} — tap to remove",
+              subTitle: "You saved ${CheckoutMoney.summary(controller.couponDiscountUSD.value, controller.currency.value)} — tap to remove",
               title: controller.hasCouponApplied ? controller.appliedCouponCode.value : "Use Voucher",
               onTap: () => controller.useVoucher(size),
             ),
           ),
-          const SizedBox(height: 10),
-          Obx(
-            () => CouponCodeListTile(
-              isSubtitle: controller.rewardPointsUsed.value,
-              subTitle: "You have redeemed 150 points",
-              title: "Reward Points",
-              onTap: () => controller.useRewardPoints(size),
-            ),
-          ),
+          // The Reward Points tile is hidden: there is no points data source
+          // (its "150 points" text was a placeholder). Controller logic is kept.
         ],
       ),
     );
@@ -258,11 +251,11 @@ class CheckoutView extends StatelessWidget {
                         children: [
                           if (items[i].hasMemberDiscount)
                             Text(
-                              CurrencyFormatter.amount(items[i].originalPrice! * items[i].quantity, controller.currency.value),
+                              CheckoutMoney.line(items[i], controller.currency.value, original: true),
                               style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
                             ),
                           Text(
-                            CurrencyFormatter.amount(items[i].price * items[i].quantity, controller.currency.value),
+                            CheckoutMoney.line(items[i], controller.currency.value),
                             style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w700, color: cs.onSurface),
                           ),
                         ],
@@ -374,7 +367,7 @@ class CheckoutView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Save ${CurrencyFormatter.amount(hint.potentialSavingsUSD, controller.currency.value)} on this order",
+                                "Save ${CheckoutMoney.summary(hint.potentialSavingsUSD, controller.currency.value)} on this order",
                                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: cs.onSurface),
                               ),
                               Text("Join ${hint.storeName}'s ${hint.planName} plan for member pricing", style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
@@ -409,18 +402,20 @@ class CheckoutView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _summaryRow("Subtotal (${controller.totalItems} items)", controller.subtotal.toStringAsFixed(2)),
-              if (!controller.isAllDigital) _summaryRow("Shipping Cost", controller.shippingCost.value.toStringAsFixed(2)),
+              _summaryRow("Subtotal (${controller.totalItems} items)", controller.subtotal),
+              if (!controller.isAllDigital) _summaryRow("Shipping Cost", controller.shippingCost.value),
               if (controller.hasCouponApplied)
-                _summaryRow("Discount (${controller.appliedCouponCode.value})", "- ${controller.couponDiscountUSD.value.toStringAsFixed(2)}"),
+                _summaryRow("Discount (${controller.appliedCouponCode.value})", controller.couponDiscountUSD.value, negative: true),
               Divider(color: cs.outlineVariant),
-              _summaryRow("Total", controller.total.toStringAsFixed(2), bold: true),
+              _summaryRow("Total", controller.total, bold: true),
               // Mixed cart — "Split Payment" charges only the digital items
               // online now and collects the physical items in cash on delivery.
-              if (controller.canSplitPay) ...[
+              // These two amounts are in the lines' own currency; shown only when
+              // every line shares one (otherwise the currency would be a guess).
+              if (controller.canSplitPay && CheckoutMoney.sharedLineCurrency(controller.orderItems) != null) ...[
                 const SizedBox(height: 4),
-                _summaryRow("If Split Payment — Online now", controller.digitalSubtotal.value.toStringAsFixed(2)),
-                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue.toStringAsFixed(2)),
+                _summaryRow("If Split Payment — Online now", controller.digitalSubtotal.value, currency: CheckoutMoney.sharedLineCurrency(controller.orderItems)),
+                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue, currency: CheckoutMoney.sharedLineCurrency(controller.orderItems)),
               ],
               // Member savings are already baked into the item prices above —
               // a "you saved" note, not another deduction.
@@ -434,7 +429,7 @@ class CheckoutView extends StatelessWidget {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          "You saved ${CurrencyFormatter.amount(controller.subscriberSavings.value, controller.currency.value)} with your membership",
+                          "You saved ${CheckoutMoney.summary(controller.subscriberSavings.value, controller.currency.value)} with your membership",
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF17A07A)),
                         ),
                       ),
@@ -472,9 +467,10 @@ class CheckoutView extends StatelessWidget {
     });
   }
 
-  Widget _summaryRow(String title, String value, {bool bold = false, Color? color}) {
+  Widget _summaryRow(String title, num value, {bool bold = false, bool negative = false, String? currency}) {
     return Builder(builder: (context) {
       final cs = Theme.of(context).colorScheme;
+      final text = '${negative ? '- ' : ''}${CheckoutMoney.summary(value, currency ?? controller.currency.value)}';
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
@@ -482,10 +478,10 @@ class CheckoutView extends StatelessWidget {
           children: [
             Expanded(child: Text(title.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant))),
             Text(
-              "${CurrencyFormatter.symbol(controller.currency.value)}$value",
+              text,
               style: bold
-                  ? TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: color ?? cs.onSurface)
-                  : TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color ?? cs.onSurface),
+                  ? TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)
+                  : TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface),
             ),
           ],
         ),

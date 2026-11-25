@@ -2,7 +2,7 @@ import 'package:book_store_app/app/data/repositories/auth_repository.dart';
 import 'package:book_store_app/app/data/repositories/exchange_rate_repository.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:get/get.dart';
 
 /// App-wide buyer display currency — backs the currency dropdown next to the
@@ -108,12 +108,9 @@ class CurrencyController extends GetxController {
         : (converted * 100).round() / 100;
   }
 
-  /// [convert] + symbol-formatted for direct display.
+  /// [convert] + the one money formatter (docs Part B 2.2: PKR `Rs 1,440`,
+  /// USD `$12.50`). Display only. [decimals] is kept for old callers.
   String format(double amount, String? fromCurrency, {int decimals = 2}) {
-    return CurrencyFormatter.amount(
-      convert(amount, fromCurrency),
-      selectedCurrency.value,
-      decimals: selectedCurrency.value == 'PKR' ? 0 : decimals,
-    );
+    return Money.format(convert(amount, fromCurrency), selectedCurrency.value);
   }
 }

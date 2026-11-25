@@ -20,6 +20,18 @@ class BottomCheckoutBar extends StatelessWidget {
     return Get.find<CurrencyController>();
   }
 
+  /// The server's cart total (GET /api/cart/get-cart `totalPrice`), used only
+  /// when every line is selected and the server cart matches the screen.
+  /// With a partial selection (or a guest's local cart) there is no server
+  /// figure, so the number is labelled "Estimated subtotal".
+  double? get _serverSubtotal {
+    final server = controller.backendCart.value;
+    if (server == null || controller.cartItems.isEmpty) return null;
+    final allSelected = controller.cartItems.every((e) => e.isSelected);
+    if (!allSelected || server.items.length != controller.cartItems.length) return null;
+    return server.totalPrice;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -38,10 +50,10 @@ class BottomCheckoutBar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text('Sub Total'.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+                      Text((_serverSubtotal != null ? 'Sub Total' : 'Estimated subtotal').tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
                       const Spacer(),
                       Text(
-                        currencyController.format(controller.subtotal.value, controller.selectedCurrency),
+                        currencyController.format(_serverSubtotal ?? controller.subtotal.value, controller.selectedCurrency),
                         style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface),
                       ),
                     ],
@@ -57,7 +69,7 @@ class BottomCheckoutBar extends StatelessWidget {
                   const SizedBox(height: 2),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text('Totals are always confirmed by the server.'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                    child: Text('Final total confirmed at checkout.'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                   ),
                   const SizedBox(height: 12),
                   Row(

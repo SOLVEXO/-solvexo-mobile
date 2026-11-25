@@ -233,6 +233,10 @@ class AppTranslations extends Translations {
     'No products found': 'کوئی مصنوعات نہیں ملیں',
     'Deals & Campaigns': 'ڈیلز اور مہمات',
 
+    // Money
+    'Estimated subtotal': 'تخمینی ذیلی کل',
+    'Final total confirmed at checkout.': 'حتمی کل چیک آؤٹ پر تصدیق ہوگا۔',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
