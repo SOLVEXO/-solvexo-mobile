@@ -341,6 +341,30 @@ class AppTranslations extends Translations {
     // Children
     'children': 'بچے',
 
+    // Wishlist and notifications
+    'My Wishlist': 'میری پسندیدہ فہرست',
+    'Share link and price alerts': 'شیئر لنک اور قیمت کے الرٹس',
+    'Remove from wishlist': 'پسندیدہ سے ہٹائیں',
+    'Your wishlist is empty': 'آپ کی پسندیدہ فہرست خالی ہے',
+    'Save items you love and come back to them anytime.': 'پسندیدہ چیزیں محفوظ کریں اور کسی بھی وقت واپس آئیں۔',
+    'Explore Products': 'مصنوعات دیکھیں',
+    'Notifications': 'اطلاعات',
+    'Messages': 'پیغامات',
+    'Promos': 'پروموز',
+    'System': 'سسٹم',
+    'unread': 'غیر پڑھی',
+    'Mark all read': 'سب پڑھا ہوا نشان زد کریں',
+    'No notifications': 'کوئی اطلاع نہیں',
+    'You\'re all caught up — new updates will show up here.': 'آپ سب دیکھ چکے ہیں — نئی اپ ڈیٹس یہاں نظر آئیں گی۔',
+    'ORDER': 'آرڈر',
+    'MESSAGE': 'پیغام',
+    'PROMO': 'پرومو',
+    'SYSTEM': 'سسٹم',
+    'now': 'ابھی',
+    'm ago': ' منٹ پہلے',
+    'h ago': ' گھنٹے پہلے',
+    'd ago': ' دن پہلے',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

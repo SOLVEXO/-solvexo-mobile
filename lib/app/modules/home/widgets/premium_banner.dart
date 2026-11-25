@@ -1,4 +1,5 @@
 import 'package:book_store_app/app/data/repositories/premium_repository.dart';
+import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -52,7 +53,8 @@ class _PremiumBannerState extends State<PremiumBanner> {
 
   @override
   Widget build(BuildContext context) {
-    if (_member) return const SizedBox.shrink();
+    // Premium is a digital purchase: hidden while the app does not sell them.
+    if (!AppFeatures.digitalPurchases || _member) return const SizedBox.shrink();
     return LuxeRise(
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 0),

@@ -1,6 +1,7 @@
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/modules/premium/controllers/premium_controller.dart';
+import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -130,7 +131,10 @@ class _Plans extends GetView<PremiumController> {
               if (controller.yearly.value && p.yearlySavingsPercent != null)
                 Padding(padding: const EdgeInsets.only(top: 6), child: LuxeBadge('${'Save'.tr} ${p.yearlySavingsPercent}%', tone: LuxeTone.ok)),
               const SizedBox(height: 14),
-              if (!controller.signedIn.value)
+              if (!AppFeatures.digitalPurchases)
+                // Same notice as a paid digital product (no Join button).
+                Text(AppFeatures.digitalUnavailableMessage.tr, key: const Key('premiumUnavailable'), style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurfaceVariant))
+              else if (!controller.signedIn.value)
                 LuxeButton(
                   label: 'Log in to join'.tr,
                   style: LuxeButtonStyle.ghost,
