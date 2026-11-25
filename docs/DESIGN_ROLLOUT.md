@@ -68,3 +68,9 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 
 Suggested order: Auth → Buyer Home/Product/Cart/Checkout → Library/Player →
 Account → remaining buyer → Seller Dashboard/Orders/Products → rest.
+
+## Type scale (Luxe v2)
+Set centrally in `BaseTypography` (theme), applied to hardcoded styles by a one-off normalisation.
+Screen heading 22/w600 - section 17/w600 - card title 14-15/w500 - body 14/w400 (1.4) - caption 12/w400 -
+button 15/w600 - price 15-16/w600 - app bar 17/w600. w700 only for the order total. Urdu (Nastaliq) is
+scaled 0.92 with a 1.3x line height. Sellers screens are untouched (not yet redesigned).

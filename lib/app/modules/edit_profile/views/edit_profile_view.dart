@@ -31,12 +31,15 @@ class EditProfileView extends StatelessWidget {
             LuxeRise(
               child: LuxeHeroCard(
                 padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Column(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
                   children: [
-                    UpdateProfileImage(),
+                    Center(child: UpdateProfileImage()),
                     const SizedBox(height: 10),
                     Text('Change Profile'.tr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
                   ],
+                ),
                 ),
               ),
             ),

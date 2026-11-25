@@ -1,3 +1,4 @@
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:get/get.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/app/modules/myorders/models/shipping_address_model.dart';
@@ -104,13 +105,8 @@ class OrderModel {
   // (see CurrencyController), only correctly *labeled* with their own.
   String get formattedTotal => Money.format(totalAmount, currency);
 
-  String get formattedDate {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${months[createdAt.month - 1]} ${createdAt.day}, ${createdAt.year}';
-  }
+  /// "25 Nov 2026" in the app language (bidi-safe in Urdu).
+  String get formattedDate => AppFormat.date('d MMM y', createdAt);
 
   String get statusDisplay {
     switch (orderStatus) {

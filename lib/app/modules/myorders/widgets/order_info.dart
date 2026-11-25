@@ -29,7 +29,7 @@ class OrderInfo extends StatelessWidget {
         children: [
           row('Order Number:', AppFormat.ltr(item.orderNumber)),
           row('Order Date:', item.formattedDate),
-          row('Payment Date:', item.paidAt == null ? '—' : AppFormat.date('MMM d, yyyy', item.paidAt!)),
+          row('Payment Date:', item.paidAt == null ? '—' : AppFormat.date('d MMM y', item.paidAt!)),
         ],
       ),
     );
