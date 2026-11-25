@@ -302,6 +302,8 @@ class AppTranslations extends Translations {
     // item
     'item': 'آئٹم',
 
+    // Library
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

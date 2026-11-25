@@ -490,3 +490,120 @@ class LuxeOptionCard extends StatelessWidget {
     );
   }
 }
+
+/// Circular progress ring that fills on first paint (500 ms). [percent] is
+/// 0..100 and must be a real value; the label shows it as a whole number.
+class LuxeProgressRing extends StatelessWidget {
+  const LuxeProgressRing({super.key, required this.percent, this.size = 46, this.stroke = 5, this.showLabel = true});
+
+  final double percent;
+  final double size;
+  final double stroke;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final v = (percent / 100).clamp(0.0, 1.0);
+    return Semantics(
+      label: '${percent.round()}%',
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: v),
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, t, __) => SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: size,
+                height: size,
+                child: CircularProgressIndicator(
+                  value: t,
+                  strokeWidth: stroke,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: cs.outlineVariant.withValues(alpha: .6),
+                  valueColor: const AlwaysStoppedAnimation(Luxe.gold),
+                ),
+              ),
+              if (showLabel) Text('${percent.round()}%', style: TextStyle(fontSize: size * .21, fontWeight: FontWeight.w800, color: cs.onSurface)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Raised list row used across Account / Orders / Library: a 44+ px target
+/// with a leading widget, title, optional subtitle and trailing widget.
+class LuxeListItem extends StatelessWidget {
+  const LuxeListItem({super.key, required this.title, this.subtitle, this.leading, this.trailing, this.onTap, this.danger = false});
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final fg = danger ? const Color(0xFFDE4560) : cs.onSurface;
+    return Semantics(
+      button: onTap != null,
+      label: title,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 12)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+                      if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
+                trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant) : const SizedBox.shrink()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Soft rounded surface for grouped rows / blocks.
+class LuxeSurface extends StatelessWidget {
+  const LuxeSurface({super.key, required this.child, this.padding = EdgeInsets.zero, this.radius = 22});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+      ),
+      child: child,
+    );
+  }
+}
