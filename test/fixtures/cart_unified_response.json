@@ -1,0 +1,60 @@
+{
+ "message": "Unified cart fetched successfully",
+ "data": {
+  "displayCurrency": "USD",
+  "conversionAvailable": true,
+  "items": [
+   {
+    "productId": "<redacted>",
+    "productVariantId": "<redacted>",
+    "name": "Copies Set",
+    "sellerName": "M.Publishers",
+    "sellerVerified": true,
+    "image": [
+     "https://res.cloudinary.com/riaqwfoz/image/upload/v1793599684/uploads/images/noi4zbjiiqsrhmziop8o.jpg",
+     "https://res.cloudinary.com/riaqwfoz/image/upload/v1793599684/uploads/images/qcokazfu74nxcdqkmwv0.jpg",
+     "https://res.cloudinary.com/riaqwfoz/image/upload/v1793599707/uploads/images/c6hetxsn2ka5obrswk6a.jpg",
+     "https://res.cloudinary.com/riaqwfoz/image/upload/v1793599708/uploads/images/op4c2wtgfkyvrnwq619l.jpg"
+    ],
+    "options": [],
+    "currency": "PKR",
+    "type": "physical",
+    "deliveryFormat": "download",
+    "unitPrice": 320,
+    "quantity": 3,
+    "itemTotal": 960,
+    "onCampaign": false,
+    "premiumPercent": 21.6,
+    "premiumSellerPercent": 18.6,
+    "premiumPlatformPercent": 3,
+    "holidayBlocked": false,
+    "holidayText": null,
+    "storeId": "<redacted>",
+    "store": {
+     "storeId": "<redacted>",
+     "name": "M.Publishers",
+     "slug": "mpublishers",
+     "logo": "https://res.cloudinary.com/riaqwfoz/image/upload/v1792144581/uploads/images/buw2aov2qyro9keyhheg.jpg",
+     "isActive": true,
+     "holiday": null
+    },
+    "displayUnitPrice": 1.16,
+    "displayItemTotal": 3.47
+   }
+  ],
+  "stores": [
+   {
+    "storeId": "<redacted>",
+    "name": "M.Publishers",
+    "slug": "mpublishers",
+    "logo": "https://res.cloudinary.com/riaqwfoz/image/upload/v1792144581/uploads/images/buw2aov2qyro9keyhheg.jpg",
+    "isActive": true,
+    "holiday": null,
+    "totalItems": 3,
+    "subtotal": 3.47
+   }
+  ],
+  "totalItems": 3,
+  "grandTotal": 3.47
+ }
+}

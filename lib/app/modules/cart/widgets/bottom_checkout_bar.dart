@@ -1,7 +1,9 @@
 import 'package:book_store_app/app/components/shimmer/shimmer_user_greeting.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/cart/controllers/cart_controller.dart';
+import 'package:book_store_app/app/modules/cart/utils/cart_subtotal.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -20,17 +22,11 @@ class BottomCheckoutBar extends StatelessWidget {
     return Get.find<CurrencyController>();
   }
 
-  /// The server's cart total (GET /api/cart/get-cart `totalPrice`), used only
-  /// when every line is selected and the server cart matches the screen.
-  /// With a partial selection (or a guest's local cart) there is no server
-  /// figure, so the number is labelled "Estimated subtotal".
-  double? get _serverSubtotal {
-    final server = controller.backendCart.value;
-    if (server == null || controller.cartItems.isEmpty) return null;
-    final allSelected = controller.cartItems.every((e) => e.isSelected);
-    if (!allSelected || server.items.length != controller.cartItems.length) return null;
-    return server.totalPrice;
-  }
+  CartSubtotal get _subtotal => CartSubtotal.resolve(
+        server: controller.backendCart.value,
+        screenItems: controller.cartItems,
+        estimated: controller.subtotal.value,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +46,14 @@ class BottomCheckoutBar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text((_serverSubtotal != null ? 'Sub Total' : 'Estimated subtotal').tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+                      Text((_subtotal.isServer ? 'Sub Total' : 'Estimated subtotal').tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
                       const Spacer(),
                       Text(
-                        currencyController.format(_serverSubtotal ?? controller.subtotal.value, controller.selectedCurrency),
+                        // Server total: already in its display currency, shown as-is.
+                        // Estimate: unit prices in their own currency, converted for display.
+                        _subtotal.isServer
+                            ? Money.format(_subtotal.amount, _subtotal.currency)
+                            : currencyController.format(_subtotal.amount, controller.selectedCurrency),
                         style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface),
                       ),
                     ],

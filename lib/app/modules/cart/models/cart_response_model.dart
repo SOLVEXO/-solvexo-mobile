@@ -10,6 +10,9 @@ class CartResponseModel {
   final List<CartItem> items;
   final int totalItems;
   final double totalPrice;
+
+  /// Unified cart only: the currency `totalPrice` (grandTotal) is in.
+  final String? displayCurrency;
   final String? status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -20,6 +23,7 @@ class CartResponseModel {
     required this.items,
     required this.totalItems,
     required this.totalPrice,
+    this.displayCurrency,
     this.status,
     this.createdAt,
     this.updatedAt,
@@ -38,6 +42,7 @@ class CartResponseModel {
         totalItems: (json['totalItems'] as num?)?.toInt() ?? 0,
         // get-cart: totalPrice; unified (multi-store) cart: grandTotal.
         totalPrice: ((json['totalPrice'] ?? json['grandTotal']) as num?)?.toDouble() ?? 0.0,
+        displayCurrency: json['displayCurrency'] as String?,
         status: json['status'] as String?,
         createdAt: json['createdAt'] != null
             ? DateTime.tryParse(json['createdAt'] as String)
