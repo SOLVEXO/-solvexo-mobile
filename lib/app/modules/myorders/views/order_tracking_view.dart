@@ -4,8 +4,6 @@ import 'package:book_store_app/app/modules/myorders/widgets/custom_action_button
 import 'package:book_store_app/app/modules/myorders/widgets/order_info.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/order_items.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/product_detail_summary.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/order_status_history.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -26,31 +24,27 @@ class OrderTrackingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: CustomAppBarTwo(
+            appBar: CustomAppBarTwo(
         title: controller.filteredOrders[index].orderNumber,
       ),
       body: SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
-        padding: EdgeInsets.all(BaseSpacing.md),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 24),
         child: Column(
           children: [
             // Real status history only (hidden when there is none).
             OrderStatusHistory(order: controller.filteredOrders[index]),
-            SizedBox(height: BaseSpacing.md),
+            const SizedBox(height: 18),
             OrderInfo(index: index),
-            SizedBox(height: BaseSpacing.md),
+            const SizedBox(height: 18),
             OrderItems(index: index),
-            SizedBox(height: BaseSpacing.md),
+            const SizedBox(height: 18),
             ProductDetailSummary(index: index),
           ],
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: BaseSpacing.xl,
-          vertical: BaseSpacing.xl,
-        ),
+        padding: EdgeInsetsDirectional.fromSTEB(20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
         child: CustomActionButtons(index: index),
       ),
     );

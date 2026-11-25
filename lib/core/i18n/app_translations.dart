@@ -325,6 +325,17 @@ class AppTranslations extends Translations {
     'Orders you place will show up here.': 'آپ کے دیے گئے آرڈرز یہاں نظر آئیں گے۔',
     'Try a different order # or product name.': 'مختلف آرڈر نمبر یا نام آزمائیں۔',
 
+    // Order detail
+    'Order Number:': 'آرڈر نمبر:',
+    'Order Date:': 'آرڈر کی تاریخ:',
+    'Payment Date:': 'ادائیگی کی تاریخ:',
+    'Shipping': 'شپنگ',
+    'Tax': 'ٹیکس',
+    'Preparing...': 'تیار ہو رہا ہے...',
+    'Write Review': 'جائزہ لکھیں',
+    'Cancel Order': 'آرڈر منسوخ کریں',
+    'Request Refund': 'رقم واپسی کی درخواست',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
