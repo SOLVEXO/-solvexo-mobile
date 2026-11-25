@@ -217,6 +217,14 @@ class AppTranslations extends Translations {
     'Split Payment': 'تقسیم شدہ ادائیگی',
     'Bank Transfer': 'بینک ٹرانسفر',
 
+    // Success
+    'Order placed!': 'آرڈر ہو گیا!',
+    'orders have been confirmed and are being prepared.': 'آرڈرز کی تصدیق ہو گئی ہے اور تیار کیے جا رہے ہیں۔',
+    'Your order has been confirmed and is being prepared.': 'آپ کے آرڈر کی تصدیق ہو گئی ہے اور تیار کیا جا رہا ہے۔',
+    'in cash when your physical order is delivered.': 'نقد، جب آپ کا فزیکل آرڈر ڈیلیور ہو۔',
+    'Track order': 'آرڈر ٹریک کریں',
+    'Continue Shopping': 'خریداری جاری رکھیں',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

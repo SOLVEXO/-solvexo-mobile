@@ -28,12 +28,12 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## Buyer
 | HTML id | Flutter module | Status |
 |---|---|---|
-| b-home | `home` | TODO |
-| b-browse / b-filters | `search`, `category`, `sub_category` | TODO |
-| b-product | `product_details` | TODO |
-| b-store | `storefront` | TODO |
-| b-cart | `cart` | TODO |
-| b-checkout / b-success | `checkout`, `payment`, `manual_transfer` | TODO |
+| b-home | `home` | DONE (light, Urdu RTL, text 1.3; dark pending the theme switch) |
+| b-browse / b-filters | `search`, `category`, `sub_category` | DONE for `search` + filter sheet (category / sub_category still use the old list styling) |
+| b-product | `product_details` | DONE (reviews list keeps its old inner styling) |
+| b-store | `storefront` | DONE (no Reviews tab: no store-reviews data) |
+| b-cart | `cart` | DONE (no Saved-for-later section: Move to Wishlist is the equivalent) |
+| b-checkout / b-success | `checkout`, `payment`, `manual_transfer` | checkout + success DONE; `payment` / `manual_transfer` (bank proof upload card) TODO |
 | b-orders / b-order | `myorders`, `ordertracker` | TODO |
 | b-return | `refund_request` | TODO |
 | b-library | `library` | TODO |

@@ -1,21 +1,17 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_success_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Post-checkout celebration screen — shown identically after COD and
-/// online (Stripe) orders since [CheckoutController.onPaymentSuccess] is
-/// the single hand-off point for both. Styled as a centered popup card over
-/// a confetti burst, with "View Order Details" (when we know which order(s)
-/// were created) and "Continue Shopping" as the two ways out.
+/// Post-checkout screen — shown identically after COD and online (Stripe)
+/// orders since [CheckoutController.onPaymentSuccess] is the single hand-off
+/// point for both. Gold check that draws in, a confetti burst, the number of
+/// orders created, the COD amount due (server value) and the two ways out.
+/// The per-package payment status and Download shortcut are not shown: the
+/// hand-off carries only order ids and the COD amount, and nothing is faked.
 class PaymentSuccessView extends StatelessWidget {
   PaymentSuccessView({super.key});
 
@@ -23,8 +19,9 @@ class PaymentSuccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Scaffold(
-      backgroundColor: AppColors.white,
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -33,96 +30,80 @@ class PaymentSuccessView extends StatelessWidget {
             child: ConfettiWidget(
               confettiController: controller.confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              numberOfParticles: 24,
+              numberOfParticles: reduce ? 0 : 26,
               maxBlastForce: 28,
               minBlastForce: 10,
               gravity: 0.25,
               shouldLoop: false,
-              colors: const [
-                AppColors.primaryColor,
-                AppColors.seaGreen,
-                AppColors.yellow,
-                AppColors.orange,
-                AppColors.accentColor,
-              ],
+              colors: const [Luxe.gold, Luxe.goldLight, Luxe.royal, Luxe.brand, Luxe.ivory],
             ),
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xl),
-              child: Center(
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: BaseSpacing.xl,
-                    vertical: BaseSpacing.xxl,
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const _GoldCheck(),
+                  const SizedBox(height: 28),
+                  LuxeRise(
+                    order: 1,
+                    child: Text('Order placed!'.tr,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: Luxe.serif, fontSize: 36, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface)),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(BaseRadius.lg),
-                    boxShadow: BaseShadows.forLevel(BaseElevation.level3),
+                  const SizedBox(height: 10),
+                  LuxeRise(
+                    order: 2,
+                    child: Text(
+                      controller.orderIds.length > 1
+                          ? '${controller.orderIds.length} ${'orders have been confirmed and are being prepared.'.tr}'
+                          : 'Your order has been confirmed and is being prepared.'.tr,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 15, height: 1.5, color: cs.onSurfaceVariant),
+                    ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: 1),
-                        duration: BaseMotion.slow,
-                        curve: Curves.easeOutBack,
-                        builder: (_, value, child) {
-                          return Transform.scale(
-                            scale: value,
-                            child: const Icon(
-                              Icons.check_circle,
-                              color: AppColors.seaGreen,
-                              size: 100,
+                  if (controller.codAmountDue != null) ...[
+                    const SizedBox(height: 16),
+                    LuxeRise(
+                      order: 2,
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Luxe.gold.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: Luxe.gold.withValues(alpha: .45)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.payments_outlined, color: Luxe.goldDeep),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                // Server amount, formatted only.
+                                '${'Pay'.tr} ${CurrencyFormatter.amount(controller.codAmountDue!, controller.currency)} ${'in cash when your physical order is delivered.'.tr}',
+                                style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurface),
+                              ),
                             ),
-                          );
-                        },
-                      ),
-                      SizedBox(height: BaseSpacing.lg),
-                      CustomText(
-                        text: "Order Placed Successfully!",
-                        color: AppColors.black,
-                        fontSize: AppFontSize.medium,
-                        fontWeight: FontWeight.w700,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: BaseSpacing.sm),
-                      CustomText(
-                        text: controller.orderIds.length > 1
-                            ? "Your ${controller.orderIds.length} orders have been confirmed and are being prepared."
-                            : "Your order has been confirmed and is being prepared.",
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.verySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      if (controller.codAmountDue != null) ...[
-                        SizedBox(height: BaseSpacing.sm),
-                        CustomText(
-                          text:
-                              "Pay ${CurrencyFormatter.amount(controller.codAmountDue!, controller.currency)} in cash when your physical order is delivered.",
-                          color: AppColors.gray600,
-                          fontSize: AppFontSize.verySmall,
-                          textAlign: TextAlign.center,
+                          ],
                         ),
-                      ],
-                      SizedBox(height: BaseSpacing.xl),
-                      if (controller.hasOrders) ...[
-                        PrimaryButton(
-                          expand: true,
-                          onPressed: controller.viewOrderDetails,
-                          label: "View Order Details",
-                        ),
-                        SizedBox(height: BaseSpacing.sm),
-                      ],
-                      OutlineButton(
-                        expand: true,
-                        onPressed: controller.continueShopping,
-                        label: "Continue Shopping",
                       ),
-                    ],
+                    ),
+                  ],
+                  const SizedBox(height: 28),
+                  LuxeRise(
+                    order: 3,
+                    child: Column(
+                      children: [
+                        if (controller.hasOrders) ...[
+                          LuxeButton(label: 'Track order'.tr, icon: Icons.local_shipping_outlined, onPressed: controller.viewOrderDetails),
+                          const SizedBox(height: 10),
+                        ],
+                        LuxeButton(label: 'Continue Shopping'.tr, style: LuxeButtonStyle.ghost, onPressed: controller.continueShopping),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -130,4 +111,58 @@ class PaymentSuccessView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Gold disc that pops in, then the tick draws itself (about 600 ms total).
+class _GoldCheck extends StatelessWidget {
+  const _GoldCheck();
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduce ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
+      builder: (_, t, __) {
+        final pop = Curves.easeOutBack.transform(Luxe.seg(t, 0, .6));
+        final tick = Luxe.seg(t, .45, 1, Curves.easeOut);
+        return Transform.scale(
+          scale: pop,
+          child: Container(
+            width: 132,
+            height: 132,
+            decoration: BoxDecoration(gradient: Luxe.goldGradient, shape: BoxShape.circle, boxShadow: Luxe.shadowGold),
+            child: CustomPaint(painter: _TickPainter(tick)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TickPainter extends CustomPainter {
+  _TickPainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final path = Path()
+      ..moveTo(w * .32, w * .52)
+      ..lineTo(w * .45, w * .65)
+      ..lineTo(w * .70, w * .38);
+    final paint = Paint()
+      ..color = Luxe.onGold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final m in path.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * progress), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TickPainter old) => old.progress != progress;
 }

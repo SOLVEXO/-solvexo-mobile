@@ -45,13 +45,16 @@ class LuxeButton extends StatefulWidget {
 }
 
 class _LuxeButtonState extends State<LuxeButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _sheen =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 4500))..repeat();
+  // Created only when a style actually shows the sheen (a lazy `late final`
+  // that first ran inside dispose() created a controller on a dead element).
+  AnimationController? _sheenController;
+  AnimationController get _sheen =>
+      _sheenController ??= AnimationController(vsync: this, duration: const Duration(milliseconds: 4500))..repeat();
   bool _down = false;
 
   @override
   void dispose() {
-    _sheen.dispose();
+    _sheenController?.dispose();
     super.dispose();
   }
 
