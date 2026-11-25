@@ -195,6 +195,10 @@ class ApiConstants {
     return '$url?${queryParams.join('&')}';
   }
 
+  /// Public, read-only: a store's latest reviews, paged (store page Reviews tab).
+  static String publicStoreReviews(String storeId, {int page = 1, int limit = 10}) =>
+      '$apiPrefix/rating/store/$storeId/reviews?page=$page&limit=$limit';
+
   /// Public home shelf: best sellers by units on paid orders.
   static String bestsellers({int limit = 10}) => '$apiPrefix/products/bestsellers?limit=$limit';
 

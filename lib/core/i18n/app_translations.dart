@@ -237,6 +237,12 @@ class AppTranslations extends Translations {
     'Estimated subtotal': 'تخمینی ذیلی کل',
     'Final total confirmed at checkout.': 'حتمی کل چیک آؤٹ پر تصدیق ہوگا۔',
 
+    // Store reviews
+    'Could not load reviews': 'جائزے لوڈ نہیں ہو سکے',
+    'Verified purchase': 'تصدیق شدہ خریداری',
+    'Seller reply': 'فروخت کنندہ کا جواب',
+    'Load More': 'مزید لوڈ کریں',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

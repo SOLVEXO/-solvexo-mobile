@@ -1,0 +1,30 @@
+{
+ "success": true,
+ "data": {
+  "stats": {
+   "averageRating": 5,
+   "totalReviews": 1
+  },
+  "pagination": {
+   "page": 1,
+   "limit": 10,
+   "total": 1,
+   "totalPages": 1
+  },
+  "reviews": [
+   {
+    "reviewId": "<redacted>",
+    "customerName": "Customer",
+    "rating": 5,
+    "comment": "good good good",
+    "isVerifiedPurchase": true,
+    "usedFor": "home",
+    "sellerReply": null,
+    "product": {
+     "slug": "basic-computer-skills-course"
+    },
+    "createdAt": "2026-11-23T13:40:11.103Z"
+   }
+  ]
+ }
+}

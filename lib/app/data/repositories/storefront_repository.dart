@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/models/storefront/store_review_model.dart';
 import 'package:book_store_app/app/data/models/storefront/storefront_model.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/network/api_constaints.dart';
@@ -11,6 +12,12 @@ import 'package:flutter/material.dart';
 /// and follow/unfollow. Distinct from [SellerRepository], which is the
 /// seller's own store *management* API.
 class StorefrontRepository {
+  /// GET /api/rating/store/:id/reviews. Throws on failure so the tab can show Retry.
+  Future<StoreReviewsPage> getStoreReviews(String storeId, {int page = 1, int limit = 10}) async {
+    final res = await _client.get(ApiConstants.publicStoreReviews(storeId, page: page, limit: limit));
+    return StoreReviewsPage.fromJson(Map<String, dynamic>.from((res.data as Map)['data'] as Map));
+  }
+
   final BaseClient _client = BaseClient();
 
   // ─── GET /api/store/public/:slug ───────────────────────────────────────────

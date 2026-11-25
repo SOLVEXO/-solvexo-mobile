@@ -6,6 +6,7 @@ import 'package:book_store_app/app/modules/storefront/widgets/product_horizontal
 import 'package:book_store_app/app/modules/storefront/widgets/store_announcement_bar.dart';
 import 'package:book_store_app/app/modules/storefront/widgets/store_banner_carousel.dart';
 import 'package:book_store_app/app/modules/storefront/widgets/storefront_filter_bar.dart';
+import 'package:book_store_app/app/modules/storefront/widgets/store_reviews_list.dart';
 import 'package:book_store_app/app/modules/storefront/widgets/storefront_header.dart';
 import 'package:book_store_app/app/modules/storefront/widgets/storefront_shimmer.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
@@ -19,7 +20,7 @@ class SellerStorefrontView extends StatelessWidget {
   SellerStorefrontView({super.key});
 
   final SellerStorefrontController c = Get.put(SellerStorefrontController());
-  final RxInt _tab = 0.obs; // 0 Products, 1 About
+  final RxInt _tab = 0.obs; // index into the visible tabs: Products, About?, Reviews?
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +31,10 @@ class SellerStorefrontView extends StatelessWidget {
         final store = c.store.value;
         if (store == null) return _NotFoundState();
         final hasAbout = store.description != null && store.description!.trim().isNotEmpty;
+        // Reviews tab only when the store has reviews (public reviews endpoint).
+        final hasReviews = store.reviewCount >= 1 && store.storeId.isNotEmpty;
+        final tabs = <String>['Products', if (hasAbout) 'About', if (hasReviews) 'Reviews'];
+        final current = tabs[_tab.value.clamp(0, tabs.length - 1)];
 
         return CustomRefreshWrapper(
           onRefresh: c.refreshData,
@@ -50,18 +55,20 @@ class SellerStorefrontView extends StatelessWidget {
                       ),
               ),
               // Products / About. About only exists when the store wrote one.
-              if (hasAbout)
+              if (tabs.length > 1)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 0),
                     child: Obx(() => LuxeSegmented(
-                          items: ['Products'.tr, 'About'.tr],
+                          items: [for (final t in tabs) t.tr],
                           index: _tab.value,
                           onChanged: (i) => _tab.value = i,
                         )),
                   ),
                 ),
-              if (hasAbout && _tab.value == 1)
+              if (current == 'Reviews')
+                SliverToBoxAdapter(child: StoreReviewsList(storeId: store.storeId))
+              else if (current == 'About')
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 40),
