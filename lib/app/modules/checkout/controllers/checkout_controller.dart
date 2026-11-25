@@ -436,6 +436,7 @@ class CheckoutController extends GetxController {
     Get.offAllNamed(
       Routes.paymentSuccessView,
       arguments: PaymentSuccessArgs(
+        checkoutId: _checkoutId,
         orderIds: orderIds,
         codAmountDue: canSplitPay ? codAmountDue : null,
         currency: currency.value,

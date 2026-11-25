@@ -13,7 +13,12 @@ class PaymentSuccessArgs {
   /// [codAmountDue] is denominated in this, not always USD.
   final String currency;
 
+  /// The checkout that produced the orders; the success screen reads them
+  /// back (GET /api/orders/by-checkout/:id) for the per-package status.
+  final String checkoutId;
+
   const PaymentSuccessArgs({
+    this.checkoutId = '',
     this.orderIds = const [],
     this.codAmountDue,
     this.currency = 'PKR',

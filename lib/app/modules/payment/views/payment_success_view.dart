@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_success_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -13,9 +14,10 @@ import 'package:get/get.dart';
 /// The per-package payment status and Download shortcut are not shown: the
 /// hand-off carries only order ids and the COD amount, and nothing is faked.
 class PaymentSuccessView extends StatelessWidget {
-  PaymentSuccessView({super.key});
+  PaymentSuccessView({super.key, PaymentSuccessController? controller})
+    : controller = Get.put(controller ?? PaymentSuccessController());
 
-  final controller = Get.put(PaymentSuccessController());
+  final PaymentSuccessController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -35,75 +37,149 @@ class PaymentSuccessView extends StatelessWidget {
               minBlastForce: 10,
               gravity: 0.25,
               shouldLoop: false,
-              colors: const [Luxe.gold, Luxe.goldLight, Luxe.royal, Luxe.brand, Luxe.ivory],
+              colors: const [
+                Luxe.gold,
+                Luxe.goldLight,
+                Luxe.royal,
+                Luxe.brand,
+                Luxe.ivory,
+              ],
             ),
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const _GoldCheck(),
-                  const SizedBox(height: 28),
-                  LuxeRise(
-                    order: 1,
-                    child: Text('Order placed!'.tr,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: Luxe.serif, fontSize: 36, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface)),
-                  ),
-                  const SizedBox(height: 10),
-                  LuxeRise(
-                    order: 2,
-                    child: Text(
-                      controller.orderIds.length > 1
-                          ? '${controller.orderIds.length} ${'orders have been confirmed and are being prepared.'.tr}'
-                          : 'Your order has been confirmed and is being prepared.'.tr,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, height: 1.5, color: cs.onSurfaceVariant),
-                    ),
-                  ),
-                  if (controller.codAmountDue != null) ...[
-                    const SizedBox(height: 16),
-                    LuxeRise(
-                      order: 2,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Luxe.gold.withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Luxe.gold.withValues(alpha: .45)),
+            child: LayoutBuilder(
+              builder: (context, c) => SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                // Scrolls on small screens (packages + buttons can be taller
+                // than the screen); centred when there is room.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: c.maxHeight - 32),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const _GoldCheck(),
+                      const SizedBox(height: 28),
+                      LuxeRise(
+                        order: 1,
+                        child: Text(
+                          'Order placed!'.tr,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: Luxe.serif,
+                            fontSize: 36,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.payments_outlined, color: Luxe.goldDeep),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                // Server amount, formatted only.
-                                '${'Pay'.tr} ${CurrencyFormatter.amount(controller.codAmountDue!, controller.currency)} ${'in cash when your physical order is delivered.'.tr}',
-                                style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurface),
+                      ),
+                      const SizedBox(height: 10),
+                      LuxeRise(
+                        order: 2,
+                        child: Text(
+                          controller.orderIds.length > 1
+                              ? '${controller.orderIds.length} ${'orders have been confirmed and are being prepared.'.tr}'
+                              : 'Your order has been confirmed and is being prepared.'
+                                    .tr,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.5,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (controller.codAmountDue != null) ...[
+                        const SizedBox(height: 16),
+                        LuxeRise(
+                          order: 2,
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Luxe.gold.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: Luxe.gold.withValues(alpha: .45),
                               ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.payments_outlined,
+                                  color: Luxe.goldDeep,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    // Server amount, formatted only.
+                                    '${'Pay'.tr} ${CurrencyFormatter.amount(controller.codAmountDue!, controller.currency)} ${'in cash when your physical order is delivered.'.tr}',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      height: 1.4,
+                                      color: cs.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      Obx(
+                        () => controller.packages.isEmpty
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 18),
+                                child: LuxeRise(
+                                  order: 3,
+                                  child: _Packages(controller: controller),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 24),
+                      LuxeRise(
+                        order: 3,
+                        child: Column(
+                          children: [
+                            Obx(
+                              () =>
+                                  controller.packages.any((o) => _hasDigital(o))
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 10,
+                                      ),
+                                      child: LuxeButton(
+                                        key: const Key('successDownload'),
+                                        label: 'Download'.tr,
+                                        icon: Icons.download_rounded,
+                                        onPressed: controller.openLibrary,
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            if (controller.hasOrders) ...[
+                              LuxeButton(
+                                label: 'Track order'.tr,
+                                icon: Icons.local_shipping_outlined,
+                                style: LuxeButtonStyle.ghost,
+                                onPressed: controller.viewOrderDetails,
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+                            LuxeButton(
+                              label: 'Continue Shopping'.tr,
+                              style: LuxeButtonStyle.ghost,
+                              onPressed: controller.continueShopping,
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 28),
-                  LuxeRise(
-                    order: 3,
-                    child: Column(
-                      children: [
-                        if (controller.hasOrders) ...[
-                          LuxeButton(label: 'Track order'.tr, icon: Icons.local_shipping_outlined, onPressed: controller.viewOrderDetails),
-                          const SizedBox(height: 10),
-                        ],
-                        LuxeButton(label: 'Continue Shopping'.tr, style: LuxeButtonStyle.ghost, onPressed: controller.continueShopping),
-                      ],
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -132,7 +208,11 @@ class _GoldCheck extends StatelessWidget {
           child: Container(
             width: 132,
             height: 132,
-            decoration: BoxDecoration(gradient: Luxe.goldGradient, shape: BoxShape.circle, boxShadow: Luxe.shadowGold),
+            decoration: BoxDecoration(
+              gradient: Luxe.goldGradient,
+              shape: BoxShape.circle,
+              boxShadow: Luxe.shadowGold,
+            ),
             child: CustomPaint(painter: _TickPainter(tick)),
           ),
         );
@@ -165,4 +245,125 @@ class _TickPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TickPainter old) => old.progress != progress;
+}
+
+bool _hasDigital(OrderModel o) =>
+    o.allItems.any((i) => i.type == 'digital' || i.type == 'educational');
+
+/// One card per package (order): what it is, who sells it and its payment
+/// status, all from GET /api/orders/by-checkout/:id.
+class _Packages extends StatelessWidget {
+  const _Packages({required this.controller});
+  final PaymentSuccessController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final orders = controller.packages;
+    return Container(
+      key: const Key('successPackages'),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < orders.length; i++) ...[
+            _PackageRow(index: i + 1, order: orders[i]),
+            if (i < orders.length - 1)
+              Divider(height: 1, color: cs.outlineVariant),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PackageRow extends StatelessWidget {
+  const _PackageRow({required this.index, required this.order});
+  final int index;
+  final OrderModel order;
+
+  String _how() {
+    switch (order.paymentType) {
+      case 'cash_on_delivery':
+        return 'Cash on delivery'.tr;
+      case 'free':
+        return 'Free'.tr;
+      case 'manual_transfer':
+      case 'bank_transfer':
+        return 'Bank Transfer'.tr;
+      default:
+        return 'Paid online'.tr;
+    }
+  }
+
+  LuxeTone _tone() {
+    switch (order.paymentStatus) {
+      case 'paid':
+        return LuxeTone.ok;
+      case 'failed':
+        return LuxeTone.bad;
+      case 'partially_paid':
+        return LuxeTone.blue;
+      default:
+        return LuxeTone.warn;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final digital = _hasDigital(order);
+    final stores = order.stores
+        .map((s) => s.sellerName)
+        .whereType<String>()
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .join(', ');
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Luxe.gold.withValues(alpha: .16),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              digital
+                  ? Icons.insert_drive_file_outlined
+                  : Icons.local_shipping_outlined,
+              color: Luxe.goldDeep,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${'Package'.tr} $index${stores.isEmpty ? '' : ' · $stores'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: cs.onSurface,
+                  ),
+                ),
+                Text(
+                  _how(),
+                  style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          LuxeBadge(order.paymentStatusDisplay.tr, tone: _tone()),
+        ],
+      ),
+    );
+  }
 }

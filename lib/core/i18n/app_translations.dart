@@ -243,6 +243,16 @@ class AppTranslations extends Translations {
     'Seller reply': 'فروخت کنندہ کا جواب',
     'Load More': 'مزید لوڈ کریں',
 
+    // Success 2
+    'Package': 'پیکج',
+    'Free': 'مفت',
+    'Paid online': 'آن لائن ادا شدہ',
+    'Paid': 'ادا شدہ',
+    'Unpaid': 'غیر ادا شدہ',
+    'Verifying Payment': 'ادائیگی کی تصدیق',
+    'Payment Failed': 'ادائیگی ناکام',
+    'Refunded': 'رقم واپس',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

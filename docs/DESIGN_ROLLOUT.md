@@ -31,9 +31,9 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | b-home | `home` | DONE (light, Urdu RTL, text 1.3; dark pending the theme switch) |
 | b-browse / b-filters | `search`, `category`, `sub_category` | DONE for `search` + filter sheet (category / sub_category still use the old list styling) |
 | b-product | `product_details` | DONE (reviews list keeps its old inner styling) |
-| b-store | `storefront` | DONE (no Reviews tab: no store-reviews data) |
+| b-store | `storefront` | DONE (Reviews tab from the public paged endpoint; shown only when the store has reviews) |
 | b-cart | `cart` | DONE (no Saved-for-later section: Move to Wishlist is the equivalent) |
-| b-checkout / b-success | `checkout`, `payment`, `manual_transfer` | checkout + success DONE; `payment` / `manual_transfer` (bank proof upload card) TODO |
+| b-checkout / b-success | `checkout`, `payment`, `manual_transfer` | checkout + success DONE (the 3-step stepper — 2 for digital-only — differs from the HTML's 4 steps on purpose: the real checkout is one page and payment is the buttons at the bottom); `payment` / `manual_transfer` (bank proof upload card) TODO |
 | b-orders / b-order | `myorders`, `ordertracker` | TODO |
 | b-return | `refund_request` | TODO |
 | b-library | `library` | TODO |
