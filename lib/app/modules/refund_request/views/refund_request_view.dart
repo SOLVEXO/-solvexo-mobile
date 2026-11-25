@@ -5,6 +5,10 @@ import 'package:book_store_app/app/data/models/return_reasons.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/app/modules/refund_request/controllers/refund_request_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -19,11 +23,11 @@ class RefundRequestView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     return Scaffold(
-      appBar: AppBar(title: Text('Returns & refunds'.tr)),
+      appBar: CustomAppBarTwo(title: 'Returns & refunds'),
       body: Obx(() {
         if (c.isLoadingStatuses.value) return const BuyerSkeleton(rows: 3, rowHeight: 100);
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          Text('#${c.order.orderNumber}', style: Theme.of(context).textTheme.titleMedium),
+        return ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 40), children: [
+          Text('#${c.order.orderNumber}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 8),
           if (c.statusFailed.value) BuyerError(message: 'Could not load your requests.'.tr, onRetry: c.loadExistingRequests),
           for (final r in c.existingRequests) _RequestCard(request: r),
@@ -49,6 +53,12 @@ String _statusLabel(String s) => switch (s) {
       _ => s,
     };
 
+LuxeTone _statusTone(String s) => switch (s) {
+      'approved' || 'item_received' || 'replacement_sent' => LuxeTone.ok,
+      'rejected' => LuxeTone.bad,
+      _ => LuxeTone.warn,
+    };
+
 class _RequestCard extends StatelessWidget {
   const _RequestCard({required this.request});
   final RefundRequestModel request;
@@ -56,39 +66,44 @@ class _RequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = request;
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final df = DateFormat('d MMM y, h:mm a');
-    return Card(
+    return Container(
       key: Key('refund_${r.id}'),
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+      child: LuxeSurface(
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text('Refund request'.tr, style: t.textTheme.titleSmall)),
-            Chip(label: Text(_statusLabel(r.status)), visualDensity: VisualDensity.compact),
+            Expanded(child: Text('Refund request'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface))),
+            LuxeBadge(_statusLabel(r.status), tone: _statusTone(r.status)),
           ]),
-          Text(returnReasonLabel(r.reasonCode, r.reason)),
-          if ((r.note ?? '').isNotEmpty) Text(r.note!, style: t.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(returnReasonLabel(r.reasonCode, r.reason), style: TextStyle(color: cs.onSurface)),
+          if ((r.note ?? '').isNotEmpty) Text(r.note!, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
           if (r.isRejected && (r.resolutionNotes ?? '').isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('${'Seller said'.tr}: ${r.resolutionNotes}', key: const Key('sellerRejectReason'), style: TextStyle(color: t.colorScheme.error)),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('${'Seller said'.tr}: ${r.resolutionNotes}', key: const Key('sellerRejectReason'), style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
             ),
           if (r.history.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            // Timeline: the real status history only.
             for (final h in r.history)
-              Row(children: [
-                const Icon(Icons.circle, size: 8),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text([
-                    _statusLabel('${h['status']}'),
-                    if (DateTime.tryParse('${h['at']}') != null) df.format(DateTime.parse('${h['at']}').toLocal()),
-                    if ((h['note'] ?? '').toString().isNotEmpty) '${h['note']}',
-                  ].join(' · '), style: t.textTheme.bodySmall),
-                ),
-              ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(width: 9, height: 9, margin: const EdgeInsets.only(top: 5), decoration: const BoxDecoration(color: Luxe.gold, shape: BoxShape.circle)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text([
+                      _statusLabel('${h['status']}'),
+                      if (DateTime.tryParse('${h['at']}') != null) df.format(DateTime.parse('${h['at']}').toLocal()),
+                      if ((h['note'] ?? '').toString().isNotEmpty) '${h['note']}',
+                    ].join(' · '), style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                  ),
+                ]),
+              ),
           ],
         ]),
       ),
@@ -102,16 +117,17 @@ class _ItemReturnCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Card(
+    final cs = Theme.of(context).colorScheme;
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        minTileHeight: 56,
-        title: Text(item.name),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${'Return'.tr}: ${_statusLabel(item.returnStatus)}'),
+      child: LuxeSurface(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(item.name, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+          const SizedBox(height: 6),
+          LuxeBadge('${'Return'.tr}: ${_statusLabel(item.returnStatus)}', tone: _statusTone(item.returnStatus)),
           if (item.returnStatus == 'rejected' && (item.returnRejectReason ?? '').isNotEmpty)
-            Text('${'Seller said'.tr}: ${item.returnRejectReason}', style: TextStyle(color: t.colorScheme.error)),
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text('${'Seller said'.tr}: ${item.returnRejectReason}', style: TextStyle(color: cs.error))),
         ]),
       ),
     );
@@ -121,57 +137,76 @@ class _ItemReturnCard extends StatelessWidget {
 class _Form extends GetView<RefundRequestController> {
   const _Form();
 
+  InputDecoration _deco(BuildContext context, String label, {String? error}) {
+    final cs = Theme.of(context).colorScheme;
+    OutlineInputBorder b(Color c) => OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide(color: c));
+    return InputDecoration(
+      labelText: label,
+      errorText: error,
+      filled: true,
+      fillColor: cs.surface,
+      border: b(cs.outlineVariant),
+      enabledBorder: b(cs.outlineVariant),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Luxe.gold, width: 1.6)),
+      floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w800),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Get.find<RefundRequestController>();
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Obx(() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Report a problem'.tr, style: t.textTheme.titleMedium),
+          Text('Report a problem'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
           if (c.eligibleStores.length > 1) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: c.selectedStore.value?.sellerOrderId,
-              decoration: InputDecoration(labelText: 'Seller'.tr, border: const OutlineInputBorder()),
+              decoration: _deco(context, 'Seller'.tr),
               items: [for (final s in c.eligibleStores) DropdownMenuItem(value: s.sellerOrderId, child: Text(s.sellerName ?? s.storeId))],
               onChanged: (v) => c.selectStore(c.eligibleStores.firstWhere((s) => s.sellerOrderId == v)),
             ),
           ],
-          const SizedBox(height: 8),
-          for (final i in c.returnableItems)
-            CheckboxListTile(
-              key: Key('returnItem_${i.itemId}'),
-              contentPadding: EdgeInsets.zero,
-              value: c.selectedItemIds.contains(i.itemId),
-              onChanged: (_) => c.toggleItem(i.itemId),
-              title: Text(i.name),
-              subtitle: Text(i.type == 'digital' ? 'Digital'.tr : 'Physical'.tr),
-            ),
-          if (c.errors['items'] != null) Text(c.errors['items']!, style: TextStyle(color: t.colorScheme.error)),
+          const SizedBox(height: 10),
+          LuxeSurface(
+            child: Column(children: [
+              for (final i in c.returnableItems)
+                CheckboxListTile(
+                  key: Key('returnItem_${i.itemId}'),
+                  activeColor: Luxe.gold,
+                  checkColor: Luxe.onGold,
+                  value: c.selectedItemIds.contains(i.itemId),
+                  onChanged: (_) => c.toggleItem(i.itemId),
+                  title: Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(i.type == 'digital' ? 'Digital'.tr : 'Physical'.tr),
+                ),
+            ]),
+          ),
+          if (c.errors['items'] != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(c.errors['items']!, style: TextStyle(color: cs.error))),
           if (c.canSendBack) ...[
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
+            const SizedBox(height: 12),
+            KeyedSubtree(
               key: const Key('returnKind'),
-              segments: [
-                ButtonSegment(value: 'return', label: Text('Return the item'.tr)),
-                ButtonSegment(value: 'refund', label: Text('Refund only'.tr)),
-              ],
-              selected: {c.kind.value},
-              onSelectionChanged: (v) => c.kind.value = v.first,
+              child: LuxeSegmented(
+                items: ['Return the item'.tr, 'Refund only'.tr],
+                index: c.kind.value == 'refund' ? 1 : 0,
+                onChanged: (i) => c.kind.value = i == 1 ? 'refund' : 'return',
+              ),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             key: const Key('returnReason'),
             initialValue: c.reasonCode.value,
             isExpanded: true,
-            decoration: InputDecoration(labelText: '${'Reason'.tr} *', errorText: c.errors['reason'], border: const OutlineInputBorder()),
+            decoration: _deco(context, '${'Reason'.tr} *', error: c.errors['reason']),
             items: [for (final r in c.reasons) DropdownMenuItem(value: r.$1, child: Text(r.$2.tr))],
             onChanged: (v) {
               c.reasonCode.value = v;
               c.errors.remove('reason');
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           TextField(
             key: const Key('returnNote'),
             controller: c.noteController,
@@ -179,47 +214,51 @@ class _Form extends GetView<RefundRequestController> {
             maxLines: 6,
             maxLength: ReturnRules.noteMax,
             onChanged: (_) => c.errors.remove('note'),
-            decoration: InputDecoration(
-              labelText: '${'Describe the problem'.tr} *',
-              helperText: '${ReturnRules.noteMin}-${ReturnRules.noteMax} ${'characters'.tr}',
-              errorText: c.errors['note'],
-              border: const OutlineInputBorder(),
-            ),
+            cursorColor: Luxe.gold,
+            decoration: _deco(context, '${'Describe the problem'.tr} *', error: c.errors['note']).copyWith(helperText: '${ReturnRules.noteMin}-${ReturnRules.noteMax} ${'characters'.tr}'),
           ),
           if (!c.selectionIsDigital) ...[
-            Text('${'Photos'.tr} (${c.photos.length}/${ReturnRules.maxPhotos})', style: t.textTheme.titleSmall),
             const SizedBox(height: 6),
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            Text('${'Photos'.tr} (${c.photos.length}/${ReturnRules.maxPhotos})', style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, runSpacing: 10, children: [
               for (final p in c.photos)
-                Stack(children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(8), child: CachedNetworkImage(imageUrl: p, width: 72, memCacheWidth: 216, height: 72, fit: BoxFit.cover)),
+                Stack(clipBehavior: Clip.none, children: [
+                  ClipRRect(borderRadius: BorderRadius.circular(16), child: CachedNetworkImage(imageUrl: p, width: 80, memCacheWidth: 240, height: 80, fit: BoxFit.cover)),
                   PositionedDirectional(
-                    top: 0,
-                    end: 0,
-                    child: InkWell(onTap: () => c.photos.remove(p), child: const CircleAvatar(radius: 12, child: Icon(Icons.close, size: 14))),
+                    top: -10,
+                    end: -10,
+                    child: Semantics(
+                      button: true,
+                      label: 'Remove'.tr,
+                      child: GestureDetector(
+                        onTap: () => c.photos.remove(p),
+                        behavior: HitTestBehavior.opaque,
+                        child: SizedBox(width: 44, height: 44, child: Center(child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: const Icon(Icons.close, size: 14, color: Colors.white)))),
+                      ),
+                    ),
                   ),
                 ]),
               if (c.photos.length < ReturnRules.maxPhotos)
                 InkWell(
                   key: const Key('addReturnPhoto'),
+                  borderRadius: BorderRadius.circular(16),
                   onTap: c.uploading.value ? null : () => AppImagePicker.show(onPicked: c.addPhoto),
                   child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(border: Border.all(color: t.colorScheme.outline), borderRadius: BorderRadius.circular(8)),
-                    child: c.uploading.value ? const Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_a_photo_outlined),
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(color: cs.surface, border: Border.all(color: Luxe.gold.withValues(alpha: .7), width: 1.4), borderRadius: BorderRadius.circular(16)),
+                    child: c.uploading.value ? const Padding(padding: EdgeInsets.all(26), child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_a_photo_outlined, color: Luxe.goldDeep),
                   ),
                 ),
             ]),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
+          const SizedBox(height: 20),
+          LuxeButton(
             key: const Key('returnSubmit'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            label: (c.kind.value == 'return' && c.canSendBack ? 'Send return request' : 'Send refund request').tr,
+            loading: c.isLoading.value,
             onPressed: c.isLoading.value || c.uploading.value ? null : c.submit,
-            child: c.isLoading.value
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(c.kind.value == 'return' && c.canSendBack ? 'Send return request'.tr : 'Send refund request'.tr),
           ),
         ]));
   }

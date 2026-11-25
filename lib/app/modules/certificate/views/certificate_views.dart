@@ -2,6 +2,9 @@ import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/data/repositories/course_repository.dart';
 import 'package:book_store_app/app/modules/certificate/controllers/certificate_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -12,7 +15,7 @@ class CertificateView extends GetView<CertificateController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Certificate'.tr)),
+      appBar: CustomAppBarTwo(title: 'Certificate'),
       body: Obx(() {
         if (controller.isLoading.value) return const BuyerSkeleton(rows: 2, rowHeight: 200);
         if (controller.notFound.value) {
@@ -22,23 +25,25 @@ class CertificateView extends GetView<CertificateController> {
           return BuyerError(message: 'Could not load the certificate.'.tr, onRetry: controller.load);
         }
         final c = controller.cert.value!;
-        return ListView(padding: const EdgeInsets.all(16), children: [
+        return ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 40), children: [
           Row(children: [
-            Icon(Icons.verified_rounded, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 8),
-            Expanded(child: Text('${'Verified certificate'.tr} · ${c.code}', key: const Key('certVerified'))),
+            LuxeBadge('${'Verified certificate'.tr} · ${c.code}', tone: LuxeTone.ok, icon: Icons.verified_rounded, key: const Key('certVerified')),
           ]),
-          const SizedBox(height: 12),
-          _CertificateCanvas(cert: c),
-          const SizedBox(height: 16),
-          FilledButton.icon(
+          const SizedBox(height: 14),
+          LuxeRise(
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(8), boxShadow: Luxe.shadowSoft(false)),
+              child: _CertificateCanvas(cert: c),
+            ),
+          ),
+          const SizedBox(height: 20),
+          LuxeButton(
             key: const Key('certPdf'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            label: 'Save or share as PDF'.tr,
+            icon: Icons.picture_as_pdf_outlined,
+            loading: controller.sharing.value,
             onPressed: controller.sharing.value ? null : controller.sharePdf,
-            icon: controller.sharing.value
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.picture_as_pdf_outlined),
-            label: Text('Save or share as PDF'.tr),
           ),
         ]);
       }),
@@ -126,39 +131,36 @@ class CertificateDetailsView extends GetView<CertificateDetailsController> {
   const CertificateDetailsView({super.key});
 
   Widget _field(TextEditingController c, String key, String label, {bool required = false}) => Obx(() => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: LuxeField(
           key: Key('cert_$key'),
+          label: required ? '$label *' : label,
           controller: c,
           maxLength: CertificateDetailsController.limits[key],
+          errorText: controller.errors[key],
           onChanged: (_) => controller.errors.remove(key),
-          decoration: InputDecoration(
-            labelText: required ? '$label *' : label,
-            errorText: controller.errors[key],
-            border: const OutlineInputBorder(),
-          ),
         ),
       ));
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Certificate details'.tr)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text('These details are printed on your certificate and cannot be changed after it is issued.'.tr),
-        const SizedBox(height: 16),
+      appBar: CustomAppBarTwo(title: 'Certificate details'),
+      body: ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 40), children: [
+        Text('These details are printed on your certificate and cannot be changed after it is issued.'.tr, style: TextStyle(height: 1.45, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 18),
         _field(controller.fullName, 'fullName', 'Full name'.tr, required: true),
         _field(controller.guardianName, 'guardianName', 'Parent / guardian name'.tr),
         _field(controller.institute, 'institute', 'School / institute'.tr),
         _field(controller.city, 'city', 'City'.tr),
         _field(controller.country, 'country', 'Country'.tr),
-        Obx(() => FilledButton(
+        const SizedBox(height: 6),
+        Obx(() => LuxeButton(
               key: const Key('certSubmit'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              label: 'Save'.tr,
+              trailing: Icons.chevron_right_rounded,
+              loading: controller.saving.value,
               onPressed: controller.saving.value ? null : controller.submit,
-              child: controller.saving.value
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text('Save'.tr),
             )),
       ]),
     );
