@@ -74,7 +74,7 @@ class RecentOrder extends StatelessWidget {
             CustomText(text: "Total Transaction", color: AppColors.greyDefault),
             CustomText(
               text: "\$${orderItem.price}",
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w600,
               color: AppColors.primaryColor,
             ),

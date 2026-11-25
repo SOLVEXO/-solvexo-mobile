@@ -120,7 +120,7 @@ class CheckoutView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Expanded(child: Text('Please select the address'.tr, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurfaceVariant))),
+                Expanded(child: Text('Please select the address'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant))),
                 LuxeButton(
                   label: 'Add'.tr,
                   icon: Icons.add_rounded,
@@ -145,12 +145,12 @@ class CheckoutView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text('${address.label} · ${address.recipientName}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   ),
                   TextButton(
                     style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                     onPressed: () => Get.toNamed(Routes.addressView),
-                    child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -223,11 +223,11 @@ class CheckoutView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(items[i].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                            Text(items[i].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                             if (items[i].sellerName?.isNotEmpty == true)
                               Row(
                                 children: [
-                                  Flexible(child: Text('${'by'.tr} ${items[i].sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant))),
+                                  Flexible(child: Text('${'by'.tr} ${items[i].sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
                                   if (items[i].sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                                 ],
                               ),
@@ -252,11 +252,11 @@ class CheckoutView extends StatelessWidget {
                           if (items[i].hasMemberDiscount)
                             Text(
                               CheckoutMoney.line(items[i], controller.currency.value, original: true),
-                              style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
+                              style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
                             ),
                           Text(
                             CheckoutMoney.line(items[i], controller.currency.value),
-                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w700, color: cs.onSurface),
+                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface),
                           ),
                         ],
                       ),
@@ -297,7 +297,7 @@ class CheckoutView extends StatelessWidget {
                     children: [
                       Icon(Icons.local_shipping_outlined, color: cs.onSurfaceVariant),
                       const SizedBox(width: 12),
-                      Expanded(child: Text('Select Shipping Method'.tr, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface))),
+                      Expanded(child: Text('Select Shipping Method'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface))),
                       Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                     ],
                   ),
@@ -311,20 +311,20 @@ class CheckoutView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(shipping.type, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                          Text(shipping.type, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                           const SizedBox(height: 2),
-                          Text(shipping.time, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                          Text(shipping.time, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                         ],
                       ),
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(shipping.charges, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                        Text(shipping.charges, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
                         TextButton(
                           style: TextButton.styleFrom(minimumSize: const Size(44, 36), padding: EdgeInsets.zero, foregroundColor: Luxe.goldDeep),
                           onPressed: () => controller.shippingOptionsBottomSheet(size),
-                          child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+                          child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
@@ -368,7 +368,7 @@ class CheckoutView extends StatelessWidget {
                             children: [
                               Text(
                                 "Save ${CheckoutMoney.summary(hint.potentialSavingsUSD, controller.currency.value)} on this order",
-                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: cs.onSurface),
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: cs.onSurface),
                               ),
                               Text("Join ${hint.storeName}'s ${hint.planName} plan for member pricing", style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                             ],
@@ -430,7 +430,7 @@ class CheckoutView extends StatelessWidget {
                       Flexible(
                         child: Text(
                           "You saved ${CheckoutMoney.summary(controller.subscriberSavings.value, controller.currency.value)} with your membership",
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF17A07A)),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF17A07A)),
                         ),
                       ),
                     ],
@@ -458,7 +458,7 @@ class CheckoutView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: cs.onSurface)),
+            Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, height: 1.2, fontWeight: FontWeight.w600, color: cs.onSurface)),
             const SizedBox(height: 10),
             child,
           ],
@@ -476,11 +476,11 @@ class CheckoutView extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(child: Text(title.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant))),
+            Expanded(child: Text(title.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant))),
             Text(
               text,
               style: bold
-                  ? TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)
+                  ? TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)
                   : TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface),
             ),
           ],

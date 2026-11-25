@@ -93,7 +93,7 @@ class CustomAppBarTwo extends StatelessWidget implements PreferredSizeWidget {
             (title ?? '').tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: fg),
+            style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, height: 1.2, fontWeight: FontWeight.w600, color: fg),
           ),
           if (child != null) child!,
         ],

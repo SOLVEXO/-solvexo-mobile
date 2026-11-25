@@ -100,7 +100,7 @@ class _StoreReviewsListState extends State<StoreReviewsList> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Text(last.averageRating.toStringAsFixed(1), style: TextStyle(fontFamily: Luxe.serif, fontSize: 34, fontWeight: FontWeight.w700, color: cs.onSurface)),
+            Text(last.averageRating.toStringAsFixed(1), style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
             const SizedBox(width: 8),
             const Icon(Icons.star_rounded, color: Luxe.gold, size: 26),
             const SizedBox(width: 8),
@@ -149,7 +149,7 @@ class _ReviewCard extends StatelessWidget {
             if (review.verified) LuxeBadge('Verified purchase'.tr, tone: LuxeTone.ok, icon: Icons.verified_rounded),
           ]),
           const SizedBox(height: 6),
-          Text(review.customerName, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+          Text(review.customerName, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
           if (review.productTitle != null) Text(review.productTitle!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
           if (review.comment.isNotEmpty) ...[
             const SizedBox(height: 8),

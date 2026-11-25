@@ -30,7 +30,7 @@ class StoresView extends StatelessWidget {
           text: 'Stores',
           color: AppColors.textPrimary,
           fontSize: AppFontSize.small2,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       body: SafeArea(

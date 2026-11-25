@@ -91,7 +91,7 @@ class FAQDetailView extends StatelessWidget {
                           text: faq.question,
                           color: AppColors.black,
                           fontSize: AppFontSize.regular,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

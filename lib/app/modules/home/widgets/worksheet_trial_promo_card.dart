@@ -56,7 +56,7 @@ class WorksheetTrialPromoCard extends StatelessWidget {
                     text: 'Try our free AI Worksheet Builder',
                     color: AppColors.white,
                     fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   SizedBox(height: BaseSpacing.xxs / 2),
                   CustomText(

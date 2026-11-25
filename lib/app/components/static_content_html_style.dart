@@ -18,19 +18,19 @@ final Map<String, Style> staticContentHtmlStyle = {
   "h1": Style(
     color: AppColors.black,
     fontSize: FontSize(AppFontSize.veryLarge),
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     margin: Margins.only(bottom: BaseSpacing.sm),
   ),
   "h2": Style(
     color: AppColors.black,
     fontSize: FontSize(AppFontSize.regular),
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     margin: Margins.only(top: BaseSpacing.lg, bottom: BaseSpacing.xs),
   ),
   "p": Style(margin: Margins.only(bottom: BaseSpacing.sm)),
   "ul": Style(margin: Margins.only(bottom: BaseSpacing.sm)),
   "li": Style(margin: Margins.only(bottom: BaseSpacing.xxs)),
   "a": Style(color: AppColors.primaryColor, textDecoration: TextDecoration.none),
-  "strong": Style(fontWeight: FontWeight.w700),
+  "strong": Style(fontWeight: FontWeight.w600),
   "em": Style(color: AppColors.grey),
 };

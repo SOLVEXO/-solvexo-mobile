@@ -150,7 +150,7 @@ class AddAddressView extends StatelessWidget {
               ListTile(
                 key: Key('province_$p'),
                 minTileHeight: 52,
-                title: Text(p, style: const TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(p, style: const TextStyle(fontWeight: FontWeight.w600)),
                 trailing: controller.province.value == p ? const Icon(Icons.check_circle_rounded, color: Luxe.gold) : null,
                 onTap: () => Get.back(result: p),
               ),
@@ -179,7 +179,7 @@ class AddAddressView extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Obx(() => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(title.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .6, color: Luxe.goldDeep)),
+                    Text(title.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .6, color: Luxe.goldDeep)),
                     Text(value.value, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                   ])),
             ),

@@ -91,7 +91,7 @@ class StoreAnnouncementBar extends StatelessWidget {
                   text: announcementBar.ctaLabel!,
                   color: AppColors.white,
                   fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

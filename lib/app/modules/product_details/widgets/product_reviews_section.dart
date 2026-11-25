@@ -213,14 +213,14 @@ class _ReviewTile extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(13)),
                 alignment: Alignment.center,
-                child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w800, fontSize: 18, color: Luxe.onGold)),
+                child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600, fontSize: 17, color: Luxe.onGold)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                     if (review.rating != null) CustomRatingBar(rating: review.rating!, itemSize: 15, ignoreGestures: true),
                   ],
                 ),
@@ -252,7 +252,7 @@ class _ReviewTile extends StatelessWidget {
                       Icon(review.helpfulByMe ? Icons.thumb_up_alt : Icons.thumb_up_alt_outlined, size: 17, color: review.helpfulByMe ? Luxe.goldDeep : cs.onSurfaceVariant),
                       const SizedBox(width: 6),
                       Text(review.helpfulCount > 0 ? '${'Helpful'.tr} (${review.helpfulCount})' : 'Helpful'.tr,
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: review.helpfulByMe ? Luxe.goldDeep : cs.onSurfaceVariant)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: review.helpfulByMe ? Luxe.goldDeep : cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -283,9 +283,9 @@ class _ReviewTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Seller response'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+                  Text('Seller response'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                   const SizedBox(height: 2),
-                  Text(review.sellerReply!.text, style: TextStyle(fontSize: 13.5, height: 1.45, color: cs.onSurface)),
+                  Text(review.sellerReply!.text, style: TextStyle(fontSize: 14, height: 1.45, color: cs.onSurface)),
                 ],
               ),
             ),

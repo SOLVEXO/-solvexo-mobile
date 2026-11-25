@@ -155,7 +155,7 @@ class SignUpView extends StatelessWidget {
                 TextSpan(
                   text: '${'Have an account?'.tr} ',
                   style: const TextStyle(color: Luxe.mutedOnDark),
-                  children: [TextSpan(text: 'Log in'.tr, style: const TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w800))],
+                  children: [TextSpan(text: 'Log in'.tr, style: const TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w600))],
                 ),
               ),
             ),
@@ -249,7 +249,7 @@ class _ProfilePhotoPicker extends StatelessWidget {
             text: 'Add profile photo',
             color: Luxe.goldLight,
             fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ],
       ),

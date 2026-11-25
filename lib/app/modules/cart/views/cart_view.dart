@@ -121,7 +121,7 @@ class CartView extends BaseView<CartController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Featured Items you may like'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+                      Text('Featured Items you may like'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                       RecommendedProductList(),
                     ],
                   ),
@@ -160,10 +160,10 @@ class CartView extends BaseView<CartController> {
                           padding: const EdgeInsets.only(top: 12, bottom: 8),
                           child: Row(
                             children: [
-                              Text('SOLD BY'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+                              Text('SOLD BY'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+                                child: Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                               ),
                             ],
                           ),
@@ -188,7 +188,7 @@ class CartView extends BaseView<CartController> {
                       if (controller.cartItems.length <= 2) ...[
                         const SizedBox(height: 24),
                         Text('Featured Items you may like'.tr,
-                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                         const SizedBox(height: 8),
                         RecommendedProductList(),
                       ],
@@ -234,12 +234,12 @@ class CartView extends BaseView<CartController> {
               ),
             ),
           ),
-          Text('Select All'.tr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          Text('Select All'.tr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const Spacer(),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
             onPressed: () => controller.showWishListConformation(onRightButtonTap: () => controller.moveSelectedToWishlist()),
-            child: Text('Move to Wishlist'.tr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+            child: Text('Move to Wishlist'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           ),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: const Color(0xFFDE4560)),
@@ -249,7 +249,7 @@ class CartView extends BaseView<CartController> {
                 onRightButtonTap: () => controller.clearCart(),
               );
             },
-            child: Text('Delete'.tr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+            child: Text('Delete'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

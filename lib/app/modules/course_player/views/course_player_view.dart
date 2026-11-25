@@ -52,7 +52,7 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
               style: TextStyle(
                 fontFamily: Luxe.serif,
                 fontSize: 22,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -103,7 +103,7 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
                             style: TextStyle(
                               fontFamily: Luxe.serif,
                               fontSize: 22,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -118,7 +118,7 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
                       style: const TextStyle(
                         fontSize: 11,
                         letterSpacing: 1.6,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Luxe.goldDeep,
                       ),
                     ),
@@ -135,7 +135,7 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
                         s.title,
                         style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
@@ -396,9 +396,9 @@ class _LessonActions extends GetView<CoursePlayerController> {
               cur.title,
               style: TextStyle(
                 fontFamily: Luxe.serif,
-                fontSize: 24,
+                fontSize: 22,
                 height: 1.2,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: cs.onSurface,
               ),
             ),
@@ -462,7 +462,7 @@ class _LessonActions extends GetView<CoursePlayerController> {
                         Text(
                           'Completed'.tr,
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: cs.onSurface,
                           ),
                         ),
@@ -556,15 +556,15 @@ class _CertificateCard extends GetView<CoursePlayerController> {
                             .tr,
                         style: const TextStyle(
                           fontFamily: Luxe.serif,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
                       ),
                       Text(
                         code ?? 'Add the name to print on it.'.tr,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
                           color: Luxe.mutedOnDark,
                         ),
                       ),
@@ -639,9 +639,9 @@ class _LessonTile extends GetView<CoursePlayerController> {
                         Text(
                           lesson.title,
                           style: TextStyle(
-                            fontSize: 14.5,
+                            fontSize: 14,
                             fontWeight: active
-                                ? FontWeight.w800
+                                ? FontWeight.w600
                                 : FontWeight.w600,
                             color: open ? cs.onSurface : cs.onSurfaceVariant,
                           ),
@@ -660,7 +660,7 @@ class _LessonTile extends GetView<CoursePlayerController> {
                                 .tr,
                           ].where((e) => e.isNotEmpty).join(' · '),
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11,
                             color: cs.onSurfaceVariant,
                           ),
                         ),
@@ -700,7 +700,7 @@ class _StillThere extends GetView<CoursePlayerController> {
                 style: TextStyle(
                   fontFamily: Luxe.serif,
                   fontSize: 22,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),

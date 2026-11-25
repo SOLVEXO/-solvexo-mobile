@@ -16,7 +16,7 @@ class ProductSectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Text(
         text.tr,
-        style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: color ?? Theme.of(context).colorScheme.onSurface),
+        style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: color ?? Theme.of(context).colorScheme.onSurface),
       ),
     );
   }

@@ -28,7 +28,7 @@ class HomeSectionHeader extends StatelessWidget {
               title.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: cs.onSurface),
+              style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, height: 1.2, fontWeight: FontWeight.w600, color: cs.onSurface),
             ),
           ),
           if (viewMore)
@@ -41,7 +41,7 @@ class HomeSectionHeader extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
                   padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
                   alignment: Alignment.center,
-                  child: Text('See All'.tr, style: const TextStyle(color: Luxe.goldDeep, fontSize: 13, fontWeight: FontWeight.w800)),
+                  child: Text('See All'.tr, style: const TextStyle(color: Luxe.goldDeep, fontSize: 13, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),

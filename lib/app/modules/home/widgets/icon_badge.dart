@@ -48,7 +48,7 @@ class IconBadge extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 count > 9 ? '9+' : count.toString(),
-                style: const TextStyle(color: Luxe.onGold, fontSize: 10, fontWeight: FontWeight.w800, height: 1),
+                style: const TextStyle(color: Luxe.onGold, fontSize: 11, fontWeight: FontWeight.w600, height: 1),
               ),
             ),
           ),

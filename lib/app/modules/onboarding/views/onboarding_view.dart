@@ -38,7 +38,7 @@ class OnboardingView extends StatelessWidget {
                         onPressed: c.skip,
                         child: Text(
                           'Skip'.tr.toUpperCase(),
-                          style: const TextStyle(color: Luxe.mutedOnDark, fontWeight: FontWeight.w800, letterSpacing: 1),
+                          style: const TextStyle(color: Luxe.mutedOnDark, fontWeight: FontWeight.w600, letterSpacing: 1),
                         ),
                       ),
                     ],
@@ -106,13 +106,13 @@ class _Slide extends StatelessWidget {
           Text(
             slide.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 32, height: 1.1, fontWeight: FontWeight.w600, color: Colors.white),
+            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.1, fontWeight: FontWeight.w600, color: Colors.white),
           ),
           const SizedBox(height: 12),
           Text(
             slide.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 14.5, height: 1.6),
+            style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 14, height: 1.6),
           ),
         ],
       ),

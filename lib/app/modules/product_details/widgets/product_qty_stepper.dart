@@ -15,7 +15,7 @@ class ProductQtyStepper extends StatelessWidget {
       if (controller.product.value?.isDigital ?? false) return const SizedBox.shrink();
       return Row(
         children: [
-          Text('Quantity'.tr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text('Quantity'.tr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
           const Spacer(),
           Container(
             decoration: BoxDecoration(
@@ -34,7 +34,7 @@ class ProductQtyStepper extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 32,
-                  child: Center(child: Text(controller.productQty.value.toString(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface))),
+                  child: Center(child: Text(controller.productQty.value.toString(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
                 ),
                 IconButton(
                   tooltip: 'Increase quantity'.tr,

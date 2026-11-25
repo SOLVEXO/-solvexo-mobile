@@ -37,7 +37,7 @@ class ReviewsView extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                        Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                         const SizedBox(height: 4),
                         LuxeBadge('${'Qty'.tr} ${item.quantity}', tone: LuxeTone.muted),
                       ]),
@@ -45,11 +45,11 @@ class ReviewsView extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(height: 22),
-                Text('${'Rate this product'.tr} *', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                Text('${'Rate this product'.tr} *', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 const SizedBox(height: 10),
                 Center(child: CustomRatingBar(rating: c.rating.value, itemSize: 44, onRatingUpdate: (v) => c.rating.value = v)),
                 const SizedBox(height: 22),
-                Text('Where do you use it?'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                Text('Where do you use it?'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final u in ReviewRules.usedFor)
@@ -76,11 +76,11 @@ class ReviewsView extends StatelessWidget {
                     border: b(cs.outlineVariant),
                     enabledBorder: b(cs.outlineVariant),
                     focusedBorder: b(Luxe.gold, 1.6),
-                    floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w800),
+                    floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('${'Photos'.tr} (${c.photos.length}/${ReviewRules.maxPhotos})', style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                Text('${'Photos'.tr} (${c.photos.length}/${ReviewRules.maxPhotos})', style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 10, runSpacing: 10, children: [
                   for (final p in c.photos)

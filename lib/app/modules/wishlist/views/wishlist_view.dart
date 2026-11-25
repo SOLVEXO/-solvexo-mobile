@@ -78,7 +78,7 @@ class WishlistView extends BaseView<WishlistController> {
                   padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('My Wishlist'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 28, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                      Text('My Wishlist'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
                       const Spacer(),
                       LuxeBadge('${items.length} ${(items.length == 1 ? 'item' : 'items').tr}'),
                     ]),
@@ -103,7 +103,7 @@ class WishlistView extends BaseView<WishlistController> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('Share your wishlist'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+                                Text('Share your wishlist'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                                 Text('Share link and price alerts'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                               ]),
                             ),

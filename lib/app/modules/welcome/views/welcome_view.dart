@@ -35,7 +35,7 @@ class WelcomeView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Why sell on Edudeen?'.tr,
-                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white)),
                 const SizedBox(height: 16),
                 _Perk(
                   icon: Icons.storefront_outlined,
@@ -97,7 +97,7 @@ class _Perk extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+              Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
               const SizedBox(height: 3),
               Text(subtitle, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 13, height: 1.4)),
             ],

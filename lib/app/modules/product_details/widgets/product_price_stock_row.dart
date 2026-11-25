@@ -31,7 +31,7 @@ class ProductPriceStockRow extends StatelessWidget {
         children: [
           Text(
             currencyController.format(controller.displayPrice, controller.displayCurrency),
-            style: TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.1, fontWeight: FontWeight.w700, color: cs.onSurface),
+            style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.1, fontWeight: FontWeight.w600, color: cs.onSurface),
           ),
           if (controller.hasDiscount)
             Text(

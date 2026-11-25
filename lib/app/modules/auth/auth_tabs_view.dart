@@ -36,7 +36,7 @@ class AuthTabsView extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 (login ? 'Welcome back' : 'Create account').tr,
-                style: const TextStyle(fontFamily: Luxe.serif, fontSize: 34, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white),
+                style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: Colors.white),
               ),
             ),
           );

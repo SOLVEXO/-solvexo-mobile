@@ -117,7 +117,7 @@ class _StatTile extends StatelessWidget {
               text: value,
               color: AppColors.black2,
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
             isIcon
                 ? SvgIcon(assetName: assetName, size: 15)

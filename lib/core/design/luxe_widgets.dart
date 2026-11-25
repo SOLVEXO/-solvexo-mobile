@@ -102,7 +102,7 @@ class _LuxeButtonState extends State<LuxeButton> with SingleTickerProviderStateM
                 child: Text(
                   widget.label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: .2),
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: .2),
                 ),
               ),
               if (widget.trailing != null) ...[
@@ -254,7 +254,7 @@ class LuxeField extends StatelessWidget {
         labelStyle: TextStyle(color: dark ? Luxe.mutedOnDark : cs.onSurfaceVariant, fontWeight: FontWeight.w500),
         floatingLabelStyle: TextStyle(
           color: dark ? Luxe.goldLight : Luxe.goldDeep,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           letterSpacing: .6,
         ),
         border: border(line),
@@ -380,7 +380,7 @@ class LuxeBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
-          Text(label, style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: .3)),
+          Text(label, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .3)),
         ],
       ),
     );
@@ -404,12 +404,12 @@ class LuxeSectionHeader extends StatelessWidget {
         textBaseline: TextBaseline.alphabetic,
         children: [
           Expanded(
-            child: Text(title, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 25, fontWeight: FontWeight.w700)),
+            child: Text(title, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600)),
           ),
           if (action != null)
             GestureDetector(
               onTap: onAction,
-              child: Text(action!, style: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w800, fontSize: 12.5)),
+              child: Text(action!, style: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w600, fontSize: 12)),
             ),
         ],
       ),
@@ -473,7 +473,7 @@ class LuxeSegmented extends StatelessWidget {
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 250),
                             style: TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               fontSize: 13,
                               color: i == index ? (goldThumb ? Luxe.onGold : Colors.white) : muted,
                             ),
@@ -637,7 +637,7 @@ class _DockTile extends StatelessWidget {
           item.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
+          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -783,9 +783,9 @@ class LuxeAuthScaffold extends StatelessWidget {
                             title,
                             style: const TextStyle(
                               fontFamily: Luxe.serif,
-                              fontSize: 34,
+                              fontSize: 22,
                               height: 1.15,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),

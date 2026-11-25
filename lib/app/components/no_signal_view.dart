@@ -27,12 +27,12 @@ class NoSignalView extends StatelessWidget {
               CustomText(
                 text: "Ops!",
                 fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
               CustomText(
                 text: "No Internet",
                 fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
               CustomText(
                 text: "Please check your internet connection",

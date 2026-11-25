@@ -72,10 +72,10 @@ class CurrencySelector extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(selectedFlag, style: const TextStyle(fontSize: 18)),
+                Text(selectedFlag, style: const TextStyle(fontSize: 17)),
                 if (!compact) ...[
                   const SizedBox(width: 4),
-                  Text(selected, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(selected, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
                 Icon(Icons.keyboard_arrow_down_rounded, color: cs.onSurfaceVariant, size: 18),
               ],
@@ -106,13 +106,13 @@ class CurrencySelector extends StatelessWidget {
                   text: currency,
                   color: isSelected ? AppColors.primaryColor : AppColors.black2,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 if (display != null)
                   CustomText(
                     text: display.name,
                     color: AppColors.gray600,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w400,
                   ),
               ],

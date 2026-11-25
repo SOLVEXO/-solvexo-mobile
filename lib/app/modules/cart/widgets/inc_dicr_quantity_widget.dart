@@ -19,7 +19,7 @@ class IncDicrQuantityWidget extends StatelessWidget {
         key: Key('digitalQty_${item.productVariantId}'),
         constraints: const BoxConstraints(minHeight: 44),
         alignment: AlignmentDirectional.centerEnd,
-        child: Text('Qty 1 · Digital'.tr, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w700)),
+        child: Text('Qty 1 · Digital'.tr, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
       );
     }
     final canDec = CartLimits.canDecrease(item.quantity);
@@ -43,7 +43,7 @@ class IncDicrQuantityWidget extends StatelessWidget {
           btn(Icons.remove_rounded, canDec, () => controller.decreaseQuantity(item.productId, item.productVariantId), 'Decrease quantity'.tr),
           SizedBox(
             width: 26,
-            child: Center(child: Text('${item.quantity}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: cs.onSurface))),
+            child: Center(child: Text('${item.quantity}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface))),
           ),
           btn(Icons.add_rounded, canInc, () => controller.increaseQuantity(item.productId, item.productVariantId), 'Increase quantity'.tr),
         ],

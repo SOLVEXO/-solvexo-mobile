@@ -60,7 +60,7 @@ class ConversationTile extends StatelessWidget {
                     text: name,
                     color: AppColors.black2,
                     fontSize: 13,
-                    fontWeight: unread > 0 ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w600,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

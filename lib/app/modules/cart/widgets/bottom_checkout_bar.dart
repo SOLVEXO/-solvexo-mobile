@@ -54,16 +54,16 @@ class BottomCheckoutBar extends StatelessWidget {
                         _subtotal.isServer
                             ? Money.format(_subtotal.amount, _subtotal.currency)
                             : currencyController.format(_subtotal.amount, controller.selectedCurrency),
-                        style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface),
+                        style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Text('Delivery'.tr, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                      Text('Delivery'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                       const Spacer(),
-                      Text('Calculated at checkout'.tr, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                      Text('Calculated at checkout'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -88,7 +88,7 @@ class BottomCheckoutBar extends StatelessWidget {
                                 onChanged: (v) => controller.toggleSelectAll(v!),
                               ),
                             ),
-                            Text('All'.tr, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface)),
+                            Text('All'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                           ],
                         ),
                       ),

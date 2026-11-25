@@ -30,7 +30,7 @@ class EmptyCartText extends StatelessWidget {
                 order: 1,
                 child: Text('Your Shopping cart is empty'.tr,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
               ),
               const SizedBox(height: 18),
               LuxeRise(
@@ -41,7 +41,7 @@ class EmptyCartText extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text('Featured Items you may like'.tr,
-                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
               ),
               const SizedBox(height: 8),
               RecommendedProductList(),

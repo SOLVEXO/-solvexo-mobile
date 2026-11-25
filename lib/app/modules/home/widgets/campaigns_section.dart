@@ -124,7 +124,7 @@ class _CampaignCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
-                child: Text('MEGA SALE'.tr, style: const TextStyle(color: Luxe.onGold, fontSize: 10.5, letterSpacing: .8, fontWeight: FontWeight.w800)),
+                child: Text('MEGA SALE'.tr, style: const TextStyle(color: Luxe.onGold, fontSize: 11, letterSpacing: .8, fontWeight: FontWeight.w600)),
               ),
               const Spacer(),
               if (campaign.endDate != null) _CampaignCountdown(endDate: campaign.endDate!),
@@ -135,7 +135,7 @@ class _CampaignCard extends StatelessWidget {
             campaign.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, height: 1.12, fontWeight: FontWeight.w700, color: Colors.white),
+            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.12, fontWeight: FontWeight.w600, color: Colors.white),
           ),
           if (campaign.description.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -157,12 +157,12 @@ class _CampaignCard extends StatelessWidget {
                   ),
                 ),
               if (discountLabel != null)
-                Text(discountLabel, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w800, color: Luxe.goldLight)),
+                Text(discountLabel, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
               if (discountLabel != null && campaign.storeCount > 0) const SizedBox(width: 12),
               if (campaign.storeCount > 0) ...[
                 const Icon(Icons.storefront_rounded, size: 14, color: Luxe.mutedOnDark),
                 const SizedBox(width: 4),
-                Text('${campaign.storeCount} ${'stores'.tr}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Luxe.mutedOnDark)),
+                Text('${campaign.storeCount} ${'stores'.tr}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.mutedOnDark)),
               ],
             ],
           ),
@@ -209,7 +209,7 @@ class _CampaignCountdownState extends State<_CampaignCountdown> {
   @override
   Widget build(BuildContext context) {
     if (_remaining.isNegative) {
-      return Text('Deal ended'.tr, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 12, fontWeight: FontWeight.w700));
+      return Text('Deal ended'.tr, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 12, fontWeight: FontWeight.w600));
     }
 
     final days = _remaining.inDays;
@@ -244,11 +244,11 @@ class _CampaignCountdownState extends State<_CampaignCountdown> {
           border: Border.all(color: Colors.white.withValues(alpha: .18)),
         ),
         child: Text(value.toString().padLeft(2, '0'),
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
       );
 
   Widget _colon() => const Padding(
         padding: EdgeInsets.symmetric(horizontal: 2),
-        child: Text(':', style: TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w800)),
+        child: Text(':', style: TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w600)),
       );
 }

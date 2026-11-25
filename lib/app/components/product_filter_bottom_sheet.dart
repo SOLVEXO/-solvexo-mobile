@@ -132,14 +132,14 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
             padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 0),
             child: Row(
               children: [
-                Text('Filters'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                Text('Filters'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 const SizedBox(width: 10),
                 if (_activeCount > 0) LuxeBadge('$_activeCount'),
                 const Spacer(),
                 TextButton(
                   style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                   onPressed: _activeCount > 0 ? _reset : null,
-                  child: Text('Reset all'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  child: Text('Reset all'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -238,7 +238,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(title.tr.toUpperCase(),
-        style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w800, color: Luxe.goldDeep));
+        style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep));
   }
 }
 
@@ -255,7 +255,7 @@ class _PriceTag extends StatelessWidget {
       crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(label.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
-        Text(value, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+        Text(value, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
       ],
     );
   }

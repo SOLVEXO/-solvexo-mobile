@@ -59,7 +59,7 @@ class ManualPaymentStatusBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(v.title.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                Text(v.title.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 const SizedBox(height: 2),
                 // Server text (rejection reason) is shown as-is.
                 Text(proof.isRejected && proof.rejectionReason?.isNotEmpty == true ? v.body : v.body.tr, style: TextStyle(fontSize: 13, height: 1.45, color: cs.onSurfaceVariant)),

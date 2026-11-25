@@ -85,15 +85,15 @@ class _ContinueLearningCardState extends State<ContinueLearningCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('CONTINUE LEARNING'.tr,
-                            style: const TextStyle(fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+                            style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                         const SizedBox(height: 3),
-                        Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                        Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                         const SizedBox(height: 10),
                         Row(
                           children: [
                             Expanded(child: LuxeProgressBar(value: pct / 100)),
                             const SizedBox(width: 10),
-                            Text('${pct.round()}%', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                            Text('${pct.round()}%', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurface)),
                           ],
                         ),
                       ],

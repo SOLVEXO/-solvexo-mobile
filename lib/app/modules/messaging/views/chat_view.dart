@@ -125,7 +125,7 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                     text: name,
                     color: AppColors.black2,
                     fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

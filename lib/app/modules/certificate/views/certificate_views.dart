@@ -63,7 +63,7 @@ class _CertificateCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = cert;
     const dark = Color(0xFF263238);
-    TextStyle s(double size, {bool bold = false}) => TextStyle(fontSize: size, color: dark, fontWeight: bold ? FontWeight.w700 : FontWeight.w400);
+    TextStyle s(double size, {bool bold = false}) => TextStyle(fontSize: size, color: dark, fontWeight: bold ? FontWeight.w600 : FontWeight.w400);
     return Directionality(
       textDirection: TextDirection.ltr,
       child: AspectRatio(

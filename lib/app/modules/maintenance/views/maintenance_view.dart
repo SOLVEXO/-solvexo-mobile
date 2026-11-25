@@ -40,7 +40,7 @@ class MaintenanceView extends StatelessWidget {
                         child: Text(
                           state.title?.isNotEmpty == true ? state.title! : 'We’ll be right back'.tr,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white),
+                          style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white),
                         ),
                       ),
                       const SizedBox(height: BaseSpacing.sm),

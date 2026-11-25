@@ -49,14 +49,14 @@ class BuyerRewardTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(text: reward.name, color: AppColors.black2, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w700),
+                CustomText(text: reward.name, color: AppColors.black2, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
                 if (reward.description != null && reward.description!.isNotEmpty)
                   CustomText(text: reward.description!, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600, maxLines: 2, overflow: TextOverflow.ellipsis),
                 SizedBox(height: BaseSpacing.xxs),
                 Row(
                   children: [
                     Icon(Icons.bolt_rounded, size: 13, color: AppColors.primaryColor),
-                    CustomText(text: '${reward.pointsCost} points', color: AppColors.primaryColor, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w700),
+                    CustomText(text: '${reward.pointsCost} points', color: AppColors.primaryColor, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
                     if (reward.isOutOfStock) ...[
                       SizedBox(width: BaseSpacing.xs),
                       CustomText(text: 'Out of stock', color: AppColors.red, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
@@ -83,7 +83,7 @@ class BuyerRewardTile extends StatelessWidget {
                       text: 'Redeem',
                       color: _disabled ? AppColors.gray600 : AppColors.white,
                       fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
             ),
           ),

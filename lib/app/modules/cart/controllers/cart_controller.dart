@@ -549,7 +549,7 @@ class CartController extends BaseController {
         title: const CustomText(
           text: 'Delivery Address Required',
           fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.black2,
         ),
         content: Column(
@@ -572,7 +572,7 @@ class CartController extends BaseController {
             const CustomText(
               text: 'You need a delivery address to check out',
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppColors.black2,
               textAlign: TextAlign.center,
             ),

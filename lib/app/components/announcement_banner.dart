@@ -68,7 +68,7 @@ class AnnouncementBanner extends StatelessWidget {
                     text: item.title,
                     color: AppColors.black2,
                     fontSize: AppFontSize.verySmall,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

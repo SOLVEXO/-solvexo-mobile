@@ -58,7 +58,7 @@ class LuxeProductCover extends StatelessWidget {
                     title,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 16, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 16, height: 1.15, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
                 ),
               ),
@@ -177,7 +177,7 @@ class LuxeProductCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
-                          child: Text(badge!, style: const TextStyle(color: Luxe.onGold, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                          child: Text(badge!, style: const TextStyle(color: Luxe.onGold, fontSize: 11, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     if (heart != null) PositionedDirectional(top: 4, end: 4, child: heart!),
@@ -214,12 +214,12 @@ class LuxeProductCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w500, color: cs.onSurface)),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Flexible(child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant))),
+                    Flexible(child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
                     if (verified) ...[const SizedBox(width: 3), Icon(Icons.verified_rounded, size: 12, color: Luxe.royal)],
                   ],
                 ),
@@ -229,7 +229,7 @@ class LuxeProductCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 6,
                 children: [
-                  Text(priceText, style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  Text(priceText, style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   if (compareAtText != null)
                     Text(compareAtText!, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
                 ],
@@ -240,7 +240,7 @@ class LuxeProductCard extends StatelessWidget {
                   children: [
                     const Icon(Icons.star_rounded, size: 13, color: Luxe.gold),
                     const SizedBox(width: 2),
-                    Text(rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+                    Text(rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ],
@@ -291,7 +291,7 @@ class LuxeChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
-                Flexible(child: Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700))),
+                Flexible(child: Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w600))),
               ],
             ),
           ),
@@ -427,13 +427,13 @@ class LuxeStepper extends StatelessWidget {
                   alignment: Alignment.center,
                   child: done.contains(i)
                       ? const Icon(Icons.check_rounded, size: 18, color: Luxe.onGold)
-                      : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: i == current ? Luxe.onGold : cs.onSurfaceVariant)),
+                      : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: i == current ? Luxe.onGold : cs.onSurfaceVariant)),
                 ),
                 const SizedBox(height: 6),
                 Text(steps[i],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5, fontWeight: i == current ? FontWeight.w800 : FontWeight.w600, color: i == current ? cs.onSurface : cs.onSurfaceVariant)),
+                    style: TextStyle(fontSize: 11, fontWeight: i == current ? FontWeight.w600 : FontWeight.w600, color: i == current ? cs.onSurface : cs.onSurfaceVariant)),
               ],
             ),
           ),
@@ -528,7 +528,7 @@ class LuxeProgressRing extends StatelessWidget {
                   valueColor: const AlwaysStoppedAnimation(Luxe.gold),
                 ),
               ),
-              if (showLabel) Text('${percent.round()}%', style: TextStyle(fontSize: size * .21, fontWeight: FontWeight.w800, color: cs.onSurface)),
+              if (showLabel) Text('${percent.round()}%', style: TextStyle(fontSize: size * .21, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
         ),
@@ -570,7 +570,7 @@ class LuxeListItem extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+                      Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: fg)),
                       if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     ],
                   ),

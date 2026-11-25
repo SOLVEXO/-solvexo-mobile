@@ -18,7 +18,7 @@ class SettingsSectionWidget extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-          child: Text(section.header.tr.toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+          child: Text(section.header.tr.toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
         ),
         LuxeSurface(
           child: Column(

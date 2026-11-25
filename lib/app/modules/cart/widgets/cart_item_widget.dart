@@ -60,12 +60,12 @@ class CartItemWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 if (item.sellerName?.isNotEmpty == true) ...[
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Flexible(child: Text('${'by'.tr} ${item.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant))),
+                      Flexible(child: Text('${'by'.tr} ${item.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
                       if (item.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                     ],
                   ),
@@ -82,7 +82,7 @@ class CartItemWidget extends StatelessWidget {
                 const SizedBox(height: 8),
                 Obx(() => Text(
                       currencyController.format(item.actualPrice, item.currency),
-                      style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w700, color: cs.onSurface),
+                      style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface),
                     )),
                 const SizedBox(height: 8),
                 Row(

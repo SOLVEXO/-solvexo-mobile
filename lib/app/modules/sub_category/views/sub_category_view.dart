@@ -144,7 +144,7 @@ class _SectionHeader extends StatelessWidget {
           color: Get.theme.colorScheme.onSurface,
           fontFamily: AppTextStyles.headingFontFamily,
           fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ],
     );

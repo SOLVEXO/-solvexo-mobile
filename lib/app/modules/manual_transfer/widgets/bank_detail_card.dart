@@ -36,7 +36,7 @@ class BankDetailCard extends StatelessWidget {
             children: [
               const Icon(Icons.account_balance_rounded, size: 20, color: Luxe.goldDeep),
               const SizedBox(width: 8),
-              Text('Transfer to this account'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: cs.onSurface)),
+              Text('Transfer to this account'.tr, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: cs.onSurface)),
             ],
           ),
           const SizedBox(height: 10),
@@ -46,8 +46,8 @@ class BankDetailCard extends StatelessWidget {
             ...fields.map(
               (entry) => Row(
                 children: [
-                  SizedBox(width: 104, child: Text(entry.key, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant))),
-                  Expanded(child: Text(entry.value, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface))),
+                  SizedBox(width: 104, child: Text(entry.key, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
+                  Expanded(child: Text(entry.value, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface))),
                   IconButton(
                     tooltip: 'Copy'.tr,
                     constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -59,7 +59,7 @@ class BankDetailCard extends StatelessWidget {
             ),
           if (instructions != null && instructions!.isNotEmpty) ...[
             Divider(color: cs.outlineVariant),
-            Text(instructions!, style: TextStyle(fontSize: 12.5, height: 1.45, color: cs.onSurfaceVariant)),
+            Text(instructions!, style: TextStyle(fontSize: 12, height: 1.45, color: cs.onSurfaceVariant)),
           ],
         ],
       ),

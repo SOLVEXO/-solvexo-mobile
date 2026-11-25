@@ -19,7 +19,7 @@ class OrderInfo extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(title.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
-              Flexible(child: Text(text, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface))),
+              Flexible(child: Text(text, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
             ],
           ),
         );

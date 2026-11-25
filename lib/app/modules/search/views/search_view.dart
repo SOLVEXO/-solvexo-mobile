@@ -164,7 +164,7 @@ class SearchView extends StatelessWidget {
                       padding: EdgeInsets.only(top: BaseSpacing.sm),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('TRENDING'.tr,
-                            style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+                            style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                         const SizedBox(height: 8),
                         Wrap(spacing: 8, runSpacing: 8, children: [
                           for (final q in c.popularSearches)
@@ -285,7 +285,7 @@ class SearchView extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text('Recent Searches'.tr,
-            style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: Get.theme.colorScheme.onSurface)),
+            style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface)),
         if (c.recentSearches.isNotEmpty)
           GhostButton(label: 'Clear All', onPressed: c.clearRecentSearches),
       ],
@@ -370,7 +370,7 @@ class SearchView extends StatelessWidget {
   /// Section header
   Widget _sectionHeader(String text) {
     return Text(text.tr,
-        style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: Get.theme.colorScheme.onSurface));
+        style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface));
   }
 
   /// Last seen/recently viewed list — hidden entirely until there is real

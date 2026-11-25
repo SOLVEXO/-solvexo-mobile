@@ -85,7 +85,7 @@ class LoginPromptSheet extends StatelessWidget {
               text: 'Login to continue',
               color: AppColors.black,
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             SizedBox(height: BaseSpacing.xxs),
             CustomText(

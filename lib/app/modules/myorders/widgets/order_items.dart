@@ -19,7 +19,7 @@ class OrderItems extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Your Order'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+        Text('Your Order'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
         const SizedBox(height: 10),
         LuxeSurface(
           child: Column(
@@ -52,10 +52,10 @@ class OrderItems extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     if (it.sellerName?.isNotEmpty == true)
                       Row(children: [
-                        Flexible(child: Text('${'by'.tr} ${it.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant))),
+                        Flexible(child: Text('${'by'.tr} ${it.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
                         if (it.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                       ]),
                     const SizedBox(height: 4),
@@ -64,7 +64,7 @@ class OrderItems extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(Money.format(it.price, order.currency), style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              Text(Money.format(it.price, order.currency), style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
           if (isDigital && order.isPaid)

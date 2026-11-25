@@ -79,7 +79,7 @@ class StorefrontHeader extends StatelessWidget {
                   store.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface),
+                  style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface),
                 ),
               ),
               const SizedBox(height: 8),
@@ -164,7 +164,7 @@ class StorefrontHeader extends StatelessWidget {
     );
   }
 
-  static TextStyle _statStyle(ColorScheme cs) => TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface);
+  static TextStyle _statStyle(ColorScheme cs) => TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface);
 
   String _prettify(String raw) => raw
       .split(RegExp(r'[_\s]+'))
@@ -186,7 +186,7 @@ class _Stat extends StatelessWidget {
       children: [
         value,
         const SizedBox(height: 2),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
       ],
     );
   }

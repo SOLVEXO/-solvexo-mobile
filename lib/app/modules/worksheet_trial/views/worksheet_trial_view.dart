@@ -101,7 +101,7 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
                       text: '${controller.questionCount.value}',
                       color: AppColors.black2,
                       fontSize: AppFontSize.medium,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -147,7 +147,7 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
                 CustomText(
                   text: 'Result',
                   color: AppColors.black2,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: AppFontSize.small2,
                 ),
                 SizedBox(height: BaseSpacing.sm),
@@ -179,7 +179,7 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
                         text: 'Like what you see?',
                         color: AppColors.black2,
                         fontSize: AppFontSize.verySmall,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                       SizedBox(height: BaseSpacing.xxs),
                       CustomText(

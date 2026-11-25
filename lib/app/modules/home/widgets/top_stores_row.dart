@@ -112,7 +112,7 @@ class _TopStoreCard extends StatelessWidget {
                         text: store.activeCampaign!.label,
                         color: AppColors.white,
                         fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

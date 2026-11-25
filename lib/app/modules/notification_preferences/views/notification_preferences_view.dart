@@ -169,7 +169,7 @@ class _PermissionBanner extends StatelessWidget {
                   child: CustomText(
                     text: 'Open Settings',
                     fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.primaryColor,
                   ),
                 ),
@@ -197,7 +197,7 @@ class _NotifSection extends StatelessWidget {
           child: CustomText(
             text: header,
             fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: AppColors.grey,
             letterSpacing: 0.8,
           ),

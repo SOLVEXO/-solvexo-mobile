@@ -219,7 +219,7 @@ class _SecurityHero extends StatelessWidget {
                   text: "Keep your account secure",
                   color: AppColors.black,
                   fontSize: AppFontSize.small,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 SizedBox(height: BaseSpacing.xxs),
                 CustomText(

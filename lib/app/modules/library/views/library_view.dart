@@ -40,7 +40,7 @@ class _LibraryViewState extends State<LibraryView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Library'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 34, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  Text('Library'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   const SizedBox(height: 14),
                   LuxeSegmented(items: ['Files'.tr, 'Courses'.tr], index: _tab, onChanged: (i) => setState(() => _tab = i)),
                 ],
@@ -221,7 +221,7 @@ class _FileCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 3),
                     Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     Text('#${file.orderNumber}', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
@@ -263,7 +263,7 @@ class _FileCard extends StatelessWidget {
                         key: Key('downloadAll_${file.key}'),
                         style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                         onPressed: zipping ? null : () => c.downloadAll(file),
-                        child: Text(zipping ? 'Preparing…'.tr : '${'Download all'.tr} (${file.fileCount})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                        child: Text(zipping ? 'Preparing…'.tr : '${'Download all'.tr} (${file.fileCount})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                   ]);
                 })
@@ -368,9 +368,9 @@ class _ResumeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('CONTINUE LEARNING'.tr, style: const TextStyle(fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w800, color: Luxe.goldLight)),
+                  Text('CONTINUE LEARNING'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
                   const SizedBox(height: 6),
-                  Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
+                  Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white)),
                   const SizedBox(height: 14),
                   if (course.slug != null)
                     LuxeButton(label: 'Continue learning'.tr, icon: Icons.play_arrow_rounded, expand: false, height: 46, onPressed: () => _openCourse(course)),
@@ -413,7 +413,7 @@ class _CourseCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 6),
                     if (course.accessExpired)
                       LuxeBadge('Access ended'.tr, tone: LuxeTone.bad)

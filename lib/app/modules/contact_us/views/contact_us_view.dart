@@ -81,7 +81,7 @@ class _ContactHeader extends StatelessWidget {
                   color: AppColors.black,
                   fontFamily: AppTextStyles.headingFontFamily,
                   fontSize: AppFontSize.small,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 SizedBox(height: BaseSpacing.xxs),
                 CustomText(

@@ -44,7 +44,7 @@ class OtpView extends StatelessWidget {
                 cursorColor: Luxe.gold,
                 backgroundColor: Colors.transparent,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                textStyle: const TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white),
+                textStyle: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white),
                 pinTheme: PinTheme(
                   shape: PinCodeFieldShape.box,
                   borderRadius: BorderRadius.circular(15),
@@ -77,7 +77,7 @@ class OtpView extends StatelessWidget {
                     child: Text(
                       controller.errorText.value,
                       key: ValueKey(controller.errorText.value),
-                      style: const TextStyle(color: Color(0xFFFF9C94), fontWeight: FontWeight.w700, fontSize: 13),
+                      style: const TextStyle(color: Color(0xFFFF9C94), fontWeight: FontWeight.w600, fontSize: 13),
                     ),
                   ),
           ),
@@ -99,7 +99,7 @@ class OtpView extends StatelessWidget {
                 : TextButton(
                     style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldLight),
                     onPressed: controller.resendCode,
-                    child: Text('Resend OTP'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    child: Text('Resend OTP'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                   );
           }),
         ),

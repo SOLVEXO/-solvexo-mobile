@@ -65,7 +65,7 @@ class _Intro extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           LuxeBadge('PREMIUM', icon: Icons.workspace_premium_rounded, dark: true),
           const SizedBox(height: 12),
-          Text('Member prices and more'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
+          Text('Member prices and more'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: Colors.white)),
           const SizedBox(height: 16),
           row(Icons.sell_outlined, 'Member prices on products that offer them'.tr),
           row(Icons.schedule_outlined, 'Early access to sales'.tr),
@@ -117,13 +117,13 @@ class _Plans extends GetView<PremiumController> {
               boxShadow: Luxe.shadowSoft(false),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              Text(p.name, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
               if (p.description != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(p.description!, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant))),
               const SizedBox(height: 12),
               // The price is the server's plan price, formatted only.
               Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: Money.format(p.price(controller.interval, controller.currency.value), controller.currency.value), style: TextStyle(fontFamily: Luxe.serif, fontSize: 34, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  TextSpan(text: Money.format(p.price(controller.interval, controller.currency.value), controller.currency.value), style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   TextSpan(text: ' / ${controller.yearly.value ? 'year'.tr : 'month'.tr}', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
                 ]),
                 key: Key('planPrice_${p.id}'),
@@ -133,7 +133,7 @@ class _Plans extends GetView<PremiumController> {
               const SizedBox(height: 14),
               if (!AppFeatures.digitalPurchases)
                 // Same notice as a paid digital product (no Join button).
-                Text(AppFeatures.digitalUnavailableMessage.tr, key: const Key('premiumUnavailable'), style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurfaceVariant))
+                Text(AppFeatures.digitalUnavailableMessage.tr, key: const Key('premiumUnavailable'), style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant))
               else if (!controller.signedIn.value)
                 LuxeButton(
                   label: 'Log in to join'.tr,
@@ -345,13 +345,13 @@ class MemberPriceChips extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Member price'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: cs.onSurface)),
-                      Text('For Premium members'.tr, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                      Text('Member price'.tr, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: cs.onSurface)),
+                      Text('For Premium members'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
                 Text(Money.format(premiumPrice, currency),
-                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+                    style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
               ],
             ),
           ),

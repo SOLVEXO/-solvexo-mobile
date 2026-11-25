@@ -29,7 +29,7 @@ class ProductRatingSoldRow extends StatelessWidget {
           if (hasRating) ...[
             const Icon(Icons.star_rounded, size: 20, color: Luxe.gold),
             const SizedBox(width: 3),
-            Text(product.averageRating.toStringAsFixed(1), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface)),
+            Text(product.averageRating.toStringAsFixed(1), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
             const SizedBox(width: 5),
             Text('($reviews ${'reviews'.tr})', style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
           ],

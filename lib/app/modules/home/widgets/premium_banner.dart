@@ -81,9 +81,9 @@ class _PremiumBannerState extends State<PremiumBanner> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Edudeen Premium'.tr,
-                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white)),
                         const SizedBox(height: 2),
-                        Text('Unlock member prices and more'.tr, style: const TextStyle(fontSize: 12.5, height: 1.35, color: Luxe.mutedOnDark)),
+                        Text('Unlock member prices and more'.tr, style: const TextStyle(fontSize: 12, height: 1.35, color: Luxe.mutedOnDark)),
                       ],
                     ),
                   ),

@@ -84,7 +84,7 @@ class _ForYourChildRailState extends State<ForYourChildRail> {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 8),
-          child: Text('FOR YOUR CHILD'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w800, color: Luxe.goldDeep)),
+          child: Text('FOR YOUR CHILD'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
         ),
         SizedBox(
           height: 48,

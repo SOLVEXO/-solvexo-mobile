@@ -84,7 +84,7 @@ class ManualTransferStatusView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Order Summary'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text('Order Summary'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
           const SizedBox(height: 8),
           _row(context, 'Amount transferred', Money.format(proof.amountPKR, 'PKR')),
           _row(context, 'USD equivalent', Money.usd(proof.amountUSD)),
@@ -103,7 +103,7 @@ class ManualTransferStatusView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
-          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
         ],
       ),
     );
@@ -120,7 +120,7 @@ class _ReuploadSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Re-upload Proof'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+        Text('Re-upload Proof'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
         const SizedBox(height: 10),
         Obx(
           () => ProofUploadTile(

@@ -142,7 +142,7 @@ class MyOrdersView extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: Luxe.serif,
                                 fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),

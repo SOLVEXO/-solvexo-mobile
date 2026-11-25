@@ -67,7 +67,7 @@ class LoginView extends StatelessWidget {
           child: TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldLight),
             onPressed: () => Get.toNamed(Routes.forgetPasswordView),
-            child: Text('Forgot password?'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text('Forgot password?'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         ),
         const SizedBox(height: 4),
@@ -107,7 +107,7 @@ class LoginView extends StatelessWidget {
                 text: '${'New here?'.tr} ',
                 style: const TextStyle(color: Luxe.mutedOnDark),
                 children: [
-                  TextSpan(text: 'Create account'.tr, style: const TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w800)),
+                  TextSpan(text: 'Create account'.tr, style: const TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

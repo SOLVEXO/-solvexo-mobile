@@ -30,7 +30,7 @@ class RefundRequestView extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text('#${c.order.orderNumber}', maxLines: 1, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+            child: Text('#${c.order.orderNumber}', maxLines: 1, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
           ),
           const SizedBox(height: 8),
           if (c.statusFailed.value) BuyerError(message: 'Could not load your requests.'.tr, onRetry: c.loadExistingRequests),
@@ -79,7 +79,7 @@ class _RequestCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text('Refund request'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface))),
+            Expanded(child: Text('Refund request'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
             LuxeBadge(_statusLabel(r.status), tone: _statusTone(r.status)),
           ]),
           const SizedBox(height: 6),
@@ -104,7 +104,7 @@ class _RequestCard extends StatelessWidget {
                       _statusLabel('${h['status']}'),
                       if (DateTime.tryParse('${h['at']}') != null) df.format(DateTime.parse('${h['at']}').toLocal()),
                       if ((h['note'] ?? '').toString().isNotEmpty) '${h['note']}',
-                    ].join(' · '), style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                    ].join(' · '), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ),
                 ]),
               ),
@@ -127,7 +127,7 @@ class _ItemReturnCard extends StatelessWidget {
       child: LuxeSurface(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.name, style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+          Text(item.name, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
           const SizedBox(height: 6),
           LuxeBadge('${'Return'.tr}: ${_statusLabel(item.returnStatus)}', tone: _statusTone(item.returnStatus)),
           if (item.returnStatus == 'rejected' && (item.returnRejectReason ?? '').isNotEmpty)
@@ -152,7 +152,7 @@ class _Form extends GetView<RefundRequestController> {
       border: b(cs.outlineVariant),
       enabledBorder: b(cs.outlineVariant),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Luxe.gold, width: 1.6)),
-      floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w800),
+      floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w600),
     );
   }
 
@@ -161,7 +161,7 @@ class _Form extends GetView<RefundRequestController> {
     final c = Get.find<RefundRequestController>();
     final cs = Theme.of(context).colorScheme;
     return Obx(() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Report a problem'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text('Report a problem'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
           if (c.eligibleStores.length > 1) ...[
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
@@ -181,7 +181,7 @@ class _Form extends GetView<RefundRequestController> {
                   checkColor: Luxe.onGold,
                   value: c.selectedItemIds.contains(i.itemId),
                   onChanged: (_) => c.toggleItem(i.itemId),
-                  title: Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(i.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(i.type == 'digital' ? 'Digital'.tr : 'Physical'.tr),
                 ),
             ]),
@@ -223,7 +223,7 @@ class _Form extends GetView<RefundRequestController> {
           ),
           if (!c.selectionIsDigital) ...[
             const SizedBox(height: 6),
-            Text('${'Photos'.tr} (${c.photos.length}/${ReturnRules.maxPhotos})', style: TextStyle(fontWeight: FontWeight.w800, color: cs.onSurface)),
+            Text('${'Photos'.tr} (${c.photos.length}/${ReturnRules.maxPhotos})', style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
             const SizedBox(height: 8),
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final p in c.photos)

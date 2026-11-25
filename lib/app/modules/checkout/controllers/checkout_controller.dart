@@ -262,7 +262,7 @@ class CheckoutController extends GetxController {
         title: const CustomText(
           text: 'Confirm Order',
           fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.black2,
         ),
         content: Column(
@@ -285,7 +285,7 @@ class CheckoutController extends GetxController {
             const CustomText(
               text: 'Cash on Delivery',
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppColors.black2,
               textAlign: TextAlign.center,
             ),
@@ -361,7 +361,7 @@ class CheckoutController extends GetxController {
         title: const CustomText(
           text: 'Confirm Your Order',
           fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.black2,
         ),
         content: Column(
@@ -384,7 +384,7 @@ class CheckoutController extends GetxController {
             const CustomText(
               text: 'Your cart has both digital and physical items',
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppColors.black2,
               textAlign: TextAlign.center,
             ),
@@ -591,7 +591,7 @@ class CheckoutController extends GetxController {
                       title: CustomText(
                         text: item.type,
                         fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                       subtitle: CustomText(
                         text: item.time,
@@ -601,7 +601,7 @@ class CheckoutController extends GetxController {
                       trailing: CustomText(
                         text: item.charges,
                         fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.primaryColor,
                       ),
                     ),

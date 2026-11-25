@@ -40,7 +40,7 @@ class ProductHorizontalSection extends StatelessWidget {
               text: title,
               fontFamily: AppTextStyles.headingFontFamily,
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: AppColors.black2,
             ),
           ),

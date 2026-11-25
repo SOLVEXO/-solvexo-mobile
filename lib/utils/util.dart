@@ -75,7 +75,7 @@ class Util {
               child: Center(
                 child: CustomText(
                   text: "${"success".tr}!",
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: FontWeight.w500,
                 ),
               ),

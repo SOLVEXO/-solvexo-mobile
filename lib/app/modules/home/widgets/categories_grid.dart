@@ -96,7 +96,7 @@ class _CategoryChip extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: cs.onSurface),
+                style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: cs.onSurface),
               ),
             ],
           ),

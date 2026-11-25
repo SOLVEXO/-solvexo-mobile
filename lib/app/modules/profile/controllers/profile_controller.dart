@@ -775,7 +775,7 @@ class ProfileController extends GetxController {
                 child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDE4560), size: 28),
               ),
               const SizedBox(height: 14),
-              Text('Delete Account'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              Text('Delete Account'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
               const SizedBox(height: 8),
               Text(
                 'This permanently deletes your Edudeen account. Orders that are still open must be finished first.'.tr,

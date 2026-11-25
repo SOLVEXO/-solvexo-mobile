@@ -33,7 +33,7 @@ class GetNotified extends StatelessWidget {
                 text: "Get notified about important stuff",
                 fontFamily: AppTextStyles.headingFontFamily,
                 fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
               CustomText(
                 text: "We will notify you when",

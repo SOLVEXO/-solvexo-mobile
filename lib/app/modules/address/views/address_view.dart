@@ -88,7 +88,7 @@ class AddressView extends StatelessWidget {
             child: const Icon(Icons.location_on_outlined, size: 44, color: Luxe.onGold),
           ),
           const SizedBox(height: 18),
-          Text("You don't have shipping address".tr, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text("You don't have shipping address".tr, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
           const SizedBox(height: 18),
           LuxeButton(label: 'Add Address'.tr, expand: false, onPressed: _add),
         ],
@@ -122,11 +122,11 @@ class AddressView extends StatelessWidget {
           Row(children: [
             const Icon(Icons.location_on_rounded, size: 20, color: Luxe.goldDeep),
             const SizedBox(width: 6),
-            Expanded(child: Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface))),
+            Expanded(child: Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
             if (a.isDefault) LuxeBadge('Default'.tr, tone: LuxeTone.gold),
           ]),
           const SizedBox(height: 6),
-          Text(a.recipientName, style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface)),
+          Text(a.recipientName, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
           const SizedBox(height: 2),
           Text('${a.addressLine1}, ${a.city}, ${a.state} ${a.zipCode}', style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
           Text(a.phoneNumber, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
@@ -138,7 +138,7 @@ class AddressView extends StatelessWidget {
                 onPressed: () {
                   if (a.id != null) controller.setDefault(a.id!);
                 },
-                child: Text('Set as default address'.tr, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                child: Text('Set as default address'.tr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
               ),
             const Spacer(),
             action(Icons.edit_outlined, 'Edit address'.tr, () async {

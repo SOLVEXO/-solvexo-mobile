@@ -33,16 +33,16 @@ class ProfileHero extends StatelessWidget {
                         alignment: Alignment.center,
                         child: user.profileImage != null
                             ? CommonImageView(url: user.profileImage, width: 68, height: 68, fit: BoxFit.cover)
-                            : Text(controller.initials, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w800, color: Luxe.onGold)),
+                            : Text(controller.initials, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Luxe.onGold)),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 24, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
+                            Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: Colors.white)),
                             const SizedBox(height: 2),
-                            Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Luxe.mutedOnDark)),
+                            Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
                             const SizedBox(height: 8),
                             Wrap(spacing: 6, children: [
                               LuxeBadge('Buyer Account'.tr, dark: true),
@@ -69,9 +69,9 @@ class _GuestHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Welcome, Guest'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w700, color: Colors.white)),
+        Text('Welcome, Guest'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white)),
         const SizedBox(height: 4),
-        Text('Login to track orders, save your wishlist and more'.tr, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Luxe.mutedOnDark)),
+        Text('Login to track orders, save your wishlist and more'.tr, style: const TextStyle(fontSize: 14, height: 1.4, color: Luxe.mutedOnDark)),
         const SizedBox(height: 16),
         LuxeButton(label: 'Login / Sign Up'.tr, trailing: Icons.chevron_right_rounded, onPressed: onLoginTap),
       ],

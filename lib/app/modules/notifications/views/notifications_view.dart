@@ -39,12 +39,12 @@ class NotificationsView extends BaseView<NotificationsController> {
           return Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
             child: Row(children: [
-              Expanded(child: Text('$count ${'unread'.tr}', style: TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant))),
+              Expanded(child: Text('$count ${'unread'.tr}', style: TextStyle(fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant))),
               TextButton(
                 key: const Key('notificationsMarkAll'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                 onPressed: controller.markAllRead,
-                child: Text('Mark all read'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text('Mark all read'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
             ]),
           );

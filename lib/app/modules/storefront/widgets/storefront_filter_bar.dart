@@ -90,7 +90,7 @@ class StorefrontFilterBar extends StatelessWidget {
                                 CustomText(
                                   text: _typeLabels[type]!,
                                   fontSize: AppFontSize.tiny,
-                                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                                   color: selected ? AppColors.white : AppColors.grey,
                                 ),
                               ],
@@ -226,7 +226,7 @@ class StorefrontFilterBar extends StatelessWidget {
                           child: CustomText(
                             text: e.value,
                             fontSize: AppFontSize.verySmall,
-                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                             color: selected ? AppColors.primaryColor : AppColors.black2,
                           ),
                         ),

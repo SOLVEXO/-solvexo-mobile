@@ -95,7 +95,7 @@ class _SupportChatViewState extends State<SupportChatView> {
               child: const Icon(Icons.support_agent_rounded, color: Luxe.onGold, size: 22),
             ),
             const SizedBox(width: 10),
-            Flexible(child: Text('Edudeen Help'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface))),
+            Flexible(child: Text('Edudeen Help'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface))),
           ],
         ),
         actions: [
@@ -235,7 +235,7 @@ class _Bubble extends StatelessWidget {
               children: [
                 if (entry.author == ChatAuthor.team)
                   Padding(padding: const EdgeInsets.only(bottom: 3), child: LuxeBadge('Edudeen team'.tr, icon: Icons.verified_rounded)),
-                Text(entry.text, style: TextStyle(fontSize: 14.5, height: 1.4, color: fg)),
+                Text(entry.text, style: TextStyle(fontSize: 14, height: 1.4, color: fg)),
                 const SizedBox(height: 3),
                 Text(DateFormat('h:mm a').format(entry.at), style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.6))),
               ],
@@ -309,7 +309,7 @@ class _ContactCardState extends State<_ContactCard> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: Luxe.goldDeep), onPressed: widget.controller.cancelContact, child: Text('Cancel'.tr, style: const TextStyle(fontWeight: FontWeight.w800)))),
+              Expanded(child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: Luxe.goldDeep), onPressed: widget.controller.cancelContact, child: Text('Cancel'.tr, style: const TextStyle(fontWeight: FontWeight.w600)))),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,

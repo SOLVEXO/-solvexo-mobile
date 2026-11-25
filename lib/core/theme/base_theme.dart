@@ -160,7 +160,7 @@ class BaseTheme {
             (textTheme.labelSmall ?? const TextStyle()).copyWith(
               color: states.contains(WidgetState.selected) ? onSurface : muted,
               fontWeight: states.contains(WidgetState.selected)
-                  ? FontWeight.w700
+                  ? FontWeight.w600
                   : FontWeight.w500,
             )),
       ),

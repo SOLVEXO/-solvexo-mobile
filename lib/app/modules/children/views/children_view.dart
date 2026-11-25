@@ -49,7 +49,7 @@ class ChildrenView extends GetView<ChildrenController> {
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('${controller.children.length} / ${controller.limit.value}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  Text('${controller.children.length} / ${controller.limit.value}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   const SizedBox(width: 8),
                   Text('children'.tr, style: TextStyle(color: cs.onSurfaceVariant)),
                 ]),
@@ -75,12 +75,12 @@ class ChildrenView extends GetView<ChildrenController> {
                   height: 46,
                   decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(15)),
                   alignment: Alignment.center,
-                  child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w800, color: Luxe.onGold)),
+                  child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Luxe.onGold)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(c.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                    Text(c.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 4, children: [
                       if (c.gradeLabel != null) LuxeBadge(PublishRules.classLabel(c.gradeLabel), tone: LuxeTone.blue),

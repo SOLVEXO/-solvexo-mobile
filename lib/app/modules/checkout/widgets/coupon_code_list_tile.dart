@@ -41,7 +41,7 @@ class CouponCodeListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: isSubtitle ? Luxe.goldDeep : cs.onSurface)),
+                    Text(title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: isSubtitle ? Luxe.goldDeep : cs.onSurface)),
                     if (isSubtitle && (subTitle ?? '').isNotEmpty) Text(subTitle!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ],
                 ),

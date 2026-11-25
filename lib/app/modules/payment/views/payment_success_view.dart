@@ -69,9 +69,9 @@ class PaymentSuccessView extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: Luxe.serif,
-                            fontSize: 36,
+                            fontSize: 22,
                             height: 1.15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: cs.onSurface,
                           ),
                         ),
@@ -117,7 +117,7 @@ class PaymentSuccessView extends StatelessWidget {
                                     // Server amount, formatted only.
                                     '${'Pay'.tr} ${CurrencyFormatter.amount(controller.codAmountDue!, controller.currency)} ${'in cash when your physical order is delivered.'.tr}',
                                     style: TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       height: 1.4,
                                       color: cs.onSurface,
                                     ),
@@ -350,13 +350,13 @@ class _PackageRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: cs.onSurface,
                   ),
                 ),
                 Text(
                   _how(),
-                  style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
               ],
             ),

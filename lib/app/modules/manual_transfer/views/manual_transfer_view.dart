@@ -69,7 +69,7 @@ class ManualTransferView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+        Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
         const SizedBox(height: 10),
         child,
       ],
@@ -95,7 +95,7 @@ class _AmountToTransferCard extends StatelessWidget {
               Text('Amount to transfer'.tr, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 13)),
               const SizedBox(height: 4),
               Text(Money.format(controller.approximateAmountPKR, 'PKR'),
-                  style: const TextStyle(fontFamily: Luxe.serif, fontSize: 38, height: 1.1, fontWeight: FontWeight.w700, color: Colors.white)),
+                  style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.1, fontWeight: FontWeight.w600, color: Colors.white)),
               const SizedBox(height: 6),
               Text(
                 '≈ ${Money.usd(controller.totalAmountUSD)} USD ${'at'.tr} ${controller.bankDetails.value.usdToPkrRate.toStringAsFixed(0)} PKR/USD — ${'the exact amount is confirmed when your order is verified.'.tr}',

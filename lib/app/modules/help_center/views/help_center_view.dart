@@ -42,7 +42,7 @@ class HelpCenterView extends StatelessWidget {
                     text: "Related FAQs",
                     color: AppColors.black,
                     fontSize: AppFontSize.extraSmall,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   GhostButton(label: "View all topics", onPressed: () => Get.toNamed(Routes.faqListView)),
                 ],
@@ -97,7 +97,7 @@ class _HelpHero extends StatelessWidget {
                   text: "How can we help?",
                   color: AppColors.black,
                   fontSize: AppFontSize.small,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 SizedBox(height: BaseSpacing.xxs),
                 CustomText(

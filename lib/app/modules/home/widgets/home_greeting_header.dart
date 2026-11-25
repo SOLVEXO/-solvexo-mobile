@@ -59,7 +59,7 @@ class HomeGreetingHeader extends StatelessWidget {
                     alignment: Alignment.center,
                     child: named
                         ? Text(name.characters.first.toUpperCase(),
-                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w800, color: Luxe.onGold))
+                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Luxe.onGold))
                         : const EdudeenLogo(size: 28),
                   ),
                   const SizedBox(width: 12),
@@ -72,7 +72,7 @@ class HomeGreetingHeader extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, height: 1.15, fontWeight: FontWeight.w700, color: cs.onSurface),
+                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface),
                         ),
                         if (address != null && address.isNotEmpty)
                           Row(

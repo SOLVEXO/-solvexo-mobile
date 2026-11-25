@@ -117,7 +117,7 @@ class ProductDetailsView extends StatelessWidget {
                         order: 1,
                         child: Text(
                           product.name,
-                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 28, height: 1.18, fontWeight: FontWeight.w700, color: cs.onSurface),
+                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.18, fontWeight: FontWeight.w600, color: cs.onSurface),
                         ),
                       ),
                       const SizedBox(height: 10),

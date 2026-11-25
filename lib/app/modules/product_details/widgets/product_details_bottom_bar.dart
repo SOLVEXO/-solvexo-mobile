@@ -43,7 +43,7 @@ class ProductDetailsBottomBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: cs.outlineVariant),
             ),
-            child: Text(AppFeatures.digitalUnavailableMessage.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurfaceVariant)),
+            child: Text(AppFeatures.digitalUnavailableMessage.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
           );
         }
         final adding = controller.isAddtoCartLoading.value;

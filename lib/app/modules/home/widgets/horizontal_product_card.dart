@@ -62,7 +62,7 @@ class HorizontalProductCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
                           child: Text(prod.activeCampaign!.badgeLabel,
-                              maxLines: 1, style: const TextStyle(color: Luxe.onGold, fontSize: 8.5, fontWeight: FontWeight.w800)),
+                              maxLines: 1, style: const TextStyle(color: Luxe.onGold, fontSize: 11, fontWeight: FontWeight.w600)),
                         ),
                       ),
                   ],
@@ -74,7 +74,7 @@ class HorizontalProductCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(prod.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    Text(prod.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 2),
                     Row(
                       children: [
@@ -91,7 +91,7 @@ class HorizontalProductCard extends StatelessWidget {
                     ),
                     if (showSold && prod.purchaseCount >= 10) ...[
                       const SizedBox(height: 2),
-                      Text('${prod.purchaseCount} ${'sold'.tr}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+                      Text('${prod.purchaseCount} ${'sold'.tr}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
                     ],
                     const SizedBox(height: 6),
                     Row(
@@ -101,7 +101,7 @@ class HorizontalProductCard extends StatelessWidget {
                           final formatted = currencyController.format(prod.price, prod.currency);
                           return Text(
                               prod.price == 0 ? 'Free'.tr : formatted,
-                              style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w700, color: cs.onSurface),
+                              style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface),
                             );
                         }),
                         // Rating only when there is at least one review.
@@ -109,7 +109,7 @@ class HorizontalProductCard extends StatelessWidget {
                           const SizedBox(width: 10),
                           const Icon(Icons.star_rounded, size: 14, color: Luxe.gold),
                           const SizedBox(width: 2),
-                          Text(prod.averageRating.toStringAsFixed(1), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+                          Text(prod.averageRating.toStringAsFixed(1), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
                         ],
                       ],
                     ),

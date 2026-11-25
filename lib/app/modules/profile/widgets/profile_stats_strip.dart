@@ -25,7 +25,7 @@ class ProfileStatsStrip extends StatelessWidget {
     final addressController = _addressController;
     return Obx(() {
       final user = controller.user.value;
-      final style = TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface);
+      final style = TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface);
       return Padding(
         padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
         child: LuxeSurface(

@@ -21,10 +21,10 @@ class ProductDetailSummary extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant)),
+              Text(label.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant)),
               Text(Money.format(value, order.currency),
                   style: bold
-                      ? TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)
+                      ? TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)
                       : TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
@@ -32,7 +32,7 @@ class ProductDetailSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Order Summary'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+        Text('Order Summary'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
         const SizedBox(height: 10),
         LuxeSurface(
           padding: const EdgeInsets.all(16),
