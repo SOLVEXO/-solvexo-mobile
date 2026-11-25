@@ -54,9 +54,6 @@ class CartController extends BaseController {
   final RxBool isCheckingOut = false.obs;
 
   final Rx<double> subtotal = 0.0.obs;
-  final Rx<double> shipping = 0.0.obs;
-  final Rx<double> tax = 0.0.obs;
-  final Rx<double> total = 0.0.obs;
 
   final Rx<CartResponseModel?> backendCart = Rx<CartResponseModel?>(null);
 
@@ -405,16 +402,8 @@ class CartController extends BaseController {
       (sum, item) => sum + (item.actualPrice * item.quantity),
     );
 
-    if (subtotal.value == 0) {
-      shipping.value = 0;
-      tax.value = 0;
-      total.value = 0;
-      return;
-    }
-
-    shipping.value = subtotal.value >= 50 ? 0 : 5;
-    tax.value = subtotal.value * 0.1;
-    total.value = subtotal.value + shipping.value + tax.value;
+    // Delivery, tax and the grand total are the server's (create-checkout /
+    // get-cart grandTotal). Nothing but this selection sum is kept on the device.
   }
 
   // ─── 8. Getters ───────────────────────────────────────────────────────────
