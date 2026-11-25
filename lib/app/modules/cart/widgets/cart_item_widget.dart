@@ -1,19 +1,16 @@
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_icon_button.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/icon_with_text.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/cart/controllers/cart_controller.dart';
 import 'package:book_store_app/app/modules/cart/models/cart_response_model.dart';
 import 'package:book_store_app/app/modules/cart/widgets/inc_dicr_quantity_widget.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// One cart line: select box, cover, name / options / type, server unit
+/// price, quantity stepper (digital shows "Qty 1") and the wishlist / remove
+/// actions. All callbacks are the controller's, unchanged.
 class CartItemWidget extends StatelessWidget {
   final CartItem item;
   CartItemWidget({super.key, required this.item});
@@ -27,122 +24,86 @@ class CartItemWidget extends StatelessWidget {
     return Get.find<CurrencyController>();
   }
 
+  void _remove() => controller.showDeleteConfirmation(
+        onLeftButtonTap: () => controller.showWishListConformation(
+          onRightButtonTap: () => controller.moveToWishlist(item),
+        ),
+        onRightButtonTap: () => controller.removeFromCart(item.productId, item.productVariantId),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xs),
-      child: Column(
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 12, 12, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Checkbox(
-                activeColor: AppColors.primaryColor,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                value: item.isSelected,
-                onChanged: (v) => controller.toggleItemSelection(item, v!),
-              ),
-
-              /// Product Image
-              CommonImageView(
-                url: item.displayImage,
-                width: 70,
-                height: 70,
-                fit: BoxFit.cover,
-                radius: BorderRadius.circular(BaseRadius.sm),
-              ),
-
-              SizedBox(width: BaseSpacing.xs + 2),
-
-              /// Product Info
-              Expanded(
-                child: Column(
-                  spacing: BaseSpacing.xxs + 1,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: Checkbox(
+              activeColor: Luxe.gold,
+              checkColor: Luxe.onGold,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              value: item.isSelected,
+              onChanged: (v) => controller.toggleItemSelection(item, v!),
+            ),
+          ),
+          SizedBox(
+            width: 64,
+            height: 84,
+            child: LuxeProductCover(title: item.name, imageUrl: item.displayImage, style: 'book', radius: 12),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                if (item.sellerName?.isNotEmpty == true) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Flexible(child: Text('${'by'.tr} ${item.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant))),
+                      if (item.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
-                    CustomText(
-                      text: item.name,
-                      color: AppColors.black,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.bold,
+                    LuxeBadge((item.isDigital ? 'Digital' : 'Physical').tr, tone: item.isDigital ? LuxeTone.blue : LuxeTone.muted),
+                    for (final o in item.options) LuxeBadge('${o.name}: ${o.value}', tone: LuxeTone.muted),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Obx(() => Text(
+                      currencyController.format(item.actualPrice, item.currency),
+                      style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w700, color: cs.onSurface),
+                    )),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: IncDicrQuantityWidget(item: item))),
+                    IconButton(
+                      tooltip: 'Move to Wishlist'.tr,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      onPressed: () => controller.showWishListConformation(onRightButtonTap: () => controller.moveToWishlist(item)),
+                      icon: Icon(Icons.favorite_border_rounded, size: 21, color: cs.onSurfaceVariant),
                     ),
-                    if (item.sellerName?.isNotEmpty == true)
-                      Row(
-                        children: [
-                          Flexible(
-                            child: CustomText(
-                              text: 'by ${item.sellerName!}',
-                              color: AppColors.gray600,
-                              fontSize: AppFontSize.tiny,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (item.sellerVerified) ...[
-                            const SizedBox(width: 3),
-                            const Icon(Icons.verified_rounded, color: AppColors.blue, size: 12),
-                          ],
-                        ],
-                      ),
-                    if (item.options.isNotEmpty)
-                      CustomText(
-                        text: item.options.map((o) => '${o.name}: ${o.value}').join('  ·  '),
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                      ),
-                    CustomText(text: "${item.quantity} Item", color: AppColors.gray600, fontSize: AppFontSize.tiny),
-                    Obx(
-                      () => CustomText(
-                        text: currencyController.format(item.actualPrice, item.currency),
-                        color: AppColors.black,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: AppTextStyles.monoFontFamily,
-                      ),
+                    IconButton(
+                      tooltip: 'Remove from cart'.tr,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      onPressed: _remove,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFDE4560)),
                     ),
                   ],
                 ),
-              ),
-
-              /// Delete — productId is now non-nullable
-              CustomIconButton(
-                semanticLabel: 'Remove from cart'.tr,
-                assetName: AppIcons.deleteIcon,
-                size: 30,
-                isPadding: true,
-                onPressed: () {
-                  controller.showDeleteConfirmation(
-                    onLeftButtonTap: () => controller.showWishListConformation(
-                      onRightButtonTap: () => controller.moveToWishlist(item),
-                    ),
-                    onRightButtonTap: () => controller.removeFromCart(item.productId, item.productVariantId),
-                  );
-                },
-              ),
-            ],
-          ),
-          Row(
-            spacing: BaseSpacing.xl,
-            children: [
-              IconWithText(
-                iconName: AppIcons.heartIcon,
-                text: "WishList",
-                onTap: () => controller.showWishListConformation(
-                  onRightButtonTap: () => controller.moveToWishlist(item),
-                ),
-              ),
-              IconWithText(
-                iconName: AppIcons.deleteIcon,
-                text: "Delete",
-                onTap: () => controller.showDeleteConfirmation(
-                  onLeftButtonTap: () => controller.showWishListConformation(
-                    onRightButtonTap: () => controller.moveToWishlist(item),
-                  ),
-                  onRightButtonTap: () => controller.removeFromCart(item.productId, item.productVariantId),
-                ),
-              ),
-              Expanded(child: IncDicrQuantityWidget(item: item)),
-            ],
+              ],
+            ),
           ),
         ],
       ),

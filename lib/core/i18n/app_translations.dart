@@ -181,6 +181,21 @@ class AppTranslations extends Translations {
     'No products yet': 'ابھی کوئی مصنوعات نہیں',
     'This store hasn\'t listed anything for this filter.': 'اس اسٹور نے اس فلٹر کے لیے کچھ درج نہیں کیا۔',
 
+    // Cart
+    'items': 'آئٹمز',
+    'SOLD BY': 'فروخت کنندہ',
+    'Sub Total': 'ذیلی کل',
+    'Calculated at checkout': 'چیک آؤٹ پر طے ہوگا',
+    'Totals are always confirmed by the server.': 'کل رقم ہمیشہ سرور سے تصدیق ہوتی ہے۔',
+    'All': 'سب',
+    'Checkout': 'چیک آؤٹ',
+    'Creating checkout…': 'چیک آؤٹ بن رہا ہے…',
+    'Select All': 'سب منتخب کریں',
+    'Move to Wishlist': 'پسندیدہ میں منتقل کریں',
+    'Your Shopping cart is empty': 'آپ کا کارٹ خالی ہے',
+    'Start Shopping': 'خریداری شروع کریں',
+    'Featured Items you may like': 'آپ کو پسند آنے والی مصنوعات',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

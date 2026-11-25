@@ -1,12 +1,7 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/recommended_product_list.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,50 +10,45 @@ class EmptyCartText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return Container(
-      color: AppColors.background,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xl, vertical: BaseSpacing.xl),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: BaseSpacing.xl,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgIcon(assetName: AppIcons.emptyCart, size: 100, color: AppColors.gray600.withOpacity(0.3)),
-                  CustomText(
-                    text: "Your Shopping cart is empty",
-                    color: AppColors.gray600.withOpacity(0.3),
-                    fontSize: AppFontSize.small,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  PrimaryButton(
-                    label: "Start Shopping",
-                    onPressed: () => Get.toNamed(Routes.categoryView),
-                  ),
-                  SizedBox(height: size.height / 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CustomText(
-                        text: "Featured Items you may like",
-                        color: AppColors.black,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      RecommendedProductList(),
-                    ],
-                  ),
-                ],
+    final cs = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 120),
+          child: Column(
+            children: [
+              LuxeRise(
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(32), boxShadow: Luxe.shadowGold),
+                  child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Luxe.onGold),
+                ),
               ),
-            ),
-          );
-        },
-      ),
+              const SizedBox(height: 20),
+              LuxeRise(
+                order: 1,
+                child: Text('Your Shopping cart is empty'.tr,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              ),
+              const SizedBox(height: 18),
+              LuxeRise(
+                order: 2,
+                child: LuxeButton(label: 'Start Shopping'.tr, expand: false, onPressed: () => Get.toNamed(Routes.categoryView)),
+              ),
+              const SizedBox(height: 32),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('Featured Items you may like'.tr,
+                    style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              ),
+              const SizedBox(height: 8),
+              RecommendedProductList(),
+            ],
+          ),
+        );
+      },
     );
   }
 }
