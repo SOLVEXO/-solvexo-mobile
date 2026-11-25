@@ -1,8 +1,8 @@
 import 'package:book_store_app/app/modules/myorders/controllers/my_orders_controller.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class OrderInfo extends StatelessWidget {
   final int index;
@@ -19,7 +19,7 @@ class OrderInfo extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(title.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
-              Flexible(child: Text(text, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: Text(text, maxLines: 1, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)))),
             ],
           ),
         );
@@ -27,9 +27,9 @@ class OrderInfo extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          row('Order Number:', item.orderNumber),
+          row('Order Number:', AppFormat.ltr(item.orderNumber)),
           row('Order Date:', item.formattedDate),
-          row('Payment Date:', item.paidAt == null ? '—' : DateFormat('MMM d, yyyy').format(item.paidAt!)),
+          row('Payment Date:', item.paidAt == null ? '—' : AppFormat.date('MMM d, yyyy', item.paidAt!)),
         ],
       ),
     );

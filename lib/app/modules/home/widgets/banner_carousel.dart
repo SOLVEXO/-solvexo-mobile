@@ -9,7 +9,6 @@ import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -85,13 +84,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    if (c.banners.isEmpty) {
-      return Shimmer.fromColors(
-        baseColor: AppColors.gray600,
-        highlightColor: AppColors.acceptedBg,
-        child: SizedBox(height: Get.height / 5, width: double.infinity),
-      );
-    }
+    // No banners: no block and no gap (the loading shimmer is the Home view's).
+    if (c.banners.isEmpty) return const SizedBox.shrink();
 
     // Fire the impression beacon for whichever page is currently visible.
     // `maybeTrackBannerImpression` dedupes per banner id per session, so

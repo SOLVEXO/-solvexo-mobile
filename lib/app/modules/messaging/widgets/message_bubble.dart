@@ -8,9 +8,9 @@ import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class MessageBubble extends StatelessWidget {
   final MessageModel message;
@@ -34,7 +34,7 @@ class MessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 CustomText(
-                  text: message.createdAt != null ? DateFormat('h:mm a').format(message.createdAt!.toLocal()) : '',
+                  text: message.createdAt != null ? AppFormat.date('h:mm a', message.createdAt!.toLocal()) : '',
                   color: AppColors.gray600,
                   fontSize: AppFontSize.tiny,
                   fontWeight: FontWeight.w400,

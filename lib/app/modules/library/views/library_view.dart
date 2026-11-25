@@ -9,9 +9,9 @@ import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/core/widgets/base_error_view.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// Library tab (docs §5.9): Files | Courses, each with loading skeleton,
 /// error + Retry, empty and signed-out states.
@@ -206,7 +206,7 @@ class _FileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final date = DateFormat('d MMM yyyy').format(file.purchasedAt);
+    final date = AppFormat.date('d MMM yyyy', file.purchasedAt);
     return LuxeSurface(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

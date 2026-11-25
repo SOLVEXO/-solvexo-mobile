@@ -168,7 +168,7 @@ class _OrderHeaderRow extends StatelessWidget {
                     fontSize: AppFontSize.tiny,
                   ),
                   CustomText(
-                    text: '${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}',
+                    text: '${order.totalItemCount} ${(order.totalItemCount == 1 ? 'item' : 'items').tr}',
                     color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,
@@ -244,7 +244,7 @@ class _PaymentStatusChip extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
             CustomText(
-              text: order.paymentType.replaceAll('_', ' ').toUpperCase(),
+              text: _paymentLabel(order.paymentType),
               color: Get.theme.colorScheme.onSurfaceVariant,
               fontSize: 11,
               fontWeight: FontWeight.w400,
@@ -448,5 +448,20 @@ class _OrderItemRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Payment method label in the app language (keys already translated).
+String _paymentLabel(String type) {
+  switch (type) {
+    case 'free':
+      return 'Free'.tr.toUpperCase();
+    case 'cash_on_delivery':
+      return 'Cash on delivery'.tr.toUpperCase();
+    case 'manual_transfer':
+    case 'bank_transfer':
+      return 'Bank Transfer'.tr.toUpperCase();
+    default:
+      return type.replaceAll('_', ' ').toUpperCase();
   }
 }

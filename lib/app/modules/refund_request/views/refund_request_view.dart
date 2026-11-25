@@ -1,3 +1,4 @@
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/data/models/refund_request_model.dart';
@@ -30,7 +31,7 @@ class RefundRequestView extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text('#${c.order.orderNumber}', maxLines: 1, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
+            child: Text(AppFormat.ltr('#${c.order.orderNumber}'), maxLines: 1, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
           ),
           const SizedBox(height: 8),
           if (c.statusFailed.value) BuyerError(message: 'Could not load your requests.'.tr, onRetry: c.loadExistingRequests),

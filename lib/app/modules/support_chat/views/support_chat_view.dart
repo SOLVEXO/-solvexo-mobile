@@ -5,9 +5,9 @@ import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SupportChatView extends StatefulWidget {
@@ -237,7 +237,7 @@ class _Bubble extends StatelessWidget {
                   Padding(padding: const EdgeInsets.only(bottom: 3), child: LuxeBadge('Edudeen team'.tr, icon: Icons.verified_rounded)),
                 Text(entry.text, style: TextStyle(fontSize: 14, height: 1.4, color: fg)),
                 const SizedBox(height: 3),
-                Text(DateFormat('h:mm a').format(entry.at), style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.6))),
+                Text(AppFormat.date('h:mm a', entry.at), style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.6))),
               ],
             ),
           ),

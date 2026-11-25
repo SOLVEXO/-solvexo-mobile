@@ -1,8 +1,8 @@
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// One real step of an order's history.
 class OrderHistoryEntry {
@@ -62,7 +62,7 @@ class OrderStatusHistory extends StatelessWidget {
     final entries = buildOrderHistory(order);
     if (entries.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final fmt = DateFormat('d MMM, h:mm a');
+    
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -90,7 +90,7 @@ class OrderStatusHistory extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(entries[i].title, style: theme.textTheme.bodyMedium),
                       if (entries[i].at != null)
-                        Text(fmt.format(entries[i].at!.toLocal()), style: theme.textTheme.bodySmall),
+                        Text(AppFormat.date('d MMM, h:mm a', entries[i].at!.toLocal()), style: theme.textTheme.bodySmall),
                       if (entries[i].detail != null && entries[i].detail!.isNotEmpty)
                         Text(entries[i].detail!, style: theme.textTheme.bodySmall),
                     ]),

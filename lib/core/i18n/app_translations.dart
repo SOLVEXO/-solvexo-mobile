@@ -216,6 +216,13 @@ class AppTranslations extends Translations {
     'Processing...': 'پروسیس ہو رہا ہے...',
     'Split Payment': 'تقسیم شدہ ادائیگی',
     'Bank Transfer': 'بینک ٹرانسفر',
+    'Cash on delivery': 'کیش آن ڈیلیوری',
+    'Full Name': 'پورا نام',
+    'Phone Number': 'فون نمبر',
+    'Preferred Currency': 'پسندیدہ کرنسی',
+    'Used to price your checkouts.': 'آپ کی خریداری کی قیمت اسی میں دکھائی جائے گی۔',
+    'Change Profile': 'پروفائل تبدیل کریں',
+    'Update Profile': 'پروفائل اپڈیٹ کریں',
 
     // Success
     'Order placed!': 'آرڈر ہو گیا!',

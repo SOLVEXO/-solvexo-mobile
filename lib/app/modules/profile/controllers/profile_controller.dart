@@ -17,6 +17,7 @@ import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:book_store_app/app/services/legal_links.dart';
@@ -178,30 +179,41 @@ class ProfileController extends GetxController {
 
   /// English / Urdu. Urdu flips the app to RTL and the Nastaliq font.
   void chooseLanguage() {
-    Widget option(String label, bool urdu) => ListTile(
-      title: Text(label),
-      trailing: LocaleService.isUrdu == urdu
-          ? Icon(Icons.check_rounded, color: Get.theme.colorScheme.primary)
-          : null,
-      onTap: () {
-        Get.back();
-        LocaleService.setUrdu(urdu);
-      },
-    );
+    Widget option(String label, bool urdu) {
+      final selected = LocaleService.isUrdu == urdu;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: LuxeOptionCard(
+          selected: selected,
+          onTap: () {
+            Get.back();
+            LocaleService.setUrdu(urdu);
+          },
+          child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Get.theme.colorScheme.onSurface)),
+        ),
+      );
+    }
+
     Get.bottomSheet(
       SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Text('Language'.tr, style: Get.textTheme.titleMedium),
-            option('English', false),
-            option('اردو', true),
-            const SizedBox(height: 8),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Get.theme.colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2)))),
+              const SizedBox(height: 16),
+              Text('Language'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface)),
+              const SizedBox(height: 14),
+              option('English', false),
+              option('اردو', true),
+            ],
+          ),
         ),
       ),
       backgroundColor: Get.theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     );
   }
 

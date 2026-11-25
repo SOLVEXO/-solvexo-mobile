@@ -5,8 +5,8 @@ import 'package:book_store_app/app/components/unread_count_badge.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 /// A single row in the buyer's inbox — shows the store's avatar/name, the
 /// last-message preview, a relative timestamp, and an unread-count badge.
@@ -96,8 +96,8 @@ class ConversationTile extends StatelessWidget {
     final diff = now.difference(local);
     if (diff.inMinutes < 1) return 'now';
     if (diff.inHours < 1) return '${diff.inMinutes}m';
-    if (diff.inHours < 24 && now.day == local.day) return DateFormat('h:mm a').format(local);
-    if (diff.inDays < 7) return DateFormat('EEE').format(local);
-    return DateFormat('MMM d').format(local);
+    if (diff.inHours < 24 && now.day == local.day) return AppFormat.date('h:mm a', local);
+    if (diff.inDays < 7) return AppFormat.date('EEE', local);
+    return AppFormat.date('MMM d', local);
   }
 }

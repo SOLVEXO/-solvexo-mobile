@@ -8,9 +8,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// Edudeen Premium (B3). All prices are the server's (plan USD/PKR,
 /// payment amountPKR); nothing is calculated on the device.
@@ -260,7 +260,7 @@ class _MemberCard extends GetView<PremiumController> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [const Icon(Icons.workspace_premium_rounded), const SizedBox(width: 8), Text('You are a Premium member'.tr, style: t.textTheme.titleMedium)]),
             if (end != null)
-              Text('${cancelling ? 'Ends on'.tr : 'Renews on'.tr} ${DateFormat('d MMM y').format(end.toLocal())}', key: const Key('premiumEnd')),
+              Text('${cancelling ? 'Ends on'.tr : 'Renews on'.tr} ${AppFormat.date('d MMM y', end.toLocal())}', key: const Key('premiumEnd')),
             if (coupon != null && coupon['code'] != null && coupon['used'] != true && coupon['expired'] != true)
               Padding(padding: const EdgeInsets.only(top: 8), child: Text('${'Your monthly coupon'.tr}: ${coupon['code']}')),
             const SizedBox(height: 8),

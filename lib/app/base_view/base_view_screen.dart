@@ -151,9 +151,11 @@ class BaseViewScreen extends StatelessWidget {
                         showBackButton: hasBackButton,
                         // centerTitle: centerTitle,
                         actions: actions,
-                        backgroundColor: appBarBackgroundColor,
-                        color: titleColor,
-                        iconColor: backIconColor,
+                        // Defaults follow the theme (ivory bar, ink text) so there is no
+                        // white band above the title.
+                        backgroundColor: appBarBackgroundColor == AppColors.white ? Theme.of(context).scaffoldBackgroundColor : appBarBackgroundColor,
+                        color: titleColor == AppColors.black ? Theme.of(context).colorScheme.onSurface : titleColor,
+                        iconColor: backIconColor == AppColors.black ? Theme.of(context).colorScheme.onSurface : backIconColor,
                         onBack: onBackPressed,
                         child: appBarChild,
                       ),
