@@ -66,7 +66,7 @@ class CartView extends BaseView<CartController> {
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Center(child: LuxeBadge('${controller.cartItems.length} ${'items'.tr}')),
+              child: Center(child: LuxeBadge('${controller.cartItems.length} ${(controller.cartItems.length == 1 ? 'item' : 'items').tr}')),
             )),
       WishlistIconCount(),
     ],

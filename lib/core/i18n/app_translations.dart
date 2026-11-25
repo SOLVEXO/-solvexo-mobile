@@ -299,6 +299,9 @@ class AppTranslations extends Translations {
     'No reviews yet. Be the first to review this product!': 'ابھی کوئی جائزہ نہیں۔ اس پروڈکٹ کا پہلا جائزہ آپ دیں!',
     'Anonymous': 'گمنام',
 
+    // item
+    'item': 'آئٹم',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

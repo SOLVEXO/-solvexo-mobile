@@ -142,6 +142,10 @@ class ApiCheckoutItem {
   final double? originalPrice;
   final double subscriberDiscountUSD;
 
+  /// The line's own (seller) currency that `price` is denominated in. It can
+  /// differ from the checkout's currency.
+  final String? currency;
+
   ApiCheckoutItem({
     required this.productId,
     this.variantId,
@@ -160,6 +164,7 @@ class ApiCheckoutItem {
     required this.totalPrice,
     this.originalPrice,
     this.subscriberDiscountUSD = 0,
+    this.currency,
   });
 
   factory ApiCheckoutItem.fromJson(Map<String, dynamic> json) {
@@ -183,6 +188,7 @@ class ApiCheckoutItem {
       totalPrice: (json['totalPrice'] ?? 0).toDouble(),
       originalPrice: json['originalPrice'] != null ? (json['originalPrice'] as num).toDouble() : null,
       subscriberDiscountUSD: (json['subscriberDiscountUSD'] ?? 0).toDouble(),
+      currency: json['currency'] as String?,
     );
   }
 
@@ -198,6 +204,7 @@ class ApiCheckoutItem {
         quantity: quantity,
         productType: type,
         originalPrice: originalPrice,
+        currency: currency,
       );
 }
 

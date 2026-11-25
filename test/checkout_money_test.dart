@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/checkout/models/checkout_item_model.dart';
+import 'package:book_store_app/app/modules/checkout/models/create_checkout_response.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,14 @@ void main() {
     expect(CheckoutMoney.line(item, currency), 'Rs 320'); // not "$320.00"
     expect(CheckoutMoney.summary((data['summary'] as Map)['totalAmount'] as num, currency), startsWith('\$'));
     expect(CheckoutMoney.sharedLineCurrency([item]), 'PKR');
+  });
+
+  test('the full parse path keeps the line currency (CreateCheckoutResponse -> CheckoutItem)', () {
+    final r = CreateCheckoutResponse.fromJson(_fixture());
+    final item = r.checkout.items.first.toCheckoutItem();
+    expect(r.checkout.currency, 'USD');
+    expect(item.currency, 'PKR');
+    expect(CheckoutMoney.line(item, r.checkout.currency), 'Rs 320');
   });
 
   test('line falls back to the checkout currency when the server sends none', () {
