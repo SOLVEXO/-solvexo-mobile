@@ -6,7 +6,6 @@ import 'package:book_store_app/app/modules/address/controllers/address_controlle
 import 'package:book_store_app/app/modules/address/utils/address_rules.dart';
 import 'package:book_store_app/app/modules/map_picker/models/picked_address_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
@@ -21,7 +20,6 @@ class AddAddressView extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return BaseViewScreen(
-      backgroundColor: AppColors.white,
       screenName: "Add Address",
       showCustomAppBar: true,
       resizeToAvoidBottomInset: true,
@@ -37,7 +35,7 @@ class AddAddressView extends StatelessWidget {
               padding: EdgeInsets.only(bottom: BaseSpacing.md),
               child: OutlineButton(
                 label: 'Pick location on map',
-                icon: const Icon(Icons.map_outlined),
+                icon: Icon(Icons.map_outlined),
                 onPressed: () => _pickFromMap(),
               ),
             ),
@@ -53,7 +51,7 @@ class AddAddressView extends StatelessWidget {
                 onChanged: (v) => controller.makeDefault.value = v!,
                 title: CustomText(
                   text: "Make this as default address",
-                  color: AppColors.black,
+                  color: Get.theme.colorScheme.onSurface,
                   fontSize: AppFontSize.extraSmall,
                 ),
               ),
@@ -88,7 +86,7 @@ class AddAddressView extends StatelessWidget {
     return Obx(() {
       final error = controller.fieldErrors['state'];
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CustomText(text: "Province".tr, color: AppColors.black, fontSize: AppFontSize.extraSmall, fontWeight: FontWeight.w700),
+        CustomText(text: "Province".tr, color: Get.theme.colorScheme.onSurface, fontSize: AppFontSize.extraSmall, fontWeight: FontWeight.w700),
         SizedBox(height: BaseSpacing.xxs / 2),
         InkWell(
           key: const Key('provinceField'),
@@ -97,15 +95,15 @@ class AddAddressView extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm + 2),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
               borderRadius: BorderRadius.circular(BaseRadius.md),
-              border: Border.all(color: error != null ? Theme.of(context).colorScheme.error : AppColors.lightGrey),
+              border: Border.all(color: error != null ? Theme.of(context).colorScheme.error : Get.theme.colorScheme.outlineVariant),
             ),
             child: Row(children: [
               Expanded(
                 child: Text(
                   controller.province.value.isEmpty ? "Select province".tr : controller.province.value,
-                  style: TextStyle(color: controller.province.value.isEmpty ? AppColors.grey : AppColors.black),
+                  style: TextStyle(color: controller.province.value.isEmpty ? Get.theme.colorScheme.onSurfaceVariant : Get.theme.colorScheme.onSurface),
                 ),
               ),
               const Icon(Icons.expand_more_rounded),
@@ -132,7 +130,6 @@ class AddAddressView extends StatelessWidget {
             ),
         ]),
       ),
-      backgroundColor: Get.theme.colorScheme.surface,
       isScrollControlled: true,
     );
     if (picked != null) controller.setProvince(picked);
@@ -160,11 +157,11 @@ class AddAddressView extends StatelessWidget {
         islabel
             ? CustomText(
                 text: label,
-                color: AppColors.black,
+                color: Get.theme.colorScheme.onSurface,
                 fontSize: AppFontSize.extraSmall,
                 fontWeight: FontWeight.w700,
               )
-            : const SizedBox(),
+            : SizedBox(),
         CustomTextField(
           // Was `onChanged: (v) => controller.text = v` — reassigning
           // `.text` on every keystroke while the field is already bound to
@@ -176,7 +173,7 @@ class AddAddressView extends StatelessWidget {
           keyboardType: keyboard,
           onChanged: field == null ? null : (_) => this.controller.fieldErrors.remove(field),
           filled: true,
-          fillColor: AppColors.background,
+          fillColor: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
           isborder: true,
         ),
         if (field != null) Obx(() => _errorText(Get.context!, this.controller.fieldErrors[field])),
@@ -195,9 +192,9 @@ class AddAddressView extends StatelessWidget {
           margin: EdgeInsets.only(bottom: BaseSpacing.sm),
           padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm + 2, vertical: BaseSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
             borderRadius: BorderRadius.circular(BaseRadius.md),
-            border: Border.all(color: AppColors.lightGrey),
+            border: Border.all(color: Get.theme.colorScheme.outlineVariant),
           ),
           child: Row(
             children: [
@@ -208,14 +205,14 @@ class AddAddressView extends StatelessWidget {
                     children: [
                       CustomText(
                         text: title,
-                        color: AppColors.black,
+                        color: Get.theme.colorScheme.onSurface,
                         fontSize: AppFontSize.extraSmall,
                         fontWeight: FontWeight.w700,
                       ),
                       SizedBox(height: BaseSpacing.xxs),
                       CustomText(
                         text: value.value,
-                        color: AppColors.black,
+                        color: Get.theme.colorScheme.onSurface,
                         fontSize: AppFontSize.extraSmall,
                       ),
                     ],

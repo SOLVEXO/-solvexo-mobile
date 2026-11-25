@@ -8,7 +8,6 @@ import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/wishlist/controllers/wishlist_controller.dart';
 import 'package:book_store_app/app/modules/wishlist/model/wishlist_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/core/base/base_view.dart';
@@ -16,6 +15,8 @@ import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/retention/views/retention_views.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -28,7 +29,7 @@ class WishlistView extends BaseView<WishlistController> {
   const WishlistView({super.key});
 
   @override
-  Color? get backgroundColor => AppColors.background;
+  Color? get backgroundColor => Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45);
 
   @override
   PreferredSizeWidget buildAppBar(BuildContext context) {
@@ -94,7 +95,7 @@ class WishlistView extends BaseView<WishlistController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const CustomText(
+                  CustomText(
                     text: 'My Wishlist',
                     fontSize: AppFontSize.regular,
                     fontWeight: FontWeight.w600,
@@ -103,7 +104,7 @@ class WishlistView extends BaseView<WishlistController> {
                     () => CustomText(
                       text: '${controller.count} items',
                       fontSize: AppFontSize.small,
-                      color: AppColors.gray600,
+                      color: Get.theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -150,10 +151,10 @@ class _WishlistCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(AppDimen.allPadding),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: Get.theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
           boxShadow: [
-            BoxShadow(color: AppColors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, -2)),
+            BoxShadow(color: Get.theme.colorScheme.onSurface.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, -2)),
           ],
         ),
         child: Row(
@@ -174,7 +175,7 @@ class _WishlistCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 3),
+                  SizedBox(height: 3),
                   Row(
                     children: [
                       Flexible(
@@ -182,7 +183,7 @@ class _WishlistCard extends StatelessWidget {
                           text: 'by ${product.sellerName?.isNotEmpty == true ? product.sellerName! : 'Seller'}',
                           fontSize: AppFontSize.verySmall,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.gray600,
+                          color: Get.theme.colorScheme.onSurfaceVariant,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -208,7 +209,7 @@ class _WishlistCard extends StatelessWidget {
                           text: _currencyController.format(item.price, item.currency),
                           fontSize: AppFontSize.small,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primaryColor,
+                          color: Luxe.goldDeep,
                           fontFamily: AppTextStyles.monoFontFamily,
                         ),
                       ),
@@ -270,13 +271,13 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.primaryColor.withOpacity(0.08),
+        color: Luxe.goldDeep.withOpacity(0.08),
         borderRadius: BorderRadius.circular(6),
       ),
       child: CustomText(
         text: label,
         fontSize: AppFontSize.verySmall,
-        color: AppColors.primaryColor,
+        color: Luxe.goldDeep,
         fontFamily: AppTextStyles.monoFontFamily,
       ),
     );

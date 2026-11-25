@@ -34,17 +34,17 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | b-store | `storefront` | DONE (Reviews tab from the public paged endpoint; shown only when the store has reviews) |
 | b-cart | `cart` | DONE (no Saved-for-later section: Move to Wishlist is the equivalent) |
 | b-checkout / b-success | `checkout`, `payment`, `manual_transfer` | checkout + success DONE (the 3-step stepper — 2 for digital-only — differs from the HTML's 4 steps on purpose: the real checkout is one page and payment is the buttons at the bottom); `payment` / `manual_transfer` (bank proof upload card) TODO |
-| b-orders / b-order | `myorders`, `ordertracker` | TODO |
+| b-orders / b-order | `myorders`, `ordertracker` | DONE for list + detail (currency fixed); the cancel/return confirm dialogs are stock |
 | b-return | `refund_request` | TODO |
-| b-library | `library` | TODO |
+| b-library | `library` | DONE (light, Urdu); progress rings use real progress |
 | b-player / b-cert | course player + certificate screens | TODO |
-| b-account / b-settings | `profile`, `settings`, `edit_profile`, `change_password` | TODO |
-| b-wishlist | `wishlist` | TODO |
-| b-premium | premium screens | TODO |
-| b-children | children screens | TODO |
-| b-notifs | `notifications`, `notification_preferences` | TODO |
+| b-account / b-settings | `profile`, `settings`, `edit_profile`, `change_password` | DONE (no seller-switch card: no data source); Delete dialog still the stock AlertDialog |
+| b-wishlist | `wishlist` | PARTIAL: theme colours only (not restyled) |
+| b-premium | premium screens | DONE |
+| b-children | children screens | DONE (list + limit meter; the add/edit sheet keeps its Material form) |
+| b-notifs | `notifications`, `notification_preferences` | PARTIAL: theme colours only (not restyled) |
 | b-chat | `support_chat` | TODO |
-| b-addresses | `address`, `map_picker` | TODO |
+| b-addresses | `address`, `map_picker` | PARTIAL: theme colours only (not restyled) |
 | b-review | reviews screens | TODO |
 | b-delete | delete-account dialog in `profile` | TODO |
 

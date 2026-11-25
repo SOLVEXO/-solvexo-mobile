@@ -8,11 +8,12 @@ import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/address/controllers/address_controller.dart';
 import 'package:book_store_app/app/modules/address/models/address_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -31,9 +32,9 @@ class AddressView extends StatelessWidget {
         Obx(
           () => controller.isFetchingForEdit.value
               ? Container(
-                  color: AppColors.black.withOpacity(0.15),
+                  color: Get.theme.colorScheme.onSurface.withOpacity(0.15),
                   alignment: Alignment.center,
-                  child: const CircularProgressIndicator(color: AppColors.primaryColor),
+                  child: const CircularProgressIndicator(color: Luxe.goldDeep),
                 )
               : const SizedBox.shrink(),
         ),
@@ -44,7 +45,7 @@ class AddressView extends StatelessWidget {
   Widget _screen() {
     return BaseViewScreen(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: Get.theme.colorScheme.surfaceContainerHighest.withValues(alpha: .45),
       screenName: 'Address',
       showCustomAppBar: true,
       horizontalPadding: false,
@@ -103,7 +104,7 @@ class AddressView extends StatelessWidget {
           CustomText(
             text: "You don't have shipping address",
             textAlign: TextAlign.center,
-            color: AppColors.black,
+            color: Get.theme.colorScheme.onSurface,
             fontSize: AppFontSize.medium,
             fontWeight: FontWeight.w600,
           ),
@@ -125,7 +126,7 @@ class AddressView extends StatelessWidget {
     return Container(
       margin: EdgeInsets.only(top: BaseSpacing.xxs / 2),
       padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xl, vertical: BaseSpacing.md - 1),
-      decoration: const BoxDecoration(color: AppColors.white),
+      decoration: BoxDecoration(color: Get.theme.colorScheme.surface),
       child: Column(
         spacing: BaseSpacing.xs,
         children: [
@@ -135,10 +136,10 @@ class AddressView extends StatelessWidget {
               customcontainer(
                 Row(
                   children: [
-                    SvgIcon(assetName: AppIcons.locationIcon, color: AppColors.primaryColor),
+                    SvgIcon(assetName: AppIcons.locationIcon, color: Luxe.goldDeep),
                     CustomText(
                       text: a.label,
-                      color: AppColors.black,
+                      color: Get.theme.colorScheme.onSurface,
                       fontSize: AppFontSize.extraSmall,
                       fontWeight: FontWeight.w500,
                     ),
@@ -160,7 +161,7 @@ class AddressView extends StatelessWidget {
                       child: customcontainer(
                         CustomText(
                           text: 'Edit',
-                          color: AppColors.black,
+                          color: Get.theme.colorScheme.onSurface,
                           fontSize: AppFontSize.extraSmall,
                           fontWeight: FontWeight.w500,
                         ),
@@ -191,19 +192,19 @@ class AddressView extends StatelessWidget {
                   children: [
                     CustomText(
                       text: a.recipientName,
-                      color: AppColors.black,
+                      color: Get.theme.colorScheme.onSurface,
                       fontSize: AppFontSize.extraSmall,
                       fontWeight: FontWeight.bold,
                     ),
                     CustomText(
                       text:
                           '${a.addressLine1.toUpperCase()}, ${a.city.toUpperCase()}, ${a.state.toUpperCase()}, ${a.zipCode}',
-                      color: AppColors.black,
+                      color: Get.theme.colorScheme.onSurface,
                       fontSize: AppFontSize.tiny,
                     ),
                     CustomText(
                       text: a.phoneNumber,
-                      color: AppColors.black,
+                      color: Get.theme.colorScheme.onSurface,
                       fontSize: AppFontSize.tiny,
                     ),
                   ],
@@ -213,7 +214,7 @@ class AddressView extends StatelessWidget {
                 semanticLabel: 'Set as default address'.tr,
                 assetName: AppIcons.checkIcon,
                 size: 30,
-                color: a.isDefault ? AppColors.primaryColor : AppColors.gray600,
+                color: a.isDefault ? Luxe.goldDeep : Get.theme.colorScheme.onSurfaceVariant,
                 onPressed: () {
                   if (a.id != null) controller.setDefault(a.id!);
                 },

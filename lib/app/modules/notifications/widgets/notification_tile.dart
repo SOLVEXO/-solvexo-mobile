@@ -2,10 +2,12 @@ import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/data/models/common_models/notification_model.dart';
 import 'package:book_store_app/app/modules/notifications/controllers/notifications_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class NotificationTile extends StatelessWidget {
   final NotificationModel notification;
@@ -24,8 +26,8 @@ class NotificationTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         color: notification.isRead
-            ? AppColors.white
-            : AppColors.primaryColor.withOpacity(0.03),
+            ? Get.theme.colorScheme.surface
+            : Luxe.goldDeep.withOpacity(0.03),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +47,7 @@ class NotificationTile extends StatelessWidget {
                 color: _iconColor(notification.type),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             // Text content
             Expanded(
               child: Column(
@@ -61,24 +63,24 @@ class NotificationTile extends StatelessWidget {
                           fontWeight: notification.isRead
                               ? FontWeight.w500
                               : FontWeight.w700,
-                          color: AppColors.black2,
+                          color: Get.theme.colorScheme.onSurface,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       CustomText(
                         text: _timeAgo(notification.createdAt),
                         fontSize: AppFontSize.tiny,
-                        color: AppColors.lightGrey7,
+                        color: Get.theme.colorScheme.onSurfaceVariant,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   CustomText(
                     text: notification.body,
                     fontSize: AppFontSize.tiny,
-                    color: AppColors.grey,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -93,7 +95,7 @@ class NotificationTile extends StatelessWidget {
                 height: 8,
                 margin: const EdgeInsets.only(top: 6, left: 6),
                 decoration: const BoxDecoration(
-                  color: AppColors.primaryColor,
+                  color: Luxe.goldDeep,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -119,7 +121,7 @@ class NotificationTile extends StatelessWidget {
   Color _iconColor(NotificationType type) {
     switch (type) {
       case NotificationType.order:
-        return AppColors.primaryColor;
+        return Luxe.goldDeep;
       case NotificationType.message:
         return AppColors.iosBlue;
       case NotificationType.promo:
@@ -189,7 +191,7 @@ class _TypeBadge extends StatelessWidget {
   Color _bg(NotificationType t) {
     switch (t) {
       case NotificationType.order:
-        return AppColors.primaryColor.withOpacity(0.1);
+        return Luxe.goldDeep.withOpacity(0.1);
       case NotificationType.message:
         return const Color(0xFFE8F1FF);
       case NotificationType.promo:
@@ -202,7 +204,7 @@ class _TypeBadge extends StatelessWidget {
   Color _fg(NotificationType t) {
     switch (t) {
       case NotificationType.order:
-        return AppColors.primaryColor;
+        return Luxe.goldDeep;
       case NotificationType.message:
         return AppColors.iosBlue;
       case NotificationType.promo:

@@ -2,6 +2,10 @@ import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/data/repositories/children_repository.dart';
 import 'package:book_store_app/app/modules/children/controllers/children_controller.dart';
 import 'package:book_store_app/app/modules/seller/utils/publish_rules.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -12,16 +16,20 @@ class ChildrenView extends GetView<ChildrenController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('My children'.tr)),
+      appBar: CustomAppBarTwo(title: 'My children'),
       floatingActionButton: Obx(() => controller.isLoading.value || controller.failed.value
           ? const SizedBox.shrink()
-          : FloatingActionButton.extended(
-              key: const Key('addChild'),
-              onPressed: controller.atLimit
-                  ? () => Get.snackbar('My children'.tr, '${'You can save up to'.tr} ${controller.limit.value}')
-                  : () => ChildForm.open(controller),
-              icon: const Icon(Icons.add_rounded),
-              label: Text('${'Add child'.tr} (${controller.children.length}/${controller.limit.value})'),
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 90),
+              child: LuxeButton(
+                key: const Key('addChild'),
+                label: '${'Add child'.tr} (${controller.children.length}/${controller.limit.value})',
+                icon: Icons.add_rounded,
+                expand: false,
+                onPressed: controller.atLimit
+                    ? () => Get.snackbar('My children'.tr, '${'You can save up to'.tr} ${controller.limit.value}')
+                    : () => ChildForm.open(controller),
+              ),
             )),
       body: Obx(() {
         if (controller.isLoading.value) return const BuyerSkeleton(rows: 3);
@@ -33,20 +41,55 @@ class ChildrenView extends GetView<ChildrenController> {
             body: 'Add a child to see books and courses for their class.'.tr,
           );
         }
-        return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: [
+        final cs = Theme.of(context).colorScheme;
+        return ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 110), children: [
+          // Limit meter: count / limit from the entitlements (server values).
+          LuxeRise(
+            child: LuxeSurface(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Text('${controller.children.length} / ${controller.limit.value}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  const SizedBox(width: 8),
+                  Text('children'.tr, style: TextStyle(color: cs.onSurfaceVariant)),
+                ]),
+                const SizedBox(height: 8),
+                LuxeProgressBar(value: controller.limit.value == 0 ? 0 : controller.children.length / controller.limit.value),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 12),
           for (final c in controller.children)
-            Card(
-              child: ListTile(
-                key: Key('child_${c.id}'),
-                minTileHeight: 64,
-                leading: const CircleAvatar(child: Icon(Icons.child_care_rounded)),
-                title: Text(c.name),
-                subtitle: Text([
-                  if (c.gradeLabel != null) PublishRules.classLabel(c.gradeLabel),
-                  if (c.age != null) '${'Age'.tr} ${c.age}',
-                  if (c.subjects.isNotEmpty) c.subjects.join(', '),
-                ].join(' · ')),
-                trailing: PopupMenuButton<String>(
+            Container(
+              key: Key('child_${c.id}'),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 4, 12),
+              decoration: BoxDecoration(
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+              ),
+              child: Row(children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(15)),
+                  alignment: Alignment.center,
+                  child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w800, color: Luxe.onGold)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(c.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.onSurface)),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 6, runSpacing: 4, children: [
+                      if (c.gradeLabel != null) LuxeBadge(PublishRules.classLabel(c.gradeLabel), tone: LuxeTone.blue),
+                      if (c.age != null) LuxeBadge('${'Age'.tr} ${c.age}', tone: LuxeTone.muted),
+                      for (final sub in c.subjects) LuxeBadge(sub, tone: LuxeTone.gold),
+                    ]),
+                  ]),
+                ),
+                PopupMenuButton<String>(
                   style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                   onSelected: (v) async {
                     if (v == 'edit') return ChildForm.open(controller, child: c);
@@ -64,7 +107,7 @@ class ChildrenView extends GetView<ChildrenController> {
                     PopupMenuItem(value: 'delete', child: Text('Remove'.tr)),
                   ],
                 ),
-              ),
+              ]),
             ),
         ]);
       }),

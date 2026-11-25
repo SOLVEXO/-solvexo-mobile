@@ -338,6 +338,9 @@ class AppTranslations extends Translations {
 
     // Premium
 
+    // Children
+    'children': 'بچے',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
