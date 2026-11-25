@@ -16,6 +16,8 @@ import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:book_store_app/app/services/legal_links.dart';
 import 'package:get/get.dart';
@@ -754,81 +756,86 @@ class ProfileController extends GetxController {
     final passwordCtrl = TextEditingController();
     final busy = false.obs;
     final error = RxnString();
+    final cs = Get.theme.colorScheme;
     await Get.dialog(
-      AlertDialog(
-        title: Text('Delete Account'.tr),
-        content: SingleChildScrollView(
+      Dialog(
+        backgroundColor: cs.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: const Color(0xFFDE4560).withValues(alpha: .12), borderRadius: BorderRadius.circular(17)),
+                child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDE4560), size: 28),
+              ),
+              const SizedBox(height: 14),
+              Text('Delete Account'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              const SizedBox(height: 8),
               Text(
-                'This permanently deletes your Edudeen account. Orders that are still open must be finished first.'
-                    .tr,
+                'This permanently deletes your Edudeen account. Orders that are still open must be finished first.'.tr,
+                style: TextStyle(height: 1.45, color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: confirmCtrl,
-                autocorrect: false,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: 'Type DELETE to confirm'.tr,
-                ),
-              ),
+              LuxeField(label: 'Type DELETE to confirm'.tr, controller: confirmCtrl),
               const SizedBox(height: 12),
-              TextField(
-                controller: passwordCtrl,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'Password (if your account has one)'.tr,
-                ),
-              ),
+              LuxeField(label: 'Password (if your account has one)'.tr, controller: passwordCtrl, obscure: true),
               Obx(
                 () => error.value == null
                     ? const SizedBox.shrink()
                     : Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                          error.value!,
-                          style: TextStyle(color: Get.theme.colorScheme.error),
-                        ),
+                        child: Text(error.value!, style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
                       ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: LuxeButton(label: 'Cancel'.tr, style: LuxeButtonStyle.ghost, height: 50, onPressed: () => Get.back()),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Obx(
+                      () => LuxeButton(
+                        label: 'Delete'.tr,
+                        style: LuxeButtonStyle.danger,
+                        height: 50,
+                        loading: busy.value,
+                        onPressed: busy.value
+                            ? null
+                            : () async {
+                                if (confirmCtrl.text.trim() != 'DELETE') {
+                                  error.value = 'Type DELETE to confirm'.tr;
+                                  return;
+                                }
+                                busy.value = true;
+                                error.value = null;
+                                final result = await _authRepository.deleteAccount(
+                                  password: passwordCtrl.text,
+                                );
+                                busy.value = false;
+                                if (result.ok) {
+                                  Get.back();
+                                  ToastUtil.showToast('Account deleted successfully');
+                                  await _authController.logout();
+                                } else {
+                                  error.value = result.message;
+                                }
+                              },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('Cancel'.tr)),
-          Obx(
-            () => FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Get.theme.colorScheme.error,
-              ),
-              onPressed: busy.value
-                  ? null
-                  : () async {
-                      if (confirmCtrl.text.trim() != 'DELETE') {
-                        error.value = 'Type DELETE to confirm'.tr;
-                        return;
-                      }
-                      busy.value = true;
-                      error.value = null;
-                      final result = await _authRepository.deleteAccount(
-                        password: passwordCtrl.text,
-                      );
-                      busy.value = false;
-                      if (result.ok) {
-                        Get.back();
-                        ToastUtil.showToast('Account deleted successfully');
-                        await _authController.logout();
-                      } else {
-                        error.value = result.message;
-                      }
-                    },
-              child: Text('Delete'.tr),
-            ),
-          ),
-        ],
       ),
     );
     confirmCtrl.dispose();

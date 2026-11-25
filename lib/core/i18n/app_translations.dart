@@ -377,6 +377,11 @@ class AppTranslations extends Translations {
     'Make this as default address': 'اسے ڈیفالٹ پتہ بنائیں',
     'Loading...': 'لوڈ ہو رہا ہے...',
 
+    // Phase C rest
+    'COURSE OUTLINE': 'کورس کا خاکہ',
+    'Playing': 'چل رہا ہے',
+    'Locked': 'مقفل',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
