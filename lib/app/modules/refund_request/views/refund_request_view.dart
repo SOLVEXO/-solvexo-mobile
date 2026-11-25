@@ -27,7 +27,11 @@ class RefundRequestView extends StatelessWidget {
       body: Obx(() {
         if (c.isLoadingStatuses.value) return const BuyerSkeleton(rows: 3, rowHeight: 100);
         return ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 40), children: [
-          Text('#${c.order.orderNumber}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text('#${c.order.orderNumber}', maxLines: 1, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+          ),
           const SizedBox(height: 8),
           if (c.statusFailed.value) BuyerError(message: 'Could not load your requests.'.tr, onRetry: c.loadExistingRequests),
           for (final r in c.existingRequests) _RequestCard(request: r),

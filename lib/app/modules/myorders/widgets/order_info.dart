@@ -11,7 +11,7 @@ class OrderInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MyOrdersController>();
-    final item = controller.orders[index];
+    final item = controller.filteredOrders[index];
     final cs = Theme.of(context).colorScheme;
     Widget row(String title, String text) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),

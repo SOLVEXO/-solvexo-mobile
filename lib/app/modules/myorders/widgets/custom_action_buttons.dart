@@ -20,7 +20,7 @@ class CustomActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MyOrdersController>();
-    final order = controller.orders[index];
+    final order = controller.filteredOrders[index];
 
     if (order.isCompleted || order.canReview) {
       return Row(

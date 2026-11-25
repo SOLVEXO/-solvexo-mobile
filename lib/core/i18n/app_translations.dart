@@ -452,6 +452,8 @@ class AppTranslations extends Translations {
     'Order history': 'آرڈر کی تاریخ',
     'Order placed': 'آرڈر دیا گیا',
     'Payment confirmed': 'ادائیگی کی تصدیق',
+    'Pending': 'زیر التواء',
+    'Processing': 'زیر کارروائی',
     'Shipped': 'روانہ',
     'Delivered': 'پہنچ گیا',
     'Cancelled': 'منسوخ',

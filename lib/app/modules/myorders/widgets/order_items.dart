@@ -13,7 +13,7 @@ class OrderItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MyOrdersController>();
-    final order = controller.orders[index];
+    final order = controller.filteredOrders[index];
     final cs = Theme.of(context).colorScheme;
 
     return Column(
