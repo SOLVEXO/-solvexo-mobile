@@ -9,7 +9,8 @@ import 'package:book_store_app/app/modules/storefront/widgets/storefront_filter_
 import 'package:book_store_app/app/modules/storefront/widgets/storefront_header.dart';
 import 'package:book_store_app/app/modules/storefront/widgets/storefront_shimmer.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,16 +19,17 @@ class SellerStorefrontView extends StatelessWidget {
   SellerStorefrontView({super.key});
 
   final SellerStorefrontController c = Get.put(SellerStorefrontController());
+  final RxInt _tab = 0.obs; // 0 Products, 1 About
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: Obx(() {
         if (c.isLoading.value) return const StorefrontShimmer();
 
         final store = c.store.value;
         if (store == null) return _NotFoundState();
+        final hasAbout = store.description != null && store.description!.trim().isNotEmpty;
 
         return CustomRefreshWrapper(
           onRefresh: c.refreshData,
@@ -38,8 +40,7 @@ class SellerStorefrontView extends StatelessWidget {
                 child: StorefrontHeader(store: store, c: c),
               ),
               // Hidden entirely (renders nothing) when the bar isn't
-              // currently active/in-window, or once dismissed for this
-              // screen session.
+              // currently active/in-window, or once dismissed.
               SliverToBoxAdapter(
                 child: c.announcementBarDismissed.value
                     ? const SizedBox.shrink()
@@ -48,31 +49,47 @@ class SellerStorefrontView extends StatelessWidget {
                         onDismiss: c.dismissAnnouncementBar,
                       ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 18)),
-              // Hidden entirely (renders nothing) when the store has no
-              // active hero banners.
-              SliverToBoxAdapter(
-                child: StoreBannerCarousel(banners: c.storeBanners),
-              ),
-              // ── Merchandising rows — handpicked pinned products read as
-              // "curated by the seller", so they lead; the rest follow in a
-              // discovery-oriented order. Each hides itself when empty.
-              SliverToBoxAdapter(
-                child: ProductHorizontalSection(title: 'Handpicked by the Seller', products: c.pinnedProducts),
-              ),
-              SliverToBoxAdapter(
-                child: ProductHorizontalSection(title: 'New Arrivals', products: c.newArrivals),
-              ),
-              SliverToBoxAdapter(
-                child: ProductHorizontalSection(title: 'Best Sellers', products: c.bestSellers),
-              ),
-              SliverToBoxAdapter(
-                child: ProductHorizontalSection(title: 'Trending Now', products: c.trending),
-              ),
-              SliverToBoxAdapter(child: StorefrontFilterBar(c: c)),
-              const SliverToBoxAdapter(child: SizedBox(height: 18)),
-              SliverToBoxAdapter(child: _SectionHeader(c: c)),
-              _ProductsSliver(c: c),
+              // Products / About. About only exists when the store wrote one.
+              if (hasAbout)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 0),
+                    child: Obx(() => LuxeSegmented(
+                          items: ['Products'.tr, 'About'.tr],
+                          index: _tab.value,
+                          onChanged: (i) => _tab.value = i,
+                        )),
+                  ),
+                ),
+              if (hasAbout && _tab.value == 1)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 40),
+                    child: Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .7)),
+                      ),
+                      child: Text(store.description!, style: TextStyle(fontSize: 14.5, height: 1.6, color: Theme.of(context).colorScheme.onSurface)),
+                    ),
+                  ),
+                )
+              else ...[
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                // Hidden entirely when the store has no active hero banners.
+                SliverToBoxAdapter(child: StoreBannerCarousel(banners: c.storeBanners)),
+                // Merchandising rows; each hides itself when empty.
+                SliverToBoxAdapter(child: ProductHorizontalSection(title: 'Handpicked by the Seller', products: c.pinnedProducts)),
+                SliverToBoxAdapter(child: ProductHorizontalSection(title: 'New Arrivals', products: c.newArrivals)),
+                SliverToBoxAdapter(child: ProductHorizontalSection(title: 'Best Sellers', products: c.bestSellers)),
+                SliverToBoxAdapter(child: ProductHorizontalSection(title: 'Trending Now', products: c.trending)),
+                SliverToBoxAdapter(child: StorefrontFilterBar(c: c)),
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                SliverToBoxAdapter(child: _SectionHeader(c: c)),
+                _ProductsSliver(c: c),
+              ],
               SliverToBoxAdapter(
                 child: Obx(
                   () => c.isLoadingMore.value
@@ -111,26 +128,10 @@ class _SectionHeader extends StatelessWidget {
         return const SizedBox.shrink();
       }
       return Padding(
-        padding: const EdgeInsets.fromLTRB(15, 0, 15, 4),
-        child: Row(
-          children: [
-            Container(
-              width: 4,
-              height: 16,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            const SizedBox(width: 8),
-            CustomText(
-              text: '${c.totalProducts.value} Products',
-              fontFamily: AppTextStyles.headingFontFamily,
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
-              color: AppColors.black2,
-            ),
-          ],
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 4),
+        child: Text(
+          '${c.totalProducts.value} ${'Products'.tr}',
+          style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface),
         ),
       );
     });

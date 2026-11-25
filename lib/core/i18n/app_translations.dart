@@ -169,6 +169,18 @@ class AppTranslations extends Translations {
     'For Premium members': 'پریمیم ممبرز کے لیے',
     'Preview before you buy': 'خریدنے سے پہلے پیش منظر',
 
+    // Store page
+    'Following': 'فالو کر رہے ہیں',
+    'Follow Store': 'اسٹور فالو کریں',
+    'About': 'تعارف',
+    'Followers': 'فالوورز',
+    'Handpicked by the Seller': 'فروخت کنندہ کی پسند',
+    'New Arrivals': 'نئی آمد',
+    'Best Sellers': 'بیسٹ سیلرز',
+    'Trending Now': 'ابھی ٹرینڈنگ',
+    'No products yet': 'ابھی کوئی مصنوعات نہیں',
+    'This store hasn\'t listed anything for this filter.': 'اس اسٹور نے اس فلٹر کے لیے کچھ درج نہیں کیا۔',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

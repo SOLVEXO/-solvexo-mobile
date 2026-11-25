@@ -375,3 +375,22 @@ class LuxeHeroCard extends StatelessWidget {
     );
   }
 }
+
+/// Counts up to [value] on first paint (400-600 ms). For plain counts only
+/// (followers, products, reviews). NEVER use it for money.
+class LuxeCountUp extends StatelessWidget {
+  const LuxeCountUp(this.value, {super.key, this.style});
+
+  final int value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value.toDouble()),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) => Text('${v.round()}', style: style),
+    );
+  }
+}
