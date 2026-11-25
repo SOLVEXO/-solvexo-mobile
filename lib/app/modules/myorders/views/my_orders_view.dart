@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/components/app_search_field.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/recommended_product_list.dart';
 import 'package:book_store_app/app/components/shimmer/shimmer_effect.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
@@ -10,13 +9,11 @@ import 'package:book_store_app/app/modules/myorders/widgets/my_order_card.dart';
 import 'package:book_store_app/app/modules/profile/widgets/login_signup_card.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/my_orders_controller.dart';
@@ -32,13 +29,12 @@ class MyOrdersView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       // Root of the nav stack (root `MainView` is only reached via
       // `Get.offAllNamed`) when Orders is the active bottom-nav tab, so
       // `canPop` is false there and true when pushed via
       // `Get.toNamed(Routes.myOrdersView)` from Profile/Notifications.
       appBar: CustomAppBarTwo(
-        title: "My Orders",
+        title: 'My Orders',
         showLeading: Navigator.canPop(context),
       ),
       body: SafeArea(
@@ -47,137 +43,62 @@ class MyOrdersView extends StatelessWidget {
           children: [
             // ── Search + status filters — a single elevated block that
             // reads as "sticky" above the scrolling list beneath it ─────
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                boxShadow: BaseShadows.forLevel(BaseElevation.level2),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      BaseSpacing.md,
-                      BaseSpacing.sm,
-                      BaseSpacing.md,
-                      BaseSpacing.xs,
-                    ),
-                    child: Obx(
-                      () => AppSearchField(
-                        controller: controller.searchController,
-                        onChanged: controller.updateSearchQuery,
-                        staticHint: 'Search by order # or product',
-                        suffixIcon: controller.searchQuery.value.isEmpty
-                            ? null
-                            : GestureDetector(
-                                onTap: () {
-                                  controller.searchController.clear();
-                                  controller.updateSearchQuery('');
-                                },
-                                child: const SvgIcon(
-                                  assetName: AppIcons.cross,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                  Obx(
-                    () => SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.fromLTRB(
-                        BaseSpacing.md,
-                        0,
-                        BaseSpacing.md,
-                        BaseSpacing.sm + 1,
-                      ),
-                      child: Row(
-                        children: List.generate(controller.tabs.length, (i) {
-                          final isActive = controller.selectedTab.value == i;
-                          final count = controller.tabCount(i);
-                          return Padding(
-                            padding: EdgeInsets.only(right: BaseSpacing.xs),
-                            child: Semantics(
-                              button: true,
-                              selected: isActive,
-                              label: controller.tabs[i],
-                              child: GestureDetector(
-                                onTap: () => controller.changeTab(i),
-                                child: AnimatedContainer(
-                                  duration: BaseMotion.normal,
-                                  curve: Curves.easeInOut,
-                                  constraints: const BoxConstraints(
-                                    minHeight: 36,
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: BaseSpacing.sm + 2,
-                                    vertical: BaseSpacing.xxs + 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isActive
-                                        ? AppColors.primaryColor
-                                        : AppColors.background,
-                                    borderRadius: BorderRadius.circular(
-                                      BaseRadius.pill,
-                                    ),
-                                    border: Border.all(
-                                      color: isActive
-                                          ? AppColors.primaryColor
-                                          : AppColors.lightGrey2,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CustomText(
-                                        text: controller.tabs[i],
-                                        color: isActive
-                                            ? AppColors.white
-                                            : AppColors.greyDefault,
-                                        fontSize: AppFontSize.tiny,
-                                        fontWeight: isActive
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
-                                      if (count > 0) ...[
-                                        SizedBox(width: BaseSpacing.xxs),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 1,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: isActive
-                                                ? AppColors.white.withOpacity(
-                                                    0.24,
-                                                  )
-                                                : AppColors.lightGrey2,
-                                            borderRadius: BorderRadius.circular(
-                                              BaseRadius.pill,
-                                            ),
-                                          ),
-                                          child: CustomText(
-                                            text: '$count',
-                                            color: isActive
-                                                ? AppColors.white
-                                                : AppColors.gray600,
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 8),
+                  child: Obx(
+                    () => AppSearchField(
+                      controller: controller.searchController,
+                      onChanged: controller.updateSearchQuery,
+                      staticHint: 'Search by order # or product'.tr,
+                      suffixIcon: controller.searchQuery.value.isEmpty
+                          ? null
+                          : GestureDetector(
+                              onTap: () {
+                                controller.searchController.clear();
+                                controller.updateSearchQuery('');
+                              },
+                              child: const SvgIcon(
+                                assetName: AppIcons.cross,
+                                color: AppColors.textPrimary,
                               ),
                             ),
-                          );
-                        }),
-                      ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                Obx(() {
+                  // Read the observables here (the list builder below is lazy,
+                  // outside this Obx's build).
+                  final selected = controller.selectedTab.value;
+                  final counts = [
+                    for (var i = 0; i < controller.tabs.length; i++)
+                      controller.tabCount(i),
+                  ];
+                  return SizedBox(
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: 20,
+                      ),
+                      itemCount: controller.tabs.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final count = counts[i];
+                        return LuxeChip(
+                          label: count > 0
+                              ? '${controller.tabs[i].tr} · $count'
+                              : controller.tabs[i].tr,
+                          selected: selected == i,
+                          onTap: () => controller.changeTab(i),
+                        );
+                      },
+                    ),
+                  );
+                }),
+                const SizedBox(height: 8),
+              ],
             ),
             Expanded(
               child: Obx(() {
@@ -216,11 +137,14 @@ class MyOrdersView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CustomText(
-                              text: "Featured Items you may like",
-                              color: AppColors.black,
-                              fontSize: AppFontSize.small,
-                              fontWeight: FontWeight.w600,
+                            Text(
+                              'Featured Items you may like'.tr,
+                              style: TextStyle(
+                                fontFamily: Luxe.serif,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
                             ),
                             RecommendedProductList(),
                           ],
@@ -240,10 +164,13 @@ class MyOrdersView extends StatelessWidget {
                     icon: hasQuery
                         ? Icons.search_off_rounded
                         : Icons.receipt_long_outlined,
-                    title: hasQuery ? 'No matching orders' : 'No orders yet',
-                    subtitle: hasQuery
-                        ? 'Try a different order # or product name.'
-                        : 'Orders you place will show up here.',
+                    title:
+                        (hasQuery ? 'No matching orders' : 'No orders yet').tr,
+                    subtitle:
+                        (hasQuery
+                                ? 'Try a different order # or product name.'
+                                : 'Orders you place will show up here.')
+                            .tr,
                   );
                 }
 
@@ -251,9 +178,9 @@ class MyOrdersView extends StatelessWidget {
                   onRefresh: () => controller.refreshOrders(),
                   child: ListView.builder(
                     padding: EdgeInsets.fromLTRB(
-                      AppDimen.allPadding,
+                      20,
                       BaseSpacing.sm,
-                      AppDimen.allPadding,
+                      20,
                       AppNavBar.contentBottomInset,
                     ),
                     physics: const AlwaysScrollableScrollPhysics(

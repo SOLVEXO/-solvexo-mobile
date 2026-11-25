@@ -317,6 +317,14 @@ class AppTranslations extends Translations {
     'DANGER ZONE': 'خطرناک زون',
     'SHOPPING': 'خریداری',
 
+    // Orders
+    'Active': 'فعال',
+    'Search by order # or product': 'آرڈر نمبر یا پروڈکٹ سے تلاش کریں',
+    'No orders yet': 'ابھی کوئی آرڈر نہیں',
+    'No matching orders': 'کوئی مماثل آرڈر نہیں',
+    'Orders you place will show up here.': 'آپ کے دیے گئے آرڈرز یہاں نظر آئیں گے۔',
+    'Try a different order # or product name.': 'مختلف آرڈر نمبر یا نام آزمائیں۔',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

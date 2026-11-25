@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/app/modules/myorders/models/shipping_address_model.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 
 class OrderModel {
@@ -102,7 +102,7 @@ class OrderModel {
   // The amount actually charged, in the currency it was actually charged in
   // — historical orders are never re-converted to today's display currency
   // (see CurrencyController), only correctly *labeled* with their own.
-  String get formattedTotal => CurrencyFormatter.amount(totalAmount, currency);
+  String get formattedTotal => Money.format(totalAmount, currency);
 
   String get formattedDate {
     const months = [

@@ -3,13 +3,13 @@ import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/order_actions.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/utils/money.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class MyOrderCard extends StatelessWidget {
   final OrderModel order;
@@ -21,9 +21,10 @@ class MyOrderCard extends StatelessWidget {
     return Container(
       margin: EdgeInsets.only(bottom: BaseSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level2),
+        color: Get.theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .7)),
+        boxShadow: Luxe.shadowSoft(false),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -46,21 +47,21 @@ class MyOrderCard extends StatelessWidget {
                 ),
                 child: _OrderHeaderRow(order: order),
               ),
-              Divider(height: 1, thickness: 1, color: AppColors.background),
+              Divider(height: 1, thickness: 1, color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45)),
 
               // ── Stores + items ────────────────────────────────────
               for (int i = 0; i < order.stores.length; i++) ...[
                 if (i > 0)
-                  Divider(height: 1, thickness: 1, color: AppColors.background),
+                  Divider(height: 1, thickness: 1, color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45)),
                 _StoreSection(store: order.stores[i], currency: order.currency),
               ],
 
-              Divider(height: 1, thickness: 1, color: AppColors.background),
+              Divider(height: 1, thickness: 1, color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45)),
 
               // ── Total + payment ───────────────────────────────────
               Container(
                 width: double.infinity,
-                color: AppColors.background,
+                color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45),
                 padding: EdgeInsets.symmetric(
                   horizontal: BaseSpacing.md,
                   vertical: BaseSpacing.sm,
@@ -75,13 +76,13 @@ class MyOrderCard extends StatelessWidget {
                       children: [
                         CustomText(
                           text: 'Total  ',
-                          color: AppColors.gray600,
+                          color: Get.theme.colorScheme.onSurfaceVariant,
                           fontSize: AppFontSize.tiny,
                           fontWeight: FontWeight.w500,
                         ),
                         CustomText(
                           text: order.formattedTotal,
-                          color: AppColors.primaryColor,
+                          color: Get.theme.colorScheme.onSurface,
                           fontSize: AppFontSize.small,
                           fontWeight: FontWeight.w800,
                           fontFamily: AppTextStyles.monoFontFamily,
@@ -147,7 +148,7 @@ class _OrderHeaderRow extends StatelessWidget {
             children: [
               CustomText(
                 text: order.orderNumber,
-                color: AppColors.black,
+                color: Get.theme.colorScheme.onSurface,
                 fontSize: AppFontSize.extraSmall,
                 fontWeight: FontWeight.bold,
                 fontFamily: AppTextStyles.monoFontFamily,
@@ -157,18 +158,18 @@ class _OrderHeaderRow extends StatelessWidget {
                 children: [
                   CustomText(
                     text: order.formattedDate,
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,
                   ),
                   CustomText(
                     text: '  ·  ',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                   CustomText(
                     text: '${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,
                   ),
@@ -244,7 +245,7 @@ class _PaymentStatusChip extends StatelessWidget {
             ),
             CustomText(
               text: order.paymentType.replaceAll('_', ' ').toUpperCase(),
-              color: AppColors.gray600,
+              color: Get.theme.colorScheme.onSurfaceVariant,
               fontSize: 10,
               fontWeight: FontWeight.w400,
             ),
@@ -293,13 +294,13 @@ class _StoreSection extends StatelessWidget {
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor.withOpacity(0.12),
+                    color: Get.theme.colorScheme.onSurface.withOpacity(0.12),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: CustomText(
                     text: _sellerInitial,
-                    color: AppColors.primaryColor,
+                    color: Get.theme.colorScheme.onSurface,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -308,7 +309,7 @@ class _StoreSection extends StatelessWidget {
                 Flexible(
                   child: CustomText(
                     text: store.sellerName!,
-                    color: AppColors.black2,
+                    color: Get.theme.colorScheme.onSurface,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w600,
                     maxLines: 1,
@@ -316,8 +317,8 @@ class _StoreSection extends StatelessWidget {
                   ),
                 ),
                 if (store.sellerVerified) ...[
-                  const SizedBox(width: 3),
-                  const Icon(Icons.verified_rounded, color: AppColors.blue, size: 12),
+                  SizedBox(width: 3),
+                  Icon(Icons.verified_rounded, color: Luxe.royal, size: 12),
                 ],
                 const Spacer(),
               ] else
@@ -344,17 +345,17 @@ class _StoreSection extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs + 2, vertical: BaseSpacing.xxs),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45),
                 borderRadius: BorderRadius.circular(BaseRadius.sm),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.local_shipping_outlined, size: 13, color: AppColors.gray600),
+                  Icon(Icons.local_shipping_outlined, size: 13, color: Get.theme.colorScheme.onSurfaceVariant),
                   SizedBox(width: BaseSpacing.xxs),
                   Expanded(
                     child: CustomText(
                       text: '${store.tracking!.carrier} · ${store.tracking!.trackingNumber}',
-                      color: AppColors.gray600,
+                      color: Get.theme.colorScheme.onSurfaceVariant,
                       fontSize: AppFontSize.tiny,
                       fontWeight: FontWeight.w500,
                       maxLines: 1,
@@ -402,7 +403,7 @@ class _OrderItemRow extends StatelessWidget {
                 height: 52,
                 fit: BoxFit.cover,
                 radius: BorderRadius.circular(BaseRadius.sm),
-                border: Border.all(color: AppColors.background, width: 1),
+                border: Border.all(color: Get.theme.colorScheme.outlineVariant.withValues(alpha: .45), width: 1),
               ),
               if (item.quantity > 1)
                 Positioned(
@@ -411,13 +412,13 @@ class _OrderItemRow extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: AppColors.black.withOpacity(0.72),
+                      color: Get.theme.colorScheme.onSurface.withOpacity(0.72),
                       borderRadius: BorderRadius.circular(BaseRadius.pill),
-                      border: Border.all(color: AppColors.white, width: 1),
+                      border: Border.all(color: Get.theme.colorScheme.surface, width: 1),
                     ),
                     child: CustomText(
                       text: '×${item.quantity}',
-                      color: AppColors.white,
+                      color: Get.theme.colorScheme.surface,
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -429,7 +430,7 @@ class _OrderItemRow extends StatelessWidget {
           Expanded(
             child: CustomText(
               text: item.name,
-              color: AppColors.black2,
+              color: Get.theme.colorScheme.onSurface,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               maxLines: 2,
@@ -438,8 +439,8 @@ class _OrderItemRow extends StatelessWidget {
           ),
           SizedBox(width: BaseSpacing.xs),
           CustomText(
-            text: CurrencyFormatter.amount(item.totalPrice, currency),
-            color: AppColors.black,
+            text: Money.format(item.totalPrice, currency),
+            color: Get.theme.colorScheme.onSurface,
             fontSize: 12.5,
             fontWeight: FontWeight.bold,
             fontFamily: AppTextStyles.monoFontFamily,
