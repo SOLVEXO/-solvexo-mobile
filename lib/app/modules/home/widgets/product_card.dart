@@ -32,9 +32,12 @@ class ProductCard extends StatelessWidget {
     final seller = product.sellerName?.isNotEmpty == true ? product.sellerName! : null;
     return Obx(() {
       // Prices are the server's numbers, formatted only (never computed).
-      final price = product.hasPriceRange
+      final formatted = currencyController.format(product.price, product.currency);
+      final price = product.price == 0 && !product.hasPriceRange
+          ? 'Free'.tr
+          : product.hasPriceRange
           ? '${currencyController.format(product.price, product.currency)} – ${currencyController.format(product.maxPrice, product.currency)}'
-          : currencyController.format(product.price, product.currency);
+          : formatted;
       return LuxeProductCard(
         title: product.name,
         subtitle: seller,

@@ -288,6 +288,17 @@ class AppTranslations extends Translations {
     'No categories found': 'کوئی زمرہ نہیں ملا',
     'Check back later': 'بعد میں دیکھیں',
 
+    // Reviews list
+    'Highest Rated': 'سب سے زیادہ ریٹنگ',
+    'Lowest Rated': 'سب سے کم ریٹنگ',
+    'Most Helpful': 'سب سے مفید',
+    'Oldest': 'سب سے پرانے',
+    'Helpful': 'مفید',
+    'Verified Purchase': 'تصدیق شدہ خریداری',
+    'You\'ve reviewed this product.': 'آپ اس پروڈکٹ کا جائزہ دے چکے ہیں۔',
+    'No reviews yet. Be the first to review this product!': 'ابھی کوئی جائزہ نہیں۔ اس پروڈکٹ کا پہلا جائزہ آپ دیں!',
+    'Anonymous': 'گمنام',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':

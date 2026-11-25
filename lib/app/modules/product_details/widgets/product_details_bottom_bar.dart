@@ -33,11 +33,17 @@ class ProductDetailsBottomBar extends StatelessWidget {
       child: Obx(() {
         final blocked = AppFeatures.blocksPurchase(controller.product.value?.type);
         if (blocked) {
-          return LuxeButton(
+          // A wrapping notice (the message is long); not a button.
+          return Container(
             key: const Key('digitalUnavailable'),
-            label: AppFeatures.digitalUnavailableMessage.tr,
-            style: LuxeButtonStyle.ghost,
-            onPressed: null,
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerHighest.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            child: Text(AppFeatures.digitalUnavailableMessage.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurfaceVariant)),
           );
         }
         final adding = controller.isAddtoCartLoading.value;

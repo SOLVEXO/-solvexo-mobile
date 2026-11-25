@@ -71,6 +71,7 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('bestsellersRail')), findsOneWidget);
     expect(find.textContaining('25'), findsOneWidget);
+    expect(find.text('Free'), findsOneWidget); // the fixture course costs 0
     Get.reset();
     Get.put<CurrencyController>(_NoNetCurrency(), permanent: true);
 

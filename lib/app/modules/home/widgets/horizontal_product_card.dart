@@ -96,10 +96,14 @@ class HorizontalProductCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Obx(() => Text(
-                              currencyController.format(prod.price, prod.currency),
+                        Obx(() {
+                          // Always read the controller (Obx needs an observable), then show Free for 0.
+                          final formatted = currencyController.format(prod.price, prod.currency);
+                          return Text(
+                              prod.price == 0 ? 'Free'.tr : formatted,
                               style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w700, color: cs.onSurface),
-                            )),
+                            );
+                        }),
                         // Rating only when there is at least one review.
                         if (prod.totalRatings >= 1) ...[
                           const SizedBox(width: 10),
