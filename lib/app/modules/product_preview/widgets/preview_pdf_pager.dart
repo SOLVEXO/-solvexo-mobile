@@ -1,9 +1,7 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/product_preview/controller/product_preview_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -48,15 +46,14 @@ class PreviewPdfPager extends StatelessWidget {
                     dotHeight: 6,
                     dotWidth: 6,
                     spacing: 6,
-                    activeDotColor: AppColors.primaryColor,
-                    dotColor: AppColors.gray600,
+                    activeDotColor: Luxe.gold,
+                    dotColor: Colors.white.withValues(alpha: .3),
                   ),
                 ),
               Obx(
-                () => CustomText(
-                  text: 'Page ${controller.pdfPage.value + 1} of ${pages.length} — preview only',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
+                () => Text(
+                  '${'Page'.tr} ${controller.pdfPage.value + 1} ${'of'.tr} ${pages.length} — ${'preview only'.tr}',
+                  style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark),
                 ),
               ),
             ],

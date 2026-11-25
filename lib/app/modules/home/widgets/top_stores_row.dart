@@ -1,15 +1,10 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/data/models/storefront/store_list_item_model.dart';
 import 'package:book_store_app/app/modules/category/controllers/category_controller.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -52,9 +47,9 @@ class TopStoresRow extends StatelessWidget {
         height: _rowHeightFor(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
           itemCount: stores.length,
-          separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
           itemBuilder: (_, i) => _TopStoreCard(store: stores[i]),
         ),
       );
@@ -68,90 +63,59 @@ class _TopStoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () =>
-          Get.toNamed(Routes.sellerStorefront, arguments: {'slug': store.slug}),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: TopStoresRow._cardWidth,
-        padding: EdgeInsets.all(BaseSpacing.sm),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.md),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                ClipOval(
-                  child: CommonImageView(
-                    url: store.logo,
+    final cs = Theme.of(context).colorScheme;
+    final muted = TextStyle(fontSize: 12, color: cs.onSurfaceVariant);
+    final initial = store.name.trim().isEmpty ? '?' : store.name.trim().characters.first.toUpperCase();
+    return Semantics(
+      button: true,
+      label: store.name,
+      child: GestureDetector(
+        onTap: () => Get.toNamed(Routes.sellerStorefront, arguments: {'slug': store.slug}),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: TopStoresRow._cardWidth,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+            boxShadow: Luxe.shadowSoft(false),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
                     width: 44,
                     height: 44,
-                    fit: BoxFit.cover,
+                    decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(14)),
+                    clipBehavior: Clip.antiAlias,
+                    alignment: Alignment.center,
+                    child: (store.logo ?? '').isNotEmpty
+                        ? CommonImageView(url: store.logo, width: 44, height: 44, fit: BoxFit.cover)
+                        : Text(initial, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: Luxe.onGold)),
                   ),
-                ),
-                if (store.activeCampaign != null)
-                  Positioned(
-                    right: -6,
-                    top: -6,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: BaseSpacing.xxs,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryColor,
-                        borderRadius: BorderRadius.circular(BaseRadius.xs),
-                        border: Border.all(color: AppColors.white, width: 1.5),
-                      ),
-                      child: CustomText(
-                        text: store.activeCampaign!.label,
-                        color: AppColors.white,
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  if (store.activeCampaign != null)
+                    PositionedDirectional(
+                      end: -6,
+                      top: -6,
+                      child: LuxeBadge(store.activeCampaign!.label),
                     ),
-                  ),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(
-              text: store.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              color: AppColors.textPrimary,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
-            SizedBox(height: BaseSpacing.xxs / 2),
-            Row(
-              children: [
-                SvgIcon(assetName: AppIcons.fillStar, size: 12),
-                SizedBox(width: BaseSpacing.xxs / 2),
-                CustomText(
-                  text: store.averageRating > 0
-                      ? store.averageRating.toStringAsFixed(1)
-                      : 'New',
-                  color: AppColors.greyDefault,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w400,
-                ),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.xxs / 2),
-            CustomText(
-              text: '${store.followersCount} followers',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              color: AppColors.gray600,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w400,
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(store.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: cs.onSurface)),
+              const SizedBox(height: 2),
+              Row(children: [
+                const Icon(Icons.star_rounded, size: 14, color: Luxe.gold),
+                const SizedBox(width: 3),
+                Text(store.averageRating > 0 ? store.averageRating.toStringAsFixed(1) : 'New'.tr, style: muted),
+              ]),
+              Text('${store.followersCount} ${'followers'.tr}', maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+            ],
+          ),
         ),
       ),
     );
@@ -166,39 +130,21 @@ class _TopStoresShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return SizedBox(
       height: TopStoresRow._rowHeightFor(context),
       child: ListView.separated(
+        key: const Key('buyerSkeleton'),
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
         itemCount: 4,
-        separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, __) => Shimmer.fromColors(
-          baseColor: AppColors.lightGrey.withOpacity(0.5),
-          highlightColor: AppColors.lightGrey.withOpacity(0.9),
+          baseColor: cs.outlineVariant.withValues(alpha: .5),
+          highlightColor: cs.outlineVariant.withValues(alpha: .9),
           child: Container(
             width: TopStoresRow._cardWidth,
-            padding: EdgeInsets.all(BaseSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                SizedBox(height: BaseSpacing.xs),
-                Container(height: 10, width: 84, color: AppColors.white),
-                SizedBox(height: BaseSpacing.xxs),
-                Container(height: 10, width: 56, color: AppColors.white),
-                SizedBox(height: BaseSpacing.xxs),
-                Container(height: 10, width: 70, color: AppColors.white),
-              ],
-            ),
+            decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(22)),
           ),
         ),
       ),

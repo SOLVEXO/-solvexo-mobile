@@ -1,4 +1,6 @@
 import 'package:book_store_app/app/components/skeleton.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,25 +28,29 @@ class BuyerError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, size: 40, color: Theme.of(context).colorScheme.error),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton.tonal(
-              key: const Key('buyerRetry'),
-              style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
-              onPressed: onRetry,
-              child: Text('Retry'.tr),
-            ),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: cs.error.withValues(alpha: .1), borderRadius: BorderRadius.circular(24)),
+            child: Icon(Icons.cloud_off_rounded, size: 32, color: cs.error),
+          ),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurface)),
+          const SizedBox(height: 16),
+          LuxeButton(key: const Key('buyerRetry'), label: 'Retry'.tr, icon: Icons.refresh_rounded, style: LuxeButtonStyle.ghost, expand: false, height: 46, onPressed: onRetry),
+        ]),
+      ),
+    );
+  }
 }
 
+/// Shared empty state: a gold-tinted tile, a serif title and a calm body.
 class BuyerEmpty extends StatelessWidget {
   const BuyerEmpty({super.key, required this.icon, required this.title, this.body, this.action});
   final IconData icon;
@@ -54,19 +60,24 @@ class BuyerEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 44, color: t.colorScheme.outline),
-          const SizedBox(height: 12),
-          Text(title, style: t.textTheme.titleMedium, textAlign: TextAlign.center),
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(26)),
+            child: Icon(icon, size: 34, color: Luxe.goldDeep),
+          ),
+          const SizedBox(height: 18),
+          Text(title, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
           if (body != null) ...[
             const SizedBox(height: 6),
-            Text(body!, textAlign: TextAlign.center, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            Text(body!, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
           ],
-          if (action != null) ...[const SizedBox(height: 16), action!],
+          if (action != null) ...[const SizedBox(height: 18), action!],
         ]),
       ),
     );

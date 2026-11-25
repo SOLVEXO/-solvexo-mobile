@@ -1,22 +1,20 @@
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/cart_icon_with_count.dart';
 import 'package:book_store_app/app/components/custom_bread_crumbs.dart';
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/cart/widgets/wishlist_icon_count.dart';
 import 'package:book_store_app/app/modules/home/widgets/icon_badge.dart';
 import 'package:book_store_app/app/modules/sub_category/controller/sub_category_controller.dart';
 import 'package:book_store_app/app/modules/sub_category/widgets/floating_item_row.dart';
 import 'package:book_store_app/app/modules/home/widgets/banner_carousel.dart';
 import 'package:book_store_app/app/modules/home/widgets/product_card.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/components/buyer_states.dart';
+import 'package:book_store_app/app/components/skeleton.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shimmer/shimmer.dart';
 
 class SubCategoryView extends StatelessWidget {
   const SubCategoryView({super.key});
@@ -72,41 +70,27 @@ class _SubCategoryBody extends StatelessWidget {
         const BannerCarousel(),
 
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: BaseSpacing.xs + 2),
-
               // ── Breadcrumb ────────────────────────────────────────
               CustomBreadCrumbs(categoryName: c.categoryName),
 
-              SizedBox(height: BaseSpacing.xl - BaseSpacing.xxs),
-
-              // ── Sub-category chips ────────────────────────────────
-              _SectionHeader(title: 'Shop by Subcategory'),
-              SizedBox(height: BaseSpacing.sm),
-
-              _SubCategoryChips(c: c),
-              SizedBox(height: BaseSpacing.xl),
+              // ── Sub-category chips (hidden when there are none) ──────
+              Obx(() => c.subCategories.isEmpty
+                  ? const SizedBox.shrink()
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      LuxeSectionHeader('Shop by Subcategory'.tr, padding: const EdgeInsets.only(top: 14, bottom: 10)),
+                      _SubCategoryChips(c: c),
+                    ])),
 
               // ── Products header ───────────────────────────────────
-              Row(
-                children: [
-                  _SectionHeader(title: 'All Products'),
-                  const Spacer(),
-                  Obx(
-                    () => CustomText(
-                      text: '${c.products.length} items',
-                      color: Get.theme.colorScheme.onSurfaceVariant,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: BaseSpacing.sm),
+              Obx(() => LuxeSectionHeader(
+                    'All Products'.tr,
+                    action: '${c.products.length} ${'items'.tr}',
+                    padding: const EdgeInsets.only(top: 18, bottom: 12),
+                  )),
 
               // ── Product grid ──────────────────────────────────────
               _ProductGrid(c: c),
@@ -114,37 +98,6 @@ class _SubCategoryBody extends StatelessWidget {
               SizedBox(height: BaseSpacing.xxl + BaseSpacing.xxl),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-// ─── Section Header ────────────────────────────────────────────────────────
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  const _SectionHeader({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: Luxe.goldDeep,
-            borderRadius: BorderRadius.circular(BaseRadius.xs),
-          ),
-        ),
-        SizedBox(width: BaseSpacing.xs),
-        CustomText(
-          text: title,
-          color: Get.theme.colorScheme.onSurface,
-          fontFamily: AppTextStyles.headingFontFamily,
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w600,
         ),
       ],
     );
@@ -189,100 +142,19 @@ class _SubCategoryChips extends StatelessWidget {
       }
 
       return SizedBox(
-        height: 100,
+        height: 48,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs / 2),
           itemCount: items.length,
-          separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
-          itemBuilder: (_, i) {
-            return Obx(() {
-              final chip = items[i];
-              final isSelected = c.selectedSubCategoryIndex.value == chip.index;
-              return Semantics(
-                button: true,
-                selected: isSelected,
-                label: chip.label,
-                child: GestureDetector(
-                  onTap: () => c.selectSubCategory(chip.index),
-                  child: AnimatedContainer(
-                    duration: BaseMotion.normal,
-                    width: 72,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Luxe.goldDeep.withOpacity(0.08)
-                          : Get.theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(BaseRadius.lg),
-                      border: Border.all(
-                        color: isSelected
-                            ? Luxe.goldDeep
-                            : Colors.transparent,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Get.theme.colorScheme.onSurface.withOpacity(0.04),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Image / icon container
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? Luxe.goldDeep.withOpacity(0.12)
-                                : Luxe.goldDeep.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(
-                              BaseRadius.md - 1,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              BaseRadius.md - 1,
-                            ),
-                            child:
-                                chip.imageUrl != null &&
-                                    chip.imageUrl!.isNotEmpty
-                                ? CommonImageView(
-                                    url: chip.imageUrl,
-                                    width: 44,
-                                    height: 44,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Icon(
-                                    chip.index == 0
-                                        ? Icons.grid_view_rounded
-                                        : Icons.category_rounded,
-                                    color: Luxe.goldDeep,
-                                    size: 26,
-                                  ),
-                          ),
-                        ),
-                        SizedBox(height: BaseSpacing.xxs + 1),
-                        CustomText(
-                          text: chip.label,
-                          maxLines: 2,
-                          overflow: TextOverflow.clip,
-                          textAlign: TextAlign.center,
-                          color: isSelected
-                              ? Luxe.goldDeep
-                              : Get.theme.colorScheme.onSurface,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            });
-          },
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, i) => Obx(() {
+            final chip = items[i];
+            return LuxeChip(
+              label: chip.index == 0 ? 'All'.tr : chip.label,
+              selected: c.selectedSubCategoryIndex.value == chip.index,
+              onTap: () => c.selectSubCategory(chip.index),
+            );
+          }),
         ),
       );
     });
@@ -335,66 +207,19 @@ class _ProductGrid extends StatelessWidget {
 
   Widget _buildShimmerGrid() {
     return GridView.builder(
+      key: const Key('buyerSkeleton'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 6,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        childAspectRatio: 0.65,
-      ),
-      itemBuilder: (_, __) => Shimmer.fromColors(
-        baseColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.5),
-        highlightColor: Get.theme.colorScheme.outlineVariant.withOpacity(0.9),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Get.theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(BaseRadius.lg),
-          ),
-        ),
-      ),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.65),
+      itemBuilder: (_, __) => const Skeleton(height: 240, width: double.infinity, cornerRadius: 22),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: BaseSpacing.xxl + BaseSpacing.sm),
-      child: Center(
-        child: Column(
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: Luxe.goldDeep.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(BaseRadius.xxl),
-              ),
-              child: Icon(
-                Icons.inventory_2_outlined,
-                size: 40,
-                color: Luxe.goldDeep,
-              ),
-            ),
-            SizedBox(height: BaseSpacing.xs + 2),
-            CustomText(
-              text: 'No products found',
-              color: Get.theme.colorScheme.onSurface,
-              fontSize: AppFontSize.small,
-              fontWeight: FontWeight.w600,
-            ),
-            SizedBox(height: BaseSpacing.xxs + 2),
-            CustomText(
-              text: 'Try a different subcategory',
-              color: Get.theme.colorScheme.onSurfaceVariant,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildEmptyState() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: BuyerEmpty(icon: Icons.inventory_2_outlined, title: 'No products found'.tr, body: 'Try a different subcategory'.tr),
+      );
 }
 
 // ─── Load More Button ──────────────────────────────────────────────────────
@@ -406,41 +231,10 @@ class _LoadMoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      () => Semantics(
-        button: true,
-        label: c.isLoadingProducts.value
-            ? 'Loading more products'
-            : 'Load more products',
-        child: GestureDetector(
-          onTap: c.isLoadingProducts.value ? null : c.loadMoreProducts,
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs + 2),
-            decoration: BoxDecoration(
-              color: Get.theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(BaseRadius.md),
-              border: Border.all(color: Luxe.goldDeep, width: 1.5),
-            ),
-            child: Center(
-              child: c.isLoadingProducts.value
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Luxe.goldDeep,
-                      ),
-                    )
-                  : CustomText(
-                      text: 'Load More',
-                      color: Luxe.goldDeep,
-                      fontSize: AppFontSize.small,
-                      fontWeight: FontWeight.w600,
-                    ),
-            ),
-          ),
-        ),
+      () => LuxeButton(
+        label: (c.isLoadingProducts.value ? 'Loading...' : 'Load More').tr,
+        style: LuxeButtonStyle.ghost,
+        onPressed: c.isLoadingProducts.value ? null : c.loadMoreProducts,
       ),
     );
   }

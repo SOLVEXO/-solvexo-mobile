@@ -17,6 +17,7 @@ import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -195,7 +196,7 @@ class SearchView extends StatelessWidget {
                   final label = c.searchTab.value == 1 ? 'Stores' : 'Products';
                   return _sectionHeader("${label.tr} ($count)");
                 } else if (c.searchText.value.isEmpty &&
-                    c.lastSeenProducts.isNotEmpty) {
+                    _seenWithImages.isNotEmpty) {
                   return _sectionHeader("Recently Viewed");
                 } else if (c.showSuggestions.value && !c.hasResults) {
                   return _sectionHeader("Recommended Products");
@@ -375,35 +376,38 @@ class SearchView extends StatelessWidget {
 
   /// Last seen/recently viewed list — hidden entirely until there is real
   /// history (no placeholder thumbnails).
-  Widget _lastSeenList(double w) {
-    if (c.lastSeenProducts.isEmpty) return const SizedBox();
+  /// Recently viewed products that have a real image: items without one are
+  /// hidden instead of showing a grey placeholder.
+  List<ProductModel> get _seenWithImages => c.lastSeenProducts.where((p) => p.images.isNotEmpty).toList();
 
-    // Real backend products
+  Widget _lastSeenList(double w) {
+    final seen = _seenWithImages;
+    if (seen.isEmpty) return const SizedBox();
+    final size = (w / 5).clamp(64.0, 96.0);
     return SizedBox(
-      height: 80,
+      height: size,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: c.lastSeenProducts.length,
-        separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
+        itemCount: seen.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, index) {
-          final product = c.lastSeenProducts[index];
+          final product = seen[index];
           return Semantics(
             button: true,
             label: product.name,
             child: GestureDetector(
-              // Was a no-op (only a commented-out navigation line) —
-              // tapping a recently-viewed thumbnail did nothing at all.
               onTap: () => productController.openProductDetails(product),
               child: Container(
-                width: w / 5,
+                width: size,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(BaseRadius.md),
-                  color: AppColors.shimmerHighlight,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: Luxe.shadowSoft(false),
                 ),
                 child: CommonImageView(
-                  url: product.images.isNotEmpty ? product.images.first : null,
+                  url: product.images.first,
                   fit: BoxFit.cover,
-                  radius: BorderRadius.circular(BaseRadius.md),
+                  radius: BorderRadius.circular(18),
                 ),
               ),
             ),

@@ -1,11 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Home > Category trail (Luxe): quiet captions, gold current page, RTL-safe.
 class CustomBreadCrumbs extends StatelessWidget {
   final String categoryName;
 
@@ -13,30 +10,27 @@ class CustomBreadCrumbs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
-        SvgIcon(assetName: AppIcons.home, size: AppFontSize.verySmall),
-
-        const SizedBox(width: 6),
-
         GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => Get.back(),
-          child: const CustomText(
-            text: "Home",
-            fontSize: AppFontSize.verySmall,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.home_rounded, size: 16, color: cs.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Text('Home'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            ]),
           ),
         ),
-
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Icon(Icons.chevron_right, size: 17, color: AppColors.black54),
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+          child: Icon(Icons.chevron_right_rounded, size: 18, color: cs.onSurfaceVariant),
         ),
-
-        CustomText(
-          text: categoryName,
-          fontSize: AppFontSize.verySmall,
-          color: AppColors.primaryColor,
-          fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(categoryName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
         ),
       ],
     );

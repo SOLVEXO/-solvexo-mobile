@@ -1,17 +1,13 @@
 import 'package:book_store_app/app/components/app_search_field.dart';
+import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/app/components/skeleton.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/dynamic_shimmer.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/home/widgets/product_card.dart';
 import 'package:book_store_app/app/modules/trending_products/controllers/trending_products_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,31 +18,30 @@ class TrendingProductsView extends StatelessWidget {
   TrendingProductsView({super.key});
   final TrendingProductsController c = Get.put(TrendingProductsController());
 
-  static const double _gridHPad = BaseSpacing.md - 1;
-  static const double _crossGap = BaseSpacing.sm;
+  static const double _gridHPad = 20;
+  static const double _crossGap = 14;
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: CustomAppBarTwo(title: 'Trending near you'),
+      appBar: CustomAppBarTwo(title: 'Trending near you'.tr),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppDimen.allPadding,
-              0,
-              AppDimen.allPadding,
-              BaseSpacing.md,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
             child: _SearchBar(controller: c),
           ),
           Expanded(
             child: Obx(() {
               if (c.isLoading.value) {
-                return const SingleChildScrollView(
-                  physics: NeverScrollableScrollPhysics(),
-                  child: DynamicShimmer(),
+                return GridView.builder(
+                  key: const Key('buyerSkeleton'),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 6,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.62),
+                  itemBuilder: (_, __) => const Skeleton(height: 240, width: double.infinity, cornerRadius: 22),
                 );
               }
 
@@ -58,37 +53,29 @@ class TrendingProductsView extends StatelessWidget {
                 onRefresh: () => c.fetchProducts(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.only(bottom: BaseSpacing.xl),
+                  padding: const EdgeInsets.only(bottom: 28),
                   child: Column(
                     children: [
-                      SizedBox(height: BaseSpacing.xs),
+                      const SizedBox(height: 4),
                       _ProductGrid(controller: c),
-                      SizedBox(height: BaseSpacing.md),
+                      const SizedBox(height: 16),
                       if (c.totalCount.value > 0)
-                        CustomText(
-                          text:
-                              'Showing ${c.products.length} of ${c.totalCount.value} products',
-                          color: AppColors.gray600,
-                          fontSize: AppFontSize.tiny,
+                        Text(
+                          '${'Showing'.tr} ${c.products.length} ${'of'.tr} ${c.totalCount.value} ${'products'.tr}',
+                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                         ),
-                      SizedBox(height: BaseSpacing.sm),
+                      const SizedBox(height: 12),
                       if (c.hasMore.value)
-                        OutlineButton(
-                          onPressed: c.isFetchingMore.value
-                              ? null
-                              : c.loadMoreProducts,
-                          isLoading: c.isFetchingMore.value,
-                          label: 'Load More',
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                          expand: false,
-                          compact: true,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: LuxeButton(
+                            label: 'Load More'.tr,
+                            style: LuxeButtonStyle.ghost,
+                            onPressed: c.isFetchingMore.value ? null : c.loadMoreProducts,
+                          ),
                         )
                       else
-                        CustomText(
-                          text: "You've reached the end",
-                          color: AppColors.lightGrey7,
-                          fontSize: AppFontSize.tiny,
-                        ),
+                        Text("You've reached the end".tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -113,13 +100,13 @@ class _SearchBar extends StatelessWidget {
       () => AppSearchField(
         controller: controller.searchTextCtrl,
         onChanged: controller.onSearchChanged,
-        staticHint: 'Search products…',
+        staticHint: 'Search products…'.tr,
         suffixIcon: controller.searchQuery.value.isNotEmpty
             ? GestureDetector(
                 onTap: controller.clearSearch,
-                child: const SvgIcon(
+                child: SvgIcon(
                   assetName: AppIcons.cross,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               )
             : null,
@@ -161,7 +148,7 @@ class _ProductGrid extends StatelessWidget {
               itemCount: controller.products.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                mainAxisSpacing: BaseSpacing.md - 2,
+                mainAxisSpacing: 14,
                 crossAxisSpacing: TrendingProductsView._crossGap,
                 mainAxisExtent: cellHeight,
               ),
@@ -182,33 +169,9 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.hasQuery});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SvgIcon(
-            assetName: AppIcons.shoppingBag,
-            size: 64,
-            color: AppColors.greySwatch400,
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          CustomText(
-            text: 'No products found',
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-          ),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(
-            text: hasQuery
-                ? 'Try a different search term'
-                : 'Check back soon for new arrivals',
-            color: AppColors.lightGrey7,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w400,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BuyerEmpty(
+        icon: hasQuery ? Icons.search_off_rounded : Icons.local_mall_outlined,
+        title: 'No products found'.tr,
+        body: (hasQuery ? 'Try a different search term' : 'Check back soon for new arrivals').tr,
+      );
 }

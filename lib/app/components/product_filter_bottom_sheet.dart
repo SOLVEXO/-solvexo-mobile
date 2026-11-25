@@ -1,6 +1,7 @@
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,6 +20,19 @@ class ProductFilterResult {
     required this.rating,
     required this.sort,
   });
+}
+
+/// Price limits for the filter: the API filters on the listed (PKR) variant
+/// price and sends no limits of its own, so the range is a sensible PKR
+/// default that grows to fit the dearest product the catalogue returns.
+class PriceBounds {
+  PriceBounds._();
+  static const double min = 0;
+  static const double defaultMax = 20000;
+  static const String currency = 'PKR';
+
+  /// Smallest "round" max (nearest 1,000) that covers [highest].
+  static double maxFor(double highest) => highest <= defaultMax ? defaultMax : (highest / 1000).ceilToDouble() * 1000;
 }
 
 class _SortOption {
@@ -52,7 +66,7 @@ class ProductFilterBottomSheet extends StatefulWidget {
   const ProductFilterBottomSheet({
     super.key,
     this.minBound = 0,
-    this.maxBound = 1000,
+    this.maxBound = PriceBounds.defaultMax,
     required this.initialMinPrice,
     required this.initialMaxPrice,
     required this.initialRating,
@@ -169,8 +183,8 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _PriceTag(label: 'Min', value: '\$${_minPrice.toInt()}'),
-                      _PriceTag(label: 'Max', value: '\$${_maxPrice.toInt()}', end: true),
+                      _PriceTag(label: 'Min', value: Money.format(_minPrice, PriceBounds.currency)),
+                      _PriceTag(label: 'Max', value: Money.format(_maxPrice, PriceBounds.currency), end: true),
                     ],
                   ),
                   SliderTheme(
@@ -185,6 +199,7 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                     child: RangeSlider(
                       min: widget.minBound,
                       max: widget.maxBound,
+                      divisions: ((widget.maxBound - widget.minBound) / 250).round().clamp(1, 400),
                       values: RangeValues(_minPrice, _maxPrice),
                       onChanged: (v) => setState(() {
                         _minPrice = v.start;

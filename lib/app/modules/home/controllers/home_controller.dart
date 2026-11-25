@@ -112,9 +112,24 @@ class HomeController extends BaseController {
   final RxString selectedSort = 'newest'.obs;
   final TextEditingController searchTextCtrl = TextEditingController();
   static const double priceBoundMin = 0.0;
-  static const double priceBoundMax = 1000.0;
+  /// PKR upper limit; grows to fit the dearest product seen (see PriceBounds).
+  final RxDouble priceMax = PriceBounds.defaultMax.obs;
+  double get priceBoundMax => priceMax.value;
   final RxDouble currentMinFilter = priceBoundMin.obs;
-  final RxDouble currentMaxFilter = priceBoundMax.obs;
+  final RxDouble currentMaxFilter = PriceBounds.defaultMax.obs;
+
+  void _growPriceBound(Iterable<ProductModel> list) {
+    if (list.isEmpty) return;
+    var highest = 0.0;
+    for (final e in list) {
+      if (e.price > highest) highest = e.price;
+    }
+    final next = PriceBounds.maxFor(highest);
+    if (next <= priceMax.value) return;
+    final unbounded = currentMaxFilter.value >= priceMax.value;
+    priceMax.value = next;
+    if (unbounded) currentMaxFilter.value = next;
+  }
   final RxDouble selectedRating = 0.0.obs;
 
   // ─── Static address (placeholder) ────────────────────────────────────────
@@ -317,6 +332,7 @@ class HomeController extends BaseController {
           products.assignAll(response.products);
         }
 
+        _growPriceBound(products);
         totalPages.value = response.pages;
         totalProductsCount.value = response.total;
         hasMoreProducts.value = currentPage.value < totalPages.value;

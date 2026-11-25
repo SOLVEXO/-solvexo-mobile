@@ -185,14 +185,22 @@ class HomeView extends BaseView<HomeController> {
                       // SizedBox(height: BaseSpacing.sm),
 
                       // ── Top Stores ────────────────────────────────────────
-                      HomeSectionHeader(
-                        title: 'Top Stores',
-                        viewMore: true,
-                        onViewMore: () => Get.toNamed(Routes.storesView),
-                      ),
-
-                      // SizedBox(height: BaseSpacing.sm),
-                      TopStoresRow(),
+                      // Hidden (header and gap) once loaded with no stores.
+                      Obx(() {
+                        final loading = controller.isLoading.value || Get.find<CategoryController>().isLoading.value;
+                        if (!loading && controller.topStores.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            HomeSectionHeader(
+                              title: 'Top Stores',
+                              viewMore: true,
+                              onViewMore: () => Get.toNamed(Routes.storesView),
+                            ),
+                            TopStoresRow(),
+                          ],
+                        );
+                      }),
 
                       SizedBox(height: BaseSpacing.sm),
 
