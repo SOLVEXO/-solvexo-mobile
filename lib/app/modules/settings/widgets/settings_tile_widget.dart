@@ -1,10 +1,7 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/settings/controllers/settings_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 
 class SettingsTileWidget extends StatelessWidget {
@@ -13,58 +10,26 @@ class SettingsTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final cs = Theme.of(context).colorScheme;
+    const danger = Color(0xFFDE4560);
+    return LuxeListItem(
+      title: tile.title,
+      danger: tile.isDanger,
       onTap: tile.onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppDimen.allPadding,
-          vertical: 14,
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: tile.isDanger ? danger.withValues(alpha: .12) : Luxe.gold.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(13),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: tile.isDanger
-                    ? AppColors.lightRed
-                    : AppColors.background,
-                borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-              ),
-              alignment: Alignment.center,
-              child: SvgIcon(
-                assetName: tile.icon,
-                size: 20,
-                color: tile.isDanger ? AppColors.red : AppColors.primaryColor,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: CustomText(
-                text: tile.title,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.w500,
-                color: tile.isDanger ? AppColors.red : AppColors.black,
-              ),
-            ),
-            if (tile.trailing != null) ...[
-              const SizedBox(width: 8),
-              CustomText(
-                text: tile.trailing!,
-                fontSize: AppFontSize.verySmall,
-                color: tile.isDanger ? AppColors.red : AppColors.lightGrey5,
-              ),
-            ],
-            const SizedBox(width: 6),
-            SvgIcon(
-              assetName: AppIcons.chevronRight,
-              size: 18,
-              color: tile.isDanger ? AppColors.red : AppColors.lightGrey5,
-            ),
-          ],
-        ),
+        alignment: Alignment.center,
+        child: SvgIcon(assetName: tile.icon, size: 20, color: tile.isDanger ? danger : Luxe.goldDeep),
       ),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (tile.trailing != null) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Text(tile.trailing!, style: TextStyle(fontSize: 13, color: tile.isDanger ? danger : cs.onSurfaceVariant))),
+        Icon(Icons.chevron_right_rounded, color: tile.isDanger ? danger : cs.onSurfaceVariant),
+      ]),
     );
   }
 }

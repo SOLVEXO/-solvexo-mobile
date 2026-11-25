@@ -304,6 +304,19 @@ class AppTranslations extends Translations {
 
     // Library
 
+    // Account
+    'Buyer Account': 'خریدار اکاؤنٹ',
+    'Welcome, Guest': 'خوش آمدید، مہمان',
+    'Login to track orders, save your wishlist and more': 'آرڈرز ٹریک کرنے اور پسندیدہ محفوظ کرنے کے لیے لاگ اِن کریں',
+    'Login / Sign Up': 'لاگ اِن / سائن اَپ',
+    'Addresses': 'پتے',
+    'MY ORDERS': 'میرے آرڈرز',
+    'ACCOUNT': 'اکاؤنٹ',
+    'SUPPORT': 'معاونت',
+    'SELLING': 'فروخت',
+    'DANGER ZONE': 'خطرناک زون',
+    'SHOPPING': 'خریداری',
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
