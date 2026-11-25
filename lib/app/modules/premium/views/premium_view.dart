@@ -5,6 +5,7 @@ import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -42,23 +43,35 @@ class _Intro extends StatelessWidget {
   const _Intro();
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     Widget row(IconData i, String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(children: [Icon(i, color: t.colorScheme.primary), const SizedBox(width: 10), Expanded(child: Text(text))]),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .18), borderRadius: BorderRadius.circular(11)),
+              child: Icon(i, size: 19, color: Luxe.goldLight),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.35))),
+          ]),
         );
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    // Dark hero (the Premium surface is always dark, like the HTML).
+    return LuxeRise(
+      child: LuxeHeroCard(
+        radius: 28,
+        padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Member prices and more'.tr, style: t.textTheme.titleLarge),
+          LuxeBadge('PREMIUM', icon: Icons.workspace_premium_rounded, dark: true),
           const SizedBox(height: 12),
+          Text('Member prices and more'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 30, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 16),
           row(Icons.sell_outlined, 'Member prices on products that offer them'.tr),
           row(Icons.schedule_outlined, 'Early access to sales'.tr),
           row(Icons.child_care_outlined, 'More children in your account'.tr),
           row(Icons.support_agent_outlined, 'Priority support'.tr),
-          Text('Paid by bank transfer; an Edudeen admin confirms your payment.'.tr, style: t.textTheme.bodySmall),
+          const SizedBox(height: 2),
+          Text('Paid by bank transfer; an Edudeen admin confirms your payment.'.tr, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
         ]),
       ),
     );
@@ -71,60 +84,69 @@ class _Plans extends GetView<PremiumController> {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.plans.isEmpty) return BuyerEmpty(icon: Icons.workspace_premium_outlined, title: 'No Premium plans right now'.tr);
-      final t = Theme.of(context);
+      final cs = Theme.of(context).colorScheme;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SegmentedButton<bool>(
+        // Keys stay on the wrappers (existing tests find the toggles by them).
+        KeyedSubtree(
           key: const Key('premiumInterval'),
-          segments: [
-            ButtonSegment(value: false, label: Text('Monthly'.tr)),
-            ButtonSegment(value: true, label: Text('Yearly'.tr)),
-          ],
-          selected: {controller.yearly.value},
-          onSelectionChanged: (v) => controller.yearly.value = v.first,
+          child: LuxeSegmented(
+            items: ['Monthly'.tr, 'Yearly'.tr],
+            index: controller.yearly.value ? 1 : 0,
+            onChanged: (i) => controller.yearly.value = i == 1,
+          ),
         ),
-        const SizedBox(height: 8),
-        SegmentedButton<String>(
+        const SizedBox(height: 10),
+        KeyedSubtree(
           key: const Key('premiumCurrency'),
-          segments: const [ButtonSegment(value: 'PKR', label: Text('PKR')), ButtonSegment(value: 'USD', label: Text('USD'))],
-          selected: {controller.currency.value},
-          onSelectionChanged: (v) => controller.currency.value = v.first,
+          child: LuxeSegmented(
+            items: const ['PKR', 'USD'],
+            index: controller.currency.value == 'USD' ? 1 : 0,
+            onChanged: (i) => controller.currency.value = i == 1 ? 'USD' : 'PKR',
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         for (final p in controller.plans)
-          Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p.name, style: t.textTheme.titleMedium),
-                if (p.description != null) Text(p.description!, style: t.textTheme.bodySmall),
-                const SizedBox(height: 8),
-                Text(
-                  '${Money.format(p.price(controller.interval, controller.currency.value), controller.currency.value)} / ${controller.yearly.value ? 'year'.tr : 'month'.tr}',
-                  key: Key('planPrice_${p.id}'),
-                  style: t.textTheme.headlineSmall,
-                ),
-                if (controller.yearly.value && p.yearlySavingsPercent != null)
-                  Text('${'Save'.tr} ${p.yearlySavingsPercent}%', style: TextStyle(color: t.colorScheme.primary)),
-                const SizedBox(height: 12),
-                if (!controller.signedIn.value)
-                  OutlinedButton(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    onPressed: () async {
-                      await Get.toNamed(Routes.authTabView);
-                      controller.load();
-                    },
-                    child: Text('Log in to join'.tr),
-                  )
-                else
-                  FilledButton(
-                    key: Key('subscribe_${p.id}'),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    onPressed: controller.busy.value ? null : () => controller.subscribe(p),
-                    child: Text('Join Premium'.tr),
-                  ),
-              ]),
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: Luxe.gold.withValues(alpha: .55), width: 1.4),
+              boxShadow: Luxe.shadowSoft(false),
             ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.name, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              if (p.description != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(p.description!, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant))),
+              const SizedBox(height: 12),
+              // The price is the server's plan price, formatted only.
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: Money.format(p.price(controller.interval, controller.currency.value), controller.currency.value), style: TextStyle(fontFamily: Luxe.serif, fontSize: 34, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                  TextSpan(text: ' / ${controller.yearly.value ? 'year'.tr : 'month'.tr}', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+                ]),
+                key: Key('planPrice_${p.id}'),
+              ),
+              if (controller.yearly.value && p.yearlySavingsPercent != null)
+                Padding(padding: const EdgeInsets.only(top: 6), child: LuxeBadge('${'Save'.tr} ${p.yearlySavingsPercent}%', tone: LuxeTone.ok)),
+              const SizedBox(height: 14),
+              if (!controller.signedIn.value)
+                LuxeButton(
+                  label: 'Log in to join'.tr,
+                  style: LuxeButtonStyle.ghost,
+                  onPressed: () async {
+                    await Get.toNamed(Routes.authTabView);
+                    controller.load();
+                  },
+                )
+              else
+                LuxeButton(
+                  key: Key('subscribe_${p.id}'),
+                  label: 'Join Premium'.tr,
+                  trailing: Icons.chevron_right_rounded,
+                  onPressed: controller.busy.value ? null : () => controller.subscribe(p),
+                ),
+            ]),
           ),
       ]);
     });

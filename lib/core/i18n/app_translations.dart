@@ -336,6 +336,8 @@ class AppTranslations extends Translations {
     'Cancel Order': 'آرڈر منسوخ کریں',
     'Request Refund': 'رقم واپسی کی درخواست',
 
+    // Premium
+
     // Maintenance
     'We’ll be right back': 'ہم جلد واپس آئیں گے',
     'Edudeen is being updated. Please check back shortly.':
