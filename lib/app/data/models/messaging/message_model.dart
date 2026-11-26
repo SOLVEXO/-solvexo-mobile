@@ -1,3 +1,4 @@
+import 'package:book_store_app/utils/money.dart';
 /// Mirrors `solvexo-api`'s `Message` schema (`src/messaging/schemas/message.schema.ts`).
 class MessageAttachment {
   final String url;
@@ -43,13 +44,20 @@ class MessageProductShare {
   final String productId;
   final String title;
   final double price;
+
+  /// Currency the server snapshotted with the share (null on old messages).
+  final String? currency;
   final String? image;
   final String? slug;
+
+  /// Price with its own currency; old snapshots (no currency) show no symbol.
+  String get priceText => (currency ?? '').isEmpty ? price.toStringAsFixed(price % 1 == 0 ? 0 : 2) : Money.format(price, currency);
 
   const MessageProductShare({
     required this.productId,
     required this.title,
     required this.price,
+    this.currency,
     this.image,
     this.slug,
   });
@@ -58,6 +66,7 @@ class MessageProductShare {
         productId: json['productId'] as String? ?? '',
         title: json['title'] as String? ?? '',
         price: (json['price'] as num?)?.toDouble() ?? 0,
+        currency: json['currency'] as String?,
         image: json['image'] as String?,
         slug: json['slug'] as String?,
       );

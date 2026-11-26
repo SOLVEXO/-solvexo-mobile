@@ -1,4 +1,3 @@
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -7,32 +6,26 @@ class ChatShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    Widget bubble(AlignmentDirectional align, double width) => Align(
+          alignment: align,
+          child: Container(margin: const EdgeInsets.symmetric(vertical: 6), width: width, height: 44, decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(20))),
+        );
     return Shimmer.fromColors(
-      baseColor: AppColors.lightGrey2.withOpacity(0.6),
-      highlightColor: AppColors.background,
+      key: const Key('buyerSkeleton'),
+      baseColor: cs.outlineVariant.withValues(alpha: .6),
+      highlightColor: Theme.of(context).scaffoldBackgroundColor,
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         physics: const NeverScrollableScrollPhysics(),
         children: [
-          _bubble(align: Alignment.centerLeft, width: 190),
-          _bubble(align: Alignment.centerRight, width: 140),
-          _bubble(align: Alignment.centerLeft, width: 220),
-          _bubble(align: Alignment.centerLeft, width: 130),
-          _bubble(align: Alignment.centerRight, width: 170),
-          _bubble(align: Alignment.centerRight, width: 100),
+          bubble(AlignmentDirectional.centerStart, 190),
+          bubble(AlignmentDirectional.centerEnd, 140),
+          bubble(AlignmentDirectional.centerStart, 220),
+          bubble(AlignmentDirectional.centerStart, 130),
+          bubble(AlignmentDirectional.centerEnd, 170),
+          bubble(AlignmentDirectional.centerEnd, 100),
         ],
-      ),
-    );
-  }
-
-  Widget _bubble({required Alignment align, required double width}) {
-    return Align(
-      alignment: align,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        width: width,
-        height: 40,
-        decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(16)),
       ),
     );
   }

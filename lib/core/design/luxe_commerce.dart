@@ -607,3 +607,83 @@ class LuxeSurface extends StatelessWidget {
     );
   }
 }
+
+/// Expandable raised card (FAQ rows, rule lists): a title row with a chevron
+/// that rotates, and a body revealed with a short animation. 44+ px target,
+/// direction-aware, announces its expanded state to screen readers.
+class LuxeExpandCard extends StatefulWidget {
+  const LuxeExpandCard({super.key, required this.title, required this.body, this.leading, this.initiallyExpanded = false, this.onExpandedChanged});
+
+  final String title;
+  final Widget body;
+  final Widget? leading;
+  final bool initiallyExpanded;
+  final ValueChanged<bool>? onExpandedChanged;
+
+  @override
+  State<LuxeExpandCard> createState() => _LuxeExpandCardState();
+}
+
+class _LuxeExpandCardState extends State<LuxeExpandCard> {
+  late bool _open = widget.initiallyExpanded;
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    widget.onExpandedChanged?.call(_open);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _open ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: _open ? 1.4 : 1),
+        boxShadow: Luxe.shadowSoft(false),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            button: true,
+            expanded: _open,
+            label: widget.title,
+            child: GestureDetector(
+              onTap: _toggle,
+              behavior: HitTestBehavior.opaque,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 10, 10),
+                  child: Row(
+                    children: [
+                      if (widget.leading != null) ...[widget.leading!, const SizedBox(width: 12)],
+                      Expanded(child: Text(widget.title, style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w500, color: cs.onSurface))),
+                      AnimatedRotation(
+                        turns: _open ? .5 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(Icons.keyboard_arrow_down_rounded, color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Divider(height: 1, color: cs.outlineVariant), const SizedBox(height: 12), widget.body]),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
+}
