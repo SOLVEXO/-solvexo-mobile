@@ -122,9 +122,9 @@ class _RootChips extends StatelessWidget {
       final selected = controller.railSelection.value;
       return SizedBox(
         height: 48,
-        child: ListView(
+        child: LuxeEdgeFade(child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
+          padding: const EdgeInsetsDirectional.only(start: 20, end: 40),
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -136,7 +136,7 @@ class _RootChips extends StatelessWidget {
                 child: LuxeChip(label: cat.name, selected: selected?.id == cat.id, onTap: () => controller.selectRail(cat)),
               ),
           ],
-        ),
+        )),
       );
     });
   }

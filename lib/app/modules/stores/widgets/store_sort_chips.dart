@@ -19,16 +19,16 @@ class StoreSortChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 48,
-      child: ListView.separated(
+      child: LuxeEdgeFade(child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
+        padding: const EdgeInsetsDirectional.only(start: 20, end: 40),
         itemCount: _options.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final (value, label) = _options[i];
           return Obx(() => LuxeChip(label: label.tr, selected: controller.sort.value == value, onTap: () => controller.changeSort(value)));
         },
-      ),
+      )),
     );
   }
 }

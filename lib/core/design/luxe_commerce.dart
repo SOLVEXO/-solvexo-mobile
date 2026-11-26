@@ -58,6 +58,8 @@ class LuxeProductCover extends StatelessWidget {
                     title,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
+                    // Decorative cover text: it does not grow with the text scale (it would clip in small covers).
+                    textScaler: TextScaler.noScaling,
                     style: const TextStyle(fontFamily: Luxe.serif, fontSize: 16, height: 1.15, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
                 ),

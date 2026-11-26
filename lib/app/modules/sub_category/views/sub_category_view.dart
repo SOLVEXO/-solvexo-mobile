@@ -143,8 +143,9 @@ class _SubCategoryChips extends StatelessWidget {
 
       return SizedBox(
         height: 48,
-        child: ListView.separated(
+        child: LuxeEdgeFade(child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          padding: const EdgeInsetsDirectional.only(end: 36),
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (_, i) => Obx(() {
@@ -155,7 +156,7 @@ class _SubCategoryChips extends StatelessWidget {
               onTap: () => c.selectSubCategory(chip.index),
             );
           }),
-        ),
+        )),
       );
     });
   }

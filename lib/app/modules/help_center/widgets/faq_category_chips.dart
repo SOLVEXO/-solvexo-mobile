@@ -24,9 +24,9 @@ class FaqCategoryChips extends StatelessWidget {
       if (controller.categories.length <= 1) return const SizedBox.shrink();
       return SizedBox(
         height: 48,
-        child: ListView.separated(
+        child: LuxeEdgeFade(child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
+          padding: const EdgeInsetsDirectional.only(start: 20, end: 40),
           itemCount: controller.categories.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (_, i) {
@@ -37,7 +37,7 @@ class FaqCategoryChips extends StatelessWidget {
               onTap: () => controller.filterByCategory(category),
             );
           },
-        ),
+        )),
       );
     });
   }
