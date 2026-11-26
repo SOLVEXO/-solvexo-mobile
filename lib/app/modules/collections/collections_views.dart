@@ -87,6 +87,7 @@ class _ShelfViewState extends State<ShelfView> {
           Padding(padding: const EdgeInsets.only(top: 6), child: Align(alignment: AlignmentDirectional.centerStart, child: LuxeBadge('${d['ageLabel']}'))),
         if ((d['description'] ?? '').toString().isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 10), child: Text('${d['description']}', style: TextStyle(fontSize: 14, height: 1.45, color: cs.onSurface))),
+        const SizedBox(height: 16),
       ];
       if (_kind == ShelfKind.bundle) {
         // Prices are the server's bundleQuote; nothing is calculated here.
@@ -159,7 +160,7 @@ class _ShelfViewState extends State<ShelfView> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface)),
-                if (p.currency != null) Text(Money.format(p.price, p.currency), style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                if (p.currency != null) Text(p.price == 0 ? 'Free'.tr : Money.format(p.price, p.currency), style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 if (blocked) Padding(padding: const EdgeInsets.only(top: 2), child: Text(AppFeatures.digitalUnavailableMessage.tr, style: TextStyle(fontSize: 12, height: 1.3, color: cs.onSurfaceVariant))),
               ]),
             ),

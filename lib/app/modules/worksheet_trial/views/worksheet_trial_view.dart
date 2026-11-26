@@ -63,7 +63,7 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
                 Row(
                   children: [
                     Expanded(child: Text('Number of questions'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface))),
-                    Obx(() => _StepperButton(icon: Icons.remove, label: 'Fewer'.tr, onTap: controller.decrementQuestions)),
+                    _StepperButton(icon: Icons.remove, label: 'Fewer'.tr, onTap: controller.decrementQuestions),
                     SizedBox(
                       width: 52,
                       child: Center(

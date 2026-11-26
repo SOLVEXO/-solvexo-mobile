@@ -34,7 +34,7 @@ class FAQDetailView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (faq.category.isNotEmpty) LuxeBadge(_capitalize(faq.category)),
+            if (faq.category.isNotEmpty) LuxeBadge(_capitalize(faq.category).tr),
             const SizedBox(height: 14),
             LuxeSurface(
               padding: const EdgeInsets.all(18),
