@@ -1,16 +1,11 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
-import 'package:book_store_app/app/modules/ai_studio/widgets/ai_form_widgets.dart';
 import 'package:book_store_app/app/modules/ai_studio/widgets/generation_output_view.dart';
 import 'package:book_store_app/app/modules/login/controller/auth_tabs_controller.dart';
 import 'package:book_store_app/app/modules/worksheet_trial/controllers/worksheet_trial_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,169 +24,98 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: const CustomAppBarTwo(title: 'Free Worksheet Builder'),
+      appBar: CustomAppBarTwo(title: 'Free Worksheet Builder'.tr),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          BaseSpacing.md,
-          BaseSpacing.md,
-          BaseSpacing.md,
-          BaseSpacing.xxl * 2,
-        ),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 40),
         children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(BaseSpacing.sm + 2),
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(BaseRadius.lg),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: AppColors.primaryColor,
-                  size: 20,
-                ),
-                SizedBox(width: BaseSpacing.xs),
-                Expanded(
-                  child: CustomText(
-                    text: 'Free trial — no sign-up needed. Generate a sample worksheet in seconds.',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w500,
+          // Pattern: Premium/Account hero card + LuxeField form + gold CTA.
+          LuxeRise(
+            child: LuxeHeroCard(
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.auto_awesome_rounded, color: Luxe.onGold, size: 22),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text('Free trial — no sign-up needed. Generate a sample worksheet in seconds.'.tr, style: const TextStyle(fontSize: 14, height: 1.4, color: Colors.white)),
+                  ),
+                ],
+              ),
             ),
           ),
-          SizedBox(height: BaseSpacing.lg),
-          const AiFieldLabel('Subject'),
-          CustomTextField(
-            controller: controller.subjectCtrl,
-            hintText: 'e.g. Fractions',
-          ),
-          SizedBox(height: BaseSpacing.md),
-          const AiFieldLabel('Grade Level'),
-          CustomTextField(
-            controller: controller.gradeLevelCtrl,
-            hintText: 'e.g. Grade 4',
-          ),
-          SizedBox(height: BaseSpacing.md),
-          AiFieldLabel('Topics (comma separated, up to ${WorksheetTrialController.maxTopics})'),
-          CustomTextField(
-            controller: controller.topicsCtrl,
-            hintText: 'e.g. adding fractions, simplifying',
-            maxLines: 2,
-          ),
-          SizedBox(height: BaseSpacing.md),
-          const AiFieldLabel('Number of questions'),
-          Obx(
-            () => Row(
+          const SizedBox(height: 20),
+          LuxeField(label: 'Subject'.tr, controller: controller.subjectCtrl, textInputAction: TextInputAction.next),
+          const SizedBox(height: 12),
+          LuxeField(label: 'Grade Level'.tr, controller: controller.gradeLevelCtrl, textInputAction: TextInputAction.next),
+          const SizedBox(height: 12),
+          LuxeField(label: '${'Topics (comma separated, up to'.tr} ${WorksheetTrialController.maxTopics})', controller: controller.topicsCtrl, maxLines: 2, keyboardType: TextInputType.multiline),
+          const SizedBox(height: 18),
+          LuxeSurface(
+            padding: const EdgeInsets.all(14),
+            child: Column(
               children: [
-                _StepperButton(
-                  icon: Icons.remove,
-                  onTap: controller.decrementQuestions,
-                ),
-                SizedBox(
-                  width: 60,
-                  child: Center(
-                    child: CustomText(
-                      text: '${controller.questionCount.value}',
-                      color: AppColors.black2,
-                      fontSize: AppFontSize.medium,
-                      fontWeight: FontWeight.w600,
+                Row(
+                  children: [
+                    Expanded(child: Text('Number of questions'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface))),
+                    Obx(() => _StepperButton(icon: Icons.remove, label: 'Fewer'.tr, onTap: controller.decrementQuestions)),
+                    SizedBox(
+                      width: 52,
+                      child: Center(
+                        child: Obx(() => Text('${controller.questionCount.value}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface))),
+                      ),
                     ),
+                    _StepperButton(icon: Icons.add, label: 'More'.tr, onTap: controller.incrementQuestions),
+                  ],
+                ),
+                Divider(height: 22, color: cs.outlineVariant),
+                Obx(
+                  () => Row(
+                    children: [
+                      Expanded(child: Text('Include answer key'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface))),
+                      Switch(value: controller.includeAnswerKey.value, onChanged: (v) => controller.includeAnswerKey.value = v, activeColor: Luxe.onGold, activeTrackColor: Luxe.gold),
+                    ],
                   ),
                 ),
-                _StepperButton(
-                  icon: Icons.add,
-                  onTap: controller.incrementQuestions,
-                ),
               ],
             ),
           ),
-          SizedBox(height: BaseSpacing.md),
-          Obx(
-            () => Row(
-              children: [
-                Switch(
-                  value: controller.includeAnswerKey.value,
-                  onChanged: (v) => controller.includeAnswerKey.value = v,
-                  activeColor: AppColors.primaryColor,
-                ),
-                CustomText(
-                  text: 'Include answer key',
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.verySmall,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: BaseSpacing.lg),
-          Obx(
-            () => PrimaryButton(
-              label: 'Generate with AI',
-              isLoading: controller.isGenerating.value,
-              onPressed: controller.generate,
-            ),
-          ),
-          SizedBox(height: BaseSpacing.lg),
+          const SizedBox(height: 22),
+          Obx(() => LuxeButton(
+                key: const Key('trialGenerate'),
+                label: (controller.isGenerating.value ? 'Generating...' : 'Generate with AI').tr,
+                icon: Icons.auto_awesome_rounded,
+                onPressed: controller.isGenerating.value ? null : controller.generate,
+              )),
+          const SizedBox(height: 22),
           Obx(() {
             final output = controller.result.value;
             if (output == null) return const SizedBox.shrink();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: 'Result',
-                  color: AppColors.black2,
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppFontSize.small2,
+                Text('Result'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(height: 10),
+                LuxeSurface(
+                  padding: const EdgeInsets.all(12),
+                  child: GenerationOutputView(toolType: 'worksheet_builder', output: output),
                 ),
-                SizedBox(height: BaseSpacing.sm),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(BaseSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(BaseRadius.lg),
-                    boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-                  ),
-                  child: GenerationOutputView(
-                    toolType: 'worksheet_builder',
-                    output: output,
-                  ),
-                ),
-                SizedBox(height: BaseSpacing.md),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(BaseSpacing.sm + 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryColorLight.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(BaseRadius.lg),
-                  ),
+                const SizedBox(height: 16),
+                LuxeSurface(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CustomText(
-                        text: 'Like what you see?',
-                        color: AppColors.black2,
-                        fontSize: AppFontSize.verySmall,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      SizedBox(height: BaseSpacing.xxs),
-                      CustomText(
-                        text: 'Sellers get unlimited generations, regenerate, and 5 more AI tools in AI Studio.',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                      ),
-                      SizedBox(height: BaseSpacing.sm),
-                      PrimaryButton(
-                        label: 'Create a free seller account to unlock AI Studio',
-                        onPressed: _goToSignup,
-                      ),
+                      Text('Like what you see?'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                      const SizedBox(height: 4),
+                      Text('Sellers get unlimited generations, regenerate, and 5 more AI tools in AI Studio.'.tr, style: TextStyle(fontSize: 12, height: 1.4, color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 14),
+                      LuxeButton(label: 'Create a free seller account to unlock AI Studio'.tr, onPressed: _goToSignup),
                     ],
                   ),
                 ),
@@ -206,22 +130,25 @@ class WorksheetTrialView extends GetView<WorksheetTrialController> {
 
 class _StepperButton extends StatelessWidget {
   final IconData icon;
+  final String label;
   final VoidCallback onTap;
-  const _StepperButton({required this.icon, required this.onTap});
+  const _StepperButton({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.white2,
-          borderRadius: BorderRadius.circular(10),
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: cs.surface, shape: BoxShape.circle, border: Border.all(color: cs.outlineVariant)),
+          child: Icon(icon, size: 20, color: cs.onSurface),
         ),
-        child: Icon(icon, size: 18, color: AppColors.black2),
       ),
     );
   }
