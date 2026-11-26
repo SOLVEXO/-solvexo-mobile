@@ -74,3 +74,21 @@ Set centrally in `BaseTypography` (theme), applied to hardcoded styles by a one-
 Screen heading 22/w600 - section 17/w600 - card title 14-15/w500 - body 14/w400 (1.4) - caption 12/w400 -
 button 15/w600 - price 15-16/w600 - app bar 17/w600. w700 only for the order total. Urdu (Nastaliq) is
 scaled 0.92 with a 1.3x line height. Sellers screens are untouched (not yet redesigned).
+
+## Buyer sessions 1-3 (screens not in the HTML)
+Pattern used: ivory page, glass back button, serif title, `LuxeSurface` cards, gold CTA, `LuxeField`, `LuxeChip`, shared `BuyerEmpty` / `BuyerError` / `Skeleton`.
+
+| Area | Status |
+|---|---|
+| Category, sub-category, stores, trending, store page, product preview, my reviews | DONE |
+| Messaging inbox + chat, Help centre + FAQ (`LuxeExpandCard`), Contact us, Change password, Notification preferences, Referrals | DONE |
+| Shared wishlist, shelf / bundle / picks / learning paths, Worksheet trial, Map picker | DONE |
+| Dialogs: `LuxeDialog` (confirm / alert / destructive) used by every buyer flow; `showCustomDialog`, `CustomConfirmDialog`, rationale, account switch, checkout, cart, library resume | DONE |
+| Sheets: `LuxeSheet` / `LuxeSheetBody` (handle, serif title, radius 28): language, image picker, delivery option, file picker, review item picker, buy now, login prompt, `CustomBottomSheet` callers | DONE |
+| Toast, snackbar, date / time picker, progress indicator (theme) | DONE |
+| Shared loading / error / empty: `BuyerSkeleton`, `BuyerError`, `BuyerEmpty` (`BaseEmptyView` / `BaseErrorView` delegate to them) | DONE |
+| `get_notified` route (nothing navigates to it), `main_app_bar.dart` (unused) | NOT DONE: dead code, left as is |
+| About page body | English only: static content, no Urdu text provided |
+| Seller screens, AI Studio | OUT OF SCOPE (later sessions) |
+
+Remaining legacy on the buyer side (counts): `AppColors.*` 89 (mostly shimmer shapes, status colours, `base_view_screen` defaults, `store_status_style`), `Colors.white` 103 (text on gold/ink hero cards), `Colors.black` 28 (shadows), old buttons 2 (dead code), `CustomText(` 68 (neutral wrapper, theme colours).
