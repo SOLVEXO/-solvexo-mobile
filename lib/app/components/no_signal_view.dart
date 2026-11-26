@@ -1,51 +1,35 @@
-import 'package:book_store_app/app/components/buttons/app_button.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/data/services/network_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Full-screen "no internet" (Luxe): gold tile, serif title, gold retry.
 class NoSignalView extends StatelessWidget {
   const NoSignalView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20),
-      color: AppColors.white,
       width: double.infinity,
+      color: Theme.of(context).scaffoldBackgroundColor,
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
-        spacing: 30,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SvgIcon(assetName: AppIcons.noInternetIcon, size: 200),
-          Column(
-            children: [
-              CustomText(
-                text: "Ops!",
-                fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w600,
-              ),
-              CustomText(
-                text: "No Internet",
-                fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w600,
-              ),
-              CustomText(
-                text: "Please check your internet connection",
-                fontSize: AppFontSize.regular,
-              ),
-            ],
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(32)),
+            child: const Icon(Icons.wifi_off_rounded, size: 44, color: Luxe.goldDeep),
           ),
-          AppButton(
-            label: "Try Again",
-            onPressed: () {
-              Get.find<NetworkController>().onInit();
-            },
-          ),
+          const SizedBox(height: 22),
+          Text('No Internet'.tr, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 8),
+          Text('Please check your internet connection'.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
+          const SizedBox(height: 24),
+          LuxeButton(label: 'Try Again'.tr, icon: Icons.refresh_rounded, expand: false, onPressed: () => Get.find<NetworkController>().onInit()),
         ],
       ),
     );

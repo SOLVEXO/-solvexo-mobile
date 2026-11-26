@@ -1,4 +1,3 @@
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class Skeleton extends StatefulWidget {
@@ -50,6 +49,7 @@ class _SkeletonState extends State<Skeleton>
 
   @override
   Widget build(BuildContext context) {
+    final base = Theme.of(context).colorScheme.outlineVariant;
     return Container(
       width: widget.width,
       height: widget.height,
@@ -59,15 +59,9 @@ class _SkeletonState extends State<Skeleton>
           begin: Alignment(gradientPosition!.value, 0),
           end: const Alignment(-1, 0),
           colors: [
-            widget.switchColor
-                ? AppColors.blackOverlay5
-                : AppColors.white.withOpacity(0.2),
-            widget.switchColor
-                ? AppColors.blackOverlay10
-                : AppColors.white.withOpacity(0.3),
-            widget.switchColor
-                ? AppColors.blackOverlay5
-                : AppColors.white.withOpacity(0.5),
+            widget.switchColor ? base.withValues(alpha: .55) : Colors.white.withValues(alpha: .2),
+            widget.switchColor ? base.withValues(alpha: .95) : Colors.white.withValues(alpha: .3),
+            widget.switchColor ? base.withValues(alpha: .55) : Colors.white.withValues(alpha: .5),
           ],
         ),
       ),
