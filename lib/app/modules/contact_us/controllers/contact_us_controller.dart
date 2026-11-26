@@ -14,6 +14,9 @@ class ContactUsController extends GetxController {
 
   final RxBool isSubmitting = false.obs;
 
+  /// True after the server accepted the message: the view shows a success card.
+  final RxBool sent = false.obs;
+
   Future<void> submit() async {
     if (!formKey.currentState!.validate()) return;
 
@@ -30,7 +33,7 @@ class ContactUsController extends GetxController {
         ToastUtil.showToast(
           "Thanks for reaching out — we'll get back to you soon.",
         );
-        Get.back();
+        sent.value = true;
       }
     } finally {
       isSubmitting.value = false;
