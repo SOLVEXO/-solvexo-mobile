@@ -32,35 +32,29 @@ class StorefrontFilterBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: Obx(() {
-                    final selectedType = c.selectedType.value;
-                    return ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _types.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) => LuxeChip(
-                        label: _typeLabels[_types[i]]!.tr,
-                        icon: _typeIcons[_types[i]],
-                        selected: selectedType == _types[i],
-                        onTap: () => c.setType(_types[i]),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Obx(() => LuxeChip(
-                    label: (_sortShortLabels[c.sort.value] ?? 'Sort').tr,
-                    icon: Icons.swap_vert_rounded,
-                    selected: false,
-                    onTap: () => _showSortSheet(context),
-                  )),
-            ],
+          // One scrolling chip row (types + sort) with end padding and a soft
+          // fade at the scroll edge, so the last chip never looks clipped.
+          SizedBox(
+            height: 48,
+            child: LuxeEdgeFade(
+              child: Obx(() {
+                final selectedType = c.selectedType.value;
+                final chips = <Widget>[
+                  for (final t in _types)
+                    LuxeChip(label: _typeLabels[t]!.tr, icon: _typeIcons[t], selected: selectedType == t, onTap: () => c.setType(t)),
+                  LuxeChip(label: (_sortShortLabels[c.sort.value] ?? 'Sort').tr, icon: Icons.swap_vert_rounded, selected: false, onTap: () => _showSortSheet(context)),
+                ];
+                return ListView.separated(
+                  key: const Key('storeChipRow'),
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  padding: const EdgeInsetsDirectional.only(end: 36),
+                  itemCount: chips.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) => chips[i],
+                );
+              }),
+            ),
           ),
           Obx(() {
             if (c.filterTags.isEmpty) return const SizedBox.shrink();
@@ -68,15 +62,16 @@ class StorefrontFilterBar extends StatelessWidget {
             final selectedTag = c.selectedTag.value;
             return SizedBox(
               height: 48,
-              child: ListView.separated(
+              child: LuxeEdgeFade(child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.only(end: 36),
                 itemCount: tags.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   final tag = i == 0 ? 'all' : tags[i - 1];
                   return LuxeChip(label: i == 0 ? 'All tags'.tr : AppFormat.ltr('#$tag'), selected: selectedTag == tag, onTap: () => c.setTag(tag));
                 },
-              ),
+              )),
             );
           }),
         ],

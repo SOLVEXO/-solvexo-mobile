@@ -687,3 +687,30 @@ class _LuxeExpandCardState extends State<LuxeExpandCard> {
     );
   }
 }
+
+/// Fades the end edge of a horizontal scroller (RTL-aware) so the last visible
+/// chip never looks clipped: wrap a horizontal list that has end padding.
+class LuxeEdgeFade extends StatelessWidget {
+  const LuxeEdgeFade({super.key, required this.child, this.width = 28});
+
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) {
+        final stop = (width / rect.width).clamp(0.0, 0.5);
+        return LinearGradient(
+          begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+          end: rtl ? Alignment.centerLeft : Alignment.centerRight,
+          colors: const [Colors.black, Colors.black, Colors.transparent],
+          stops: [0, 1 - stop, 1],
+        ).createShader(rect);
+      },
+      child: child,
+    );
+  }
+}
