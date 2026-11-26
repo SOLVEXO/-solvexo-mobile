@@ -1,5 +1,6 @@
 import 'package:book_store_app/app/modules/storefront/controllers/seller_storefront_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -73,7 +74,7 @@ class StorefrontFilterBar extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   final tag = i == 0 ? 'all' : tags[i - 1];
-                  return LuxeChip(label: i == 0 ? 'All tags'.tr : '#$tag', selected: selectedTag == tag, onTap: () => c.setTag(tag));
+                  return LuxeChip(label: i == 0 ? 'All tags'.tr : AppFormat.ltr('#$tag'), selected: selectedTag == tag, onTap: () => c.setTag(tag));
                 },
               ),
             );
