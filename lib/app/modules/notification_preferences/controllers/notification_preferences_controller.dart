@@ -12,6 +12,10 @@ class NotificationPreferencesController extends GetxController
 
   final RxBool isLoading = true.obs;
 
+  /// True when the preferences could not be read: the view shows Retry
+  /// instead of toggles that would be guesses.
+  final RxBool loadFailed = false.obs;
+
   // Delivery channels
   final RxBool pushEnabled = true.obs;
   final RxBool emailEnabled = true.obs;
@@ -63,9 +67,13 @@ class NotificationPreferencesController extends GetxController
 
   Future<void> openSystemSettings() => FcmService().openNotificationSettings();
 
+  Future<void> reload() => _loadPreferences();
+
   Future<void> _loadPreferences() async {
     isLoading.value = true;
+    loadFailed.value = false;
     final data = await _repo.getPreferences();
+    if (data == null) loadFailed.value = true;
     if (data != null) {
       pushEnabled.value = data['pushEnabled'] as bool? ?? true;
       emailEnabled.value = data['emailEnabled'] as bool? ?? true;
