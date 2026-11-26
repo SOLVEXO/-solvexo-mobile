@@ -1,3 +1,5 @@
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/app/data/repositories/buyer_extras_repository.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/utils/money.dart';
@@ -10,35 +12,27 @@ class BuyNowSheet extends StatelessWidget {
   final BuyNowLine line;
 
   static Future<bool?> open(BuyNowLine l) =>
-      Get.bottomSheet<bool>(BuyNowSheet(line: l), backgroundColor: Get.theme.colorScheme.surface);
+      Get.bottomSheet<bool>(BuyNowSheet(line: l), isScrollControlled: true, backgroundColor: Colors.transparent);
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Buy now'.tr, style: t.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(line.name, style: t.textTheme.bodyLarge),
-          if (line.storeName != null) Text(line.storeName!, style: t.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(child: Text('${'Qty'.tr} ${line.quantity}')),
-            Text(Money.format(line.total, line.currency), key: const Key('buyNowTotal'), style: t.textTheme.titleMedium),
-          ]),
-          const SizedBox(height: 4),
-          Text('Your cart is not changed.'.tr, style: t.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const Key('buyNowContinue'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () => Get.back(result: true),
-            child: Text('Continue to checkout'.tr),
-          ),
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSheetBody(
+      title: 'Buy now',
+      maxHeightFactor: .6,
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(line.name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface)),
+        if (line.storeName != null) Text(line.storeName!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: Text('${'Qty'.tr} ${line.quantity}', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant))),
+          Text(Money.format(line.total, line.currency), key: const Key('buyNowTotal'), style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface)),
         ]),
-      ),
+        const SizedBox(height: 4),
+        Text('Your cart is not changed.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        LuxeButton(key: const Key('buyNowContinue'), label: 'Continue to checkout'.tr, onPressed: () => Get.back(result: true)),
+      ]),
     );
   }
 }

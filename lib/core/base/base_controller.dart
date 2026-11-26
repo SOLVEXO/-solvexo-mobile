@@ -1,5 +1,4 @@
 import 'package:book_store_app/core/base/base_state.dart';
-import 'package:book_store_app/core/theme/base_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
@@ -50,18 +49,18 @@ abstract class BaseController extends GetxController {
   // ── Toasts / snackbars ────────────────────────────────────────────────────
   void showToast(String message) => ToastUtil.showToast(message);
 
-  void showSuccess(String message) => ToastUtil.showToast(message, bgColor: BaseColors.success);
+  void showSuccess(String message) => ToastUtil.showToast(message);
 
-  void showError(String message) => ToastUtil.showToast(message, bgColor: BaseColors.danger);
+  void showError(String message) => ToastUtil.showToast(message, error: true);
 
-  void showWarning(String message) => ToastUtil.showToast(message, bgColor: BaseColors.warning);
+  void showWarning(String message) => ToastUtil.showToast(message, error: true);
 
   void showSnackbar(String title, String message, {Color? backgroundColor}) {
     Get.snackbar(
       title,
       message,
       snackPosition: SnackPosition.TOP,
-      backgroundColor: backgroundColor ?? BaseColors.onSurfaceLight,
+      backgroundColor: backgroundColor ?? const Color(0xFF0B1020),
       colorText: Colors.white,
       margin: const EdgeInsets.all(12),
       borderRadius: BaseRadius.md,

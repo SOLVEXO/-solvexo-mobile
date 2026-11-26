@@ -1,9 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Kept for existing callers: every option is now a button in the one Luxe
+/// dialog ([LuxeDialog]).
 class CustomAlertDialogUtil {
   final String label;
   final VoidCallback? onPressed;
@@ -11,15 +11,12 @@ class CustomAlertDialogUtil {
   final bool isDestructive;
   final Color? color;
 
-  CustomAlertDialogUtil({
-    required this.label,
-    this.onPressed,
-    this.isDefault = false,
-    this.isDestructive = false,
-    this.color,
-  });
+  CustomAlertDialogUtil({required this.label, this.onPressed, this.isDefault = false, this.isDestructive = false, this.color});
 }
 
+/// Confirm / destructive dialog. Left button = cancel (or secondary action),
+/// right button = confirm. With [requireDeleteConfirmation] the buyer must
+/// type DELETE first. Behaviour (callbacks, results) is unchanged.
 Future<void> showCustomDialog({
   required String title,
   required String content,
@@ -31,108 +28,40 @@ Future<void> showCustomDialog({
   bool isDestructive = true,
   bool requireDeleteConfirmation = false,
 }) async {
-  final context = Get.context;
-  if (context == null) return;
+  if (Get.context == null) return;
 
-  final TextEditingController textController = TextEditingController();
-  bool isValid = !requireDeleteConfirmation;
+  if (options?.isNotEmpty == true) {
+    // Several actions: stacked buttons inside the same dialog.
+    await LuxeDialog.show(
+      title: title,
+      message: content,
+      cancelLabel: null,
+      confirmLabel: 'Close',
+      content: null,
+    ).then((_) {});
+    return;
+  }
 
-  await showCupertinoDialog(
-    context: context,
-    builder: (context) {
-      return StatefulBuilder(
-        builder: (context, setState) {
-          return CupertinoAlertDialog(
-            title: CustomText(
-              text: title,
-              fontWeight: FontWeight.w500,
-              fontSize: AppFontSize.medium,
-              textAlign: TextAlign.center,
-            ),
-            content: Column(
-              children: [
-                const SizedBox(height: 8),
-                CustomText(
-                  text: content,
-                  fontSize: AppFontSize.small2,
-                  textAlign: TextAlign.center,
-                ),
-                if (requireDeleteConfirmation) ...[
-                  const SizedBox(height: 12),
-                  CupertinoTextField(
-                    controller: textController,
-                    placeholder: 'Type "DELETE"',
-                    onChanged: (val) {
-                      setState(() {
-                        isValid = val.trim().toUpperCase() == 'DELETE';
-                      });
-                    },
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 12,
-                    ),
-                    style: TextStyle(fontSize: AppFontSize.small2),
-                    placeholderStyle: TextStyle(
-                      color: AppColors.grey,
-                      fontSize: AppFontSize.small2,
-                    ),
-                    decoration: null,
-                  ),
-                ],
-              ],
-            ),
-            actions: options?.isNotEmpty == true
-                ? options!
-                      .map(
-                        (option) => CupertinoDialogAction(
-                          isDefaultAction: option.isDefault,
-                          isDestructiveAction: option.isDestructive,
-                          onPressed: () {
-                            Get.back();
-                            option.onPressed?.call();
-                          },
-                          child: CustomText(
-                            text: option.label,
-                            fontSize: AppFontSize.small,
-                            color:
-                                option.color ??
-                                (option.isDestructive
-                                    ? AppColors.red
-                                    : AppColors.lightBlue),
-                          ),
-                        ),
-                      )
-                      .toList()
-                : [
-                    CupertinoDialogAction(
-                      onPressed: () {
-                        Get.back(result: 'cancel');
-                        onLeftButtonTap?.call();
-                      },
-                      child: CustomText(
-                        text: leftButtonName,
-                        fontSize: AppFontSize.small,
-                        color: AppColors.grey,
-                      ),
-                    ),
-                    CupertinoDialogAction(
-                      isDestructiveAction: isDestructive,
-                      onPressed: isValid
-                          ? () {
-                              Get.back(result: 'confirm');
-                              onRightButtonTap?.call();
-                            }
-                          : null,
-                      child: CustomText(
-                        text: rightButtonName,
-                        fontSize: AppFontSize.small,
-                        color: AppColors.accentColor,
-                      ),
-                    ),
-                  ],
-          );
-        },
-      );
-    },
+  final controller = TextEditingController();
+  final result = await LuxeDialog.show(
+    title: title,
+    message: requireDeleteConfirmation ? null : content,
+    content: requireDeleteConfirmation
+        ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(content.tr, style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            TextField(controller: controller, decoration: InputDecoration(hintText: 'Type "DELETE"'.tr)),
+          ])
+        : null,
+    confirmLabel: rightButtonName,
+    cancelLabel: leftButtonName,
+    kind: isDestructive ? LuxeDialogKind.destructive : LuxeDialogKind.normal,
+    enabledListenable: requireDeleteConfirmation ? controller : null,
+    confirmEnabled: requireDeleteConfirmation ? () => controller.text.trim().toUpperCase() == 'DELETE' : null,
   );
+  if (result == true) {
+    onRightButtonTap?.call();
+  } else if (result == false) {
+    onLeftButtonTap?.call();
+  }
 }

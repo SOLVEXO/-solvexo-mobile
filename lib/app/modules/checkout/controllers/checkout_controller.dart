@@ -1,3 +1,4 @@
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/components/buttons/app_button.dart';
 import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
@@ -255,72 +256,19 @@ class CheckoutController extends GetxController {
   Future<void> placeCodOrder() async {
     if (!validateAddressSelected()) return;
 
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        title: const CustomText(
-          text: 'Confirm Order',
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w600,
-          color: AppColors.black2,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.local_shipping_outlined,
-                color: AppColors.primaryColor,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const CustomText(
-              text: 'Cash on Delivery',
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w600,
-              color: AppColors.black2,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const CustomText(
-              text:
-                  'Your order will be placed immediately on your one tap. The delivery agent will collect payment on arrival.',
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.grey,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Cancel',
-                  isOutlined: true,
-                  onPressed: () => Get.back(result: false),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppButton(
-                  label: 'Place Order',
-                  onPressed: () => Get.back(result: true),
-                ),
-              ),
-            ],
-          ),
+    final confirmed = await LuxeDialog.show(
+      icon: Icons.local_shipping_outlined,
+      title: 'Confirm Order',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cash on Delivery'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text('Your order will be placed immediately on your one tap. The delivery agent will collect payment on arrival.'.tr, style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant)),
         ],
       ),
+      confirmLabel: 'Place Order',
     );
 
     if (confirmed != true) return;
@@ -354,73 +302,23 @@ class CheckoutController extends GetxController {
   Future<void> placeSplitOrder(PaymentController paymentController) async {
     if (!validateAddressSelected()) return;
 
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        title: const CustomText(
-          text: 'Confirm Your Order',
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w600,
-          color: AppColors.black2,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.receipt_long_outlined,
-                color: AppColors.primaryColor,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const CustomText(
-              text: 'Your cart has both digital and physical items',
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w600,
-              color: AppColors.black2,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            CustomText(
-              text:
-                  "You'll pay ${Money.format(digitalSubtotal.value, currency.value)} now online for the digital items. "
-                  "${Money.format(codAmountDue, currency.value)} will be collected in cash when your physical order is delivered.",
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.grey,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Cancel',
-                  isOutlined: true,
-                  onPressed: () => Get.back(result: false),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppButton(
-                  label: 'Place Order',
-                  onPressed: () => Get.back(result: true),
-                ),
-              ),
-            ],
+    final confirmed = await LuxeDialog.show(
+      icon: Icons.receipt_long_outlined,
+      title: 'Confirm Your Order',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Your cart has both digital and physical items'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text(
+            "${'You\'ll pay'.tr} ${Money.format(digitalSubtotal.value, currency.value)} ${'now online for the digital items.'.tr} "
+            "${Money.format(codAmountDue, currency.value)} ${'will be collected in cash when your physical order is delivered.'.tr}",
+            style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
+      confirmLabel: 'Place Order',
     );
 
     if (confirmed != true) return;

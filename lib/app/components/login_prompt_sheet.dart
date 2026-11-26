@@ -1,12 +1,8 @@
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_images.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Shown by `AuthGateService` whenever a guest taps a protected action
 /// (add to wishlist, message a seller, checkout, ...). Not a full navigation
@@ -27,79 +23,39 @@ class LoginPromptSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: EdgeInsets.fromLTRB(
-          AppDimen.allPadding,
-          BaseSpacing.sm,
-          AppDimen.allPadding,
-          BaseSpacing.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Container(
-                  margin: EdgeInsets.only(left: BaseSpacing.lg),
-                  height: 4,
-                  width: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(BaseRadius.pill),
-                    color: AppColors.lightGrey2,
-                  ),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: onClose,
-                  child: const CircleAvatar(
-                    radius: 14,
-                    backgroundColor: AppColors.background,
-                    child: Icon(Icons.close_rounded, size: 16, color: AppColors.black),
-                  ),
-                ),
-              ],
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSheetBody(
+      maxHeightFactor: .7,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: IconButton(
+              tooltip: 'Close'.tr,
+              style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+              onPressed: onClose,
+              icon: Icon(Icons.close_rounded, color: cs.onSurfaceVariant),
             ),
-            SizedBox(height: BaseSpacing.md),
-            Container(
-              width: 56,
-              height: 56,
-              padding: EdgeInsets.all(BaseSpacing.xxs + 2),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.lightGrey2),
-              ),
-              child: CommonImageView(
-                imagePath: AppImages.logoImage,
-                fit: BoxFit.cover,
-                radius: BorderRadius.circular(BaseRadius.pill),
-              ),
+          ),
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(22), boxShadow: Luxe.shadowGold),
+              child: const Icon(Icons.lock_outline_rounded, color: Luxe.onGold),
             ),
-            SizedBox(height: BaseSpacing.md),
-            CustomText(
-              text: 'Login to continue',
-              color: AppColors.black,
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w600,
-            ),
-            SizedBox(height: BaseSpacing.xxs),
-            CustomText(
-              text: message,
-              textAlign: TextAlign.center,
-              color: AppColors.grey,
-              fontSize: AppFontSize.verySmall,
-            ),
-            SizedBox(height: BaseSpacing.xl),
-            PrimaryButton(label: 'Log In', onPressed: onLogin),
-            SizedBox(height: BaseSpacing.sm),
-            OutlineButton(label: 'Sign Up', onPressed: onSignUp),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          Text('Login to continue'.tr, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 6),
+          Text(message.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
+          const SizedBox(height: 22),
+          LuxeButton(label: 'Log In'.tr, onPressed: onLogin),
+          const SizedBox(height: 10),
+          LuxeButton(label: 'Sign Up'.tr, style: LuxeButtonStyle.ghost, onPressed: onSignUp),
+        ],
       ),
     );
   }

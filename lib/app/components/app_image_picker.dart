@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/app/services/device_camera.dart';
 import 'package:book_store_app/app/services/permission_rationale.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -39,8 +40,10 @@ class AppImagePicker {
     VoidCallback? onRemove,
     String title = 'Choose Photo',
   }) {
-    Get.bottomSheet(
-      _PickerSheet(
+    LuxeSheet.show(
+      maxHeightFactor: .6,
+      title: title,
+      child: _PickerSheet(
         title: title,
         canRemove: canRemove,
         showCamera: DeviceCamera.available,
@@ -61,8 +64,6 @@ class AppImagePicker {
               }
             : null,
       ),
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
     );
   }
 
@@ -135,40 +136,14 @@ class AppImagePicker {
 
   /// Settings redirect dialog — shown when permission is permanently denied.
   static void _showSettingsDialog(String permissionName) {
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: CustomText(
-          text: '$permissionName: ${'access is off'.tr}',
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: AppColors.black,
-        ),
-        content: CustomText(
-          text: 'Turn it on in your phone settings to upload photos.'.tr,
-          fontSize: 14,
-          color: AppColors.grey,
-          height: 1.5,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: CustomText(text: 'Cancel'.tr, color: AppColors.grey),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              openAppSettings();
-            },
-            child: CustomText(
-              text: 'Open Settings'.tr,
-              color: AppColors.primaryColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
+    LuxeDialog.show(
+      icon: Icons.settings_outlined,
+      title: '$permissionName: ${'access is off'.tr}',
+      message: 'Turn it on in your phone settings to upload photos.',
+      confirmLabel: 'Open Settings',
+    ).then((go) {
+      if (go == true) openAppSettings();
+    });
   }
 }
 
@@ -193,62 +168,13 @@ class _PickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(0, 12, 0, bottom + 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              color: AppColors.lightGrey2,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: CustomText(
-                text: title,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.black,
-              ),
-            ),
-          ),
-          const Divider(height: 1, color: AppColors.lightGrey2),
-          if (showCamera) ...[
-            _Option(
-              icon: Icons.camera_alt_rounded,
-              label: 'Take Photo',
-              onTap: onCamera,
-            ),
-            const Divider(height: 1, indent: 72, color: AppColors.lightGrey2),
-          ],
-          _Option(
-            icon: Icons.photo_library_rounded,
-            label: 'Choose from Gallery',
-            onTap: onGallery,
-          ),
-          if (onRemove != null) ...[
-            const Divider(height: 1, indent: 72, color: AppColors.lightGrey2),
-            _Option(
-              icon: Icons.delete_outline_rounded,
-              label: 'Remove Photo',
-              onTap: onRemove!,
-              danger: true,
-            ),
-          ],
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showCamera) _Option(icon: Icons.camera_alt_rounded, label: 'Take Photo', onTap: onCamera),
+        _Option(icon: Icons.photo_library_rounded, label: 'Choose from Gallery', onTap: onGallery),
+        if (onRemove != null) _Option(icon: Icons.delete_outline_rounded, label: 'Remove Photo', onTap: onRemove!, danger: true),
+      ],
     );
   }
 }
@@ -268,31 +194,27 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? AppColors.red : AppColors.primaryColor;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
+    final cs = Theme.of(context).colorScheme;
+    final color = danger ? const Color(0xFFDE4560) : Luxe.goldDeep;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: LuxeSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
+                child: Icon(icon, size: 20, color: color),
               ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 20, color: color),
-            ),
-            const SizedBox(width: 14),
-            CustomText(
-              text: label,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: danger ? AppColors.red : AppColors.black,
-            ),
-          ],
+              const SizedBox(width: 14),
+              Expanded(child: Text(label.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: danger ? color : cs.onSurface))),
+            ],
+          ),
         ),
       ),
     );

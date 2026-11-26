@@ -1,3 +1,4 @@
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:book_store_app/app/data/repositories/buyer_extras_repository.dart';
@@ -122,24 +123,15 @@ class LibraryController extends GetxController {
     final until = prefs.getInt(resumeSnoozeKey) ?? 0;
     if (DateTime.now().millisecondsSinceEpoch < until) return;
     _resumeShown = true;
-    final go = await Get.dialog<bool>(AlertDialog(
-      title: Text('Pick up where you left off'.tr),
-      content: Text(c.title),
-      actions: [
-        TextButton(
-          key: const Key('resumeLater'),
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: () => Get.back(result: false),
-          child: Text('Later'.tr),
-        ),
-        FilledButton(
-          key: const Key('resumeContinue'),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: () => Get.back(result: true),
-          child: Text('Continue learning'.tr),
-        ),
-      ],
-    ));
+    final go = await LuxeDialog.show(
+      icon: Icons.play_circle_outline_rounded,
+      title: 'Pick up where you left off',
+      message: c.title,
+      confirmLabel: 'Continue learning',
+      cancelLabel: 'Later',
+      confirmKey: const Key('resumeContinue'),
+      cancelKey: const Key('resumeLater'),
+    );
     if (go == true) {
       await Get.toNamed(Routes.coursePlayer, arguments: {'slug': c.slug});
     } else {

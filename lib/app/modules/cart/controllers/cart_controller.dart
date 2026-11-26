@@ -1,9 +1,10 @@
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/core/base/base_controller.dart';
 import 'package:book_store_app/utils/cart_limits.dart';
-import 'package:book_store_app/app/components/buttons/app_button.dart';
 import 'package:book_store_app/app/components/custom_app_snack_bar.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/repositories/cart_repository.dart';
 import 'package:book_store_app/app/data/repositories/address_repository.dart';
 import 'package:book_store_app/app/data/repositories/checkout_repository.dart';
@@ -16,10 +17,8 @@ import 'package:book_store_app/app/modules/cart/models/cart_response_model.dart'
 import 'package:book_store_app/app/modules/wishlist/controllers/wishlist_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/app/services/promotion_attribution_service.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_sounds.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
@@ -510,31 +509,24 @@ class CartController extends BaseController {
   /// Several active zones: the buyer chooses before the checkout is made.
   /// Prices shown are the zone list's own (PKR, from the server); the
   /// checkout's real shipping fee comes back from create-checkout.
-  Future<ShippingZoneModel?> _pickZone(List<ShippingZoneModel> zones) => Get.bottomSheet<ShippingZoneModel>(
-        SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Future<ShippingZoneModel?> _pickZone(List<ShippingZoneModel> zones) => LuxeSheet.show<ShippingZoneModel>(
+        title: 'Choose a delivery option',
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final z in zones)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text('Choose a delivery option'.tr, style: Get.theme.textTheme.titleMedium),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LuxeSurface(
+                key: Key('zone_${z.id}'),
+                child: LuxeListItem(
+                  title: [z.city, z.province].where((s) => s.isNotEmpty).join(', ').isEmpty ? (z.country.isEmpty ? 'Standard delivery'.tr : z.country) : [z.city, z.province].where((s) => s.isNotEmpty).join(', '),
+                  subtitle: z.estimatedDeliveryTime.isEmpty ? null : z.estimatedDeliveryTime,
+                  leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.local_shipping_outlined, size: 20, color: Luxe.goldDeep)),
+                  trailing: Text(z.toShippingOption().charges, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  onTap: () => Get.back(result: z),
+                ),
+              ),
             ),
-            Flexible(
-              child: ListView(shrinkWrap: true, children: [
-                for (final z in zones)
-                  ListTile(
-                    key: Key('zone_${z.id}'),
-                    minTileHeight: 56,
-                    leading: const Icon(Icons.local_shipping_outlined),
-                    title: Text([z.city, z.province].where((s) => s.isNotEmpty).join(', ')),
-                    subtitle: z.estimatedDeliveryTime.isEmpty ? null : Text(z.estimatedDeliveryTime),
-                    trailing: Text(z.toShippingOption().charges),
-                    onTap: () => Get.back(result: z),
-                  ),
-              ]),
-            ),
-          ]),
-        ),
-        backgroundColor: Get.theme.colorScheme.surface,
-        isScrollControlled: true,
+        ]),
       );
 
   /// Shown when the buyer has no saved address at all (the backend resolves
@@ -542,79 +534,26 @@ class CartController extends BaseController {
   /// see `CheckoutRepository.createCheckout`). Adding an address here pushes
   /// straight to the add-address form; saving it returns here to the cart.
   void _promptAddDeliveryAddress() {
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        title: const CustomText(
-          text: 'Delivery Address Required',
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w600,
-          color: AppColors.black2,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.add_location_alt_outlined,
-                color: AppColors.primaryColor,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const CustomText(
-              text: 'You need a delivery address to check out',
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w600,
-              color: AppColors.black2,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const CustomText(
-              text: 'Add an address so we know where to ship your order.',
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.grey,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Not Now',
-                  isOutlined: true,
-                  onPressed: () => Get.back(),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppButton(
-                  label: 'Add Address',
-                  onPressed: () {
-                    Get.back();
-                    if (!Get.isRegistered<AddressController>()) {
-                      Get.put(AddressController());
-                    }
-                    Get.find<AddressController>().clearForm();
-                    Get.toNamed(Routes.addAddressView);
-                  },
-                ),
-              ),
-            ],
-          ),
+    LuxeDialog.show(
+      icon: Icons.add_location_alt_outlined,
+      title: 'Delivery Address Required',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('You need a delivery address to check out'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text('Add an address so we know where to ship your order.'.tr, style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant)),
         ],
       ),
-    );
+      confirmLabel: 'Add Address',
+      cancelLabel: 'Not Now',
+    ).then((go) {
+      if (go != true) return;
+      if (!Get.isRegistered<AddressController>()) Get.put(AddressController());
+      Get.find<AddressController>().clearForm();
+      Get.toNamed(Routes.addAddressView);
+    });
   }
 
   List<Map<String, dynamic>> getOrderItems() {

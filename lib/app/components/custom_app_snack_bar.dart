@@ -1,109 +1,64 @@
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/config/resources/app_images.dart';
 import 'package:book_store_app/config/resources/app_sounds.dart';
 import 'package:book_store_app/utils/sound_util.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Top banner (Luxe): ink card, coloured accent icon, serif-free calm text.
 class CustomAppSnackbar {
   static void show({
     required String title,
     required String soundPath,
     required String message,
     String imagePath = AppImages.logoImage,
-    Color textColor = AppColors.black,
-    Color backgroundColor = AppColors.white,
-    Color accentColor = AppColors.accentColor,
+    Color? textColor,
+    Color? backgroundColor,
+    Color accentColor = Luxe.gold,
+    IconData icon = Icons.check_circle_rounded,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
     Get.rawSnackbar(
       snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.transparent,
+      backgroundColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       padding: EdgeInsets.zero,
       duration: const Duration(seconds: 3),
       isDismissible: true,
       forwardAnimationCurve: Curves.easeOutBack,
       reverseAnimationCurve: Curves.easeIn,
-
       messageText: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 6, 12),
         decoration: BoxDecoration(
-          // gradient: AppColors.appbarGradient,
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withOpacity(0.25),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-          border: Border.all(color: accentColor.withOpacity(0.3), width: 1),
+          color: backgroundColor ?? Luxe.ink,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 16, offset: const Offset(0, 6))],
+          border: Border.all(color: accentColor.withValues(alpha: .55)),
         ),
         child: Row(
           children: [
-            // if (imagePath != null)
-            Container(
-              height: 42,
-              width: 42,
-              margin: const EdgeInsets.only(right: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: AppColors.white.withOpacity(0.1),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: CommonImageView(imagePath: imagePath, fit: BoxFit.cover),
-              ),
-            ),
-
-            /// 🔹 TEXT CONTENT
+            Icon(icon, size: 22, color: accentColor),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  CustomText(
-                    text: title,
-                    color: accentColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  const SizedBox(height: 4),
-                  CustomText(
-                    text: message,
-                    color: textColor.withOpacity(0.75),
-                    fontSize: 12,
-                  ),
+                  Text(title.tr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: accentColor)),
+                  const SizedBox(height: 2),
+                  Text(message, style: TextStyle(fontSize: 12, height: 1.35, color: (textColor ?? Colors.white).withValues(alpha: .85))),
                 ],
               ),
             ),
-
-            /// 🔥 ACTION BUTTON (Optional)
-            // if (actionLabel != null)
-            GestureDetector(
-              onTap: () {
+            IconButton(
+              tooltip: 'Close'.tr,
+              style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+              onPressed: () {
                 Get.closeCurrentSnackbar();
                 if (onAction != null) onAction();
               },
-              child: Container(
-                padding: const EdgeInsets.all(5),
-                // margin: const EdgeInsets.only(left: 8),
-                decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: SvgIcon(
-                  assetName: AppIcons.cross,
-                  color: textColor,
-                  size: 20,
-                ),
-              ),
+              icon: Icon(Icons.close_rounded, size: 20, color: (textColor ?? Colors.white).withValues(alpha: .8)),
             ),
           ],
         ),
@@ -118,7 +73,7 @@ class CustomAppSnackbar {
     show(
       title: "Success",
       message: message,
-      accentColor: AppColors.seaGreen,
+      accentColor: const Color(0xFF2E9B6B),
       soundPath: AppSounds.iphoneSuccessSound,
     );
   }
@@ -127,7 +82,8 @@ class CustomAppSnackbar {
     show(
       title: "Error",
       message: message,
-      accentColor: AppColors.red,
+      icon: Icons.error_outline_rounded,
+      accentColor: const Color(0xFFDE4560),
       soundPath: AppSounds.errorSound,
     );
   }
@@ -136,7 +92,8 @@ class CustomAppSnackbar {
     show(
       title: "Warning",
       message: message,
-      accentColor: AppColors.orange,
+      icon: Icons.warning_amber_rounded,
+      accentColor: const Color(0xFFE0A030),
       soundPath: AppSounds.warningSound,
     );
   }

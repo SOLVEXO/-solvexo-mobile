@@ -1,8 +1,8 @@
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/services/device_camera.dart';
 import 'dart:io';
 import 'package:book_store_app/core/i18n/locale_service.dart';
-import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/common_models/user_model.dart';
 import 'package:book_store_app/app/data/repositories/auth_repository.dart';
@@ -419,43 +419,47 @@ class ProfileController extends GetxController {
     }
   }
 
+  Widget _sheetRow(IconData icon, String label, VoidCallback onTap, {bool danger = false}) {
+    final color = danger ? const Color(0xFFDE4560) : Luxe.goldDeep;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: LuxeSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(children: [
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 20, color: color)),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: danger ? color : Get.theme.colorScheme.onSurface))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   /// Show image picker options
   void showImagePickerOptions() {
-    Get.bottomSheet(
-      CustomBottomSheet(
-        title: 'Choose Profile Picture',
-        widget: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.photo_library),
-              title: CustomText(text: 'Choose from Gallery'),
-              onTap: () {
-                Get.back();
-                pickImage();
-              },
-            ),
-            if (DeviceCamera.available)
-              ListTile(
-                leading: Icon(Icons.camera_alt),
-                title: CustomText(text: 'Take Photo'),
-                onTap: () {
-                  Get.back();
-                  takePhoto();
-                },
-              ),
-            if (user.value?.profileImage != null ||
-                selectedImageFile.value != null)
-              ListTile(
-                leading: Icon(Icons.delete, color: AppColors.red),
-                title: CustomText(text: 'Remove Photo', color: AppColors.red),
-                onTap: () {
-                  Get.back();
-                  removeProfileImage();
-                },
-              ),
-          ],
-        ),
+    LuxeSheet.show(
+      title: 'Choose Profile Picture',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _sheetRow(Icons.photo_library_outlined, 'Choose from Gallery', () {
+            Get.back();
+            pickImage();
+          }),
+          if (DeviceCamera.available)
+            _sheetRow(Icons.camera_alt_outlined, 'Take Photo', () {
+              Get.back();
+              takePhoto();
+            }),
+          if (user.value?.profileImage != null || selectedImageFile.value != null)
+            _sheetRow(Icons.delete_outline_rounded, 'Remove Photo', () {
+              Get.back();
+              removeProfileImage();
+            }, danger: true),
+        ],
       ),
     );
   }
