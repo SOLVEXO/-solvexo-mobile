@@ -10,7 +10,6 @@ import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/modules/map_picker/controllers/mappicker_controller.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -700,7 +699,7 @@ class _CheckoutShimmer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.md - 2),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.lightGrey2, width: 0.5),
+        border: Border.all(color: Get.theme.colorScheme.outlineVariant, width: 0.5),
         borderRadius: BorderRadius.circular(BaseRadius.md),
       ),
       child: Row(
@@ -717,7 +716,7 @@ class _CheckoutShimmer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Get.theme.scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(BaseRadius.md),
       ),
       child: Row(

@@ -7,7 +7,6 @@ import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/myorders/views/order_tracking_view.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/my_order_card.dart';
 import 'package:book_store_app/app/modules/profile/widgets/login_signup_card.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
@@ -59,9 +58,9 @@ class MyOrdersView extends StatelessWidget {
                                 controller.searchController.clear();
                                 controller.updateSearchQuery('');
                               },
-                              child: const SvgIcon(
+                              child: SvgIcon(
                                 assetName: AppIcons.cross,
-                                color: AppColors.textPrimary,
+                                color: Get.theme.colorScheme.onSurface,
                               ),
                             ),
                     ),

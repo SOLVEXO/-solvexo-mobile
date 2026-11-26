@@ -14,7 +14,6 @@ import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
@@ -288,7 +287,7 @@ class SearchView extends StatelessWidget {
         Text('Recent Searches'.tr,
             style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface)),
         if (c.recentSearches.isNotEmpty)
-          GhostButton(label: 'Clear All', onPressed: c.clearRecentSearches),
+          TextButton(style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep), onPressed: c.clearRecentSearches, child: Text('Clear All'.tr)),
       ],
     );
   }
@@ -320,7 +319,7 @@ class SearchView extends StatelessWidget {
             padding: EdgeInsets.only(bottom: BaseSpacing.lg - 5),
             child: Row(
               children: [
-                Icon(Icons.access_time, size: 20, color: AppColors.gray600),
+                Icon(Icons.access_time, size: 20, color: Get.theme.colorScheme.onSurfaceVariant),
                 SizedBox(width: BaseSpacing.xs + 2),
                 Expanded(
                   child: CustomText(
@@ -343,7 +342,7 @@ class SearchView extends StatelessWidget {
                       child: Icon(
                         Icons.close,
                         size: 22,
-                        color: AppColors.greyDefault,
+                        color: Get.theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -360,8 +359,10 @@ class SearchView extends StatelessWidget {
   Widget _seeMoreButton() {
     return Obx(
       () => c.recentSearches.length > 4
-          ? OutlineButton(
-              label: c.showAll.value ? "See less" : "See more",
+          ? LuxeButton(
+              label: (c.showAll.value ? 'See less' : 'See more').tr,
+              style: LuxeButtonStyle.ghost,
+              height: 46,
               onPressed: () => c.toggleSeeMore(),
             )
           : const SizedBox(),
@@ -431,7 +432,7 @@ class SearchView extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: c.suggestions.length,
         separatorBuilder: (_, __) =>
-            const Divider(height: 1, color: AppColors.background, thickness: 1),
+            Divider(height: 1, color: Get.theme.scaffoldBackgroundColor, thickness: 1),
         itemBuilder: (_, i) {
           final item = c.suggestions[i];
           return InkWell(
@@ -469,7 +470,7 @@ class SearchView extends StatelessWidget {
                   Icon(
                     Icons.north_west,
                     size: 20,
-                    color: AppColors.greySwatch400,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),

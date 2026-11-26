@@ -1,3 +1,4 @@
+import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/app/components/announcement_banner.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
@@ -23,8 +24,6 @@ import 'package:book_store_app/app/modules/home/widgets/worksheet_trial_promo_ca
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/modules/profile/widgets/login_signup_card.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/base/base_view.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
@@ -101,13 +100,13 @@ class HomeView extends BaseView<HomeController> {
   // @override
   // Widget? buildFloatingActionButton(BuildContext context) {
   //   return FloatingActionButton(
-  //     backgroundColor: AppColors.primaryColor,
+  //     backgroundColor: Luxe.goldDeep,
   //     tooltip: 'AI Product Assistant',
   //     onPressed: () => Get.toNamed(Routes.CHAT),
   //     child: SvgIcon(
   //       assetName: AppIcons.assistantIcon,
   //       size: 30,
-  //       color: AppColors.background.withOpacity(0.8),
+  //       color: Get.theme.scaffoldBackgroundColor.withOpacity(0.8),
   //     ),
   //   );
   // }
@@ -308,18 +307,18 @@ class _ProductsSection extends StatelessWidget {
                   SvgIcon(
                     assetName: AppIcons.shoppingBag,
                     size: 64,
-                    color: AppColors.greySwatch400,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                   ),
                   SizedBox(height: BaseSpacing.sm),
                   CustomText(
                     text: 'No products found',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                   SizedBox(height: BaseSpacing.xxs),
                   CustomText(
                     text: 'Try a different category or search term',
-                    color: AppColors.lightGrey7,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,
                   ),
@@ -343,7 +342,7 @@ class _ProductsSection extends StatelessWidget {
                 if (total > 0)
                   CustomText(
                     text: 'Showing $shown of $total products',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                 SizedBox(height: BaseSpacing.sm),
@@ -364,7 +363,7 @@ class _ProductsSection extends StatelessWidget {
                 else
                   CustomText(
                     text: "You've reached the end",
-                    color: AppColors.lightGrey7,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
               ],

@@ -1,11 +1,11 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/services/auth_gate_service.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:get/get.dart';
 import 'package:book_store_app/config/resources/app_images.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +24,8 @@ class LoginSignupCard extends StatelessWidget {
       padding: EdgeInsets.all(BaseSpacing.sm + 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(BaseRadius.xxl - 6),
-        gradient: AppColors.appbarGradient,
-        boxShadow: BaseShadows.forLevel(BaseElevation.level3),
+        gradient: Luxe.heroGradient,
+        boxShadow: Luxe.shadowSoft(false),
       ),
       child: Row(
         children: [
@@ -35,7 +35,7 @@ class LoginSignupCard extends StatelessWidget {
             width: 45,
             padding: EdgeInsets.all(BaseSpacing.xs),
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.15),
+              color: Colors.white.withOpacity(0.15),
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
             ),
             child: CommonImageView(
@@ -54,14 +54,14 @@ class LoginSignupCard extends StatelessWidget {
               children: [
                 CustomText(
                   text: "Login to continue",
-                  color: AppColors.white,
+                  color: Colors.white,
                   fontSize: AppFontSize.small2,
                   fontWeight: FontWeight.w600,
                 ),
                 SizedBox(height: BaseSpacing.xxs / 2),
                 CustomText(
                   text: "Access your cart & orders instantly",
-                  color: AppColors.white.withOpacity(0.9),
+                  color: Colors.white.withOpacity(0.9),
                   fontSize: AppFontSize.tiny,
                 ),
               ],
@@ -72,13 +72,13 @@ class LoginSignupCard extends StatelessWidget {
 
           // Button
           Expanded(
-            child: PrimaryButton(
+            child: LuxeButton(
               onPressed: () async {
                 final allowed = await AuthGateService.instance.requireAuth();
                 if (allowed) await onLoggedIn?.call();
               },
-              label: "LOGIN",
-              compact: true,
+              label: 'Login'.tr,
+              height: 44,
             ),
           ),
         ],

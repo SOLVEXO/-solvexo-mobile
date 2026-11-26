@@ -1,6 +1,6 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -49,10 +49,10 @@ class CurrencySelector extends StatelessWidget {
         onSelected: controller.setCurrency,
         offset: const Offset(0, 50),
         elevation: 6,
-        color: AppColors.white,
+        color: Get.theme.colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BaseRadius.md),
-          side: BorderSide(color: AppColors.lightGrey2),
+          side: BorderSide(color: Get.theme.colorScheme.outlineVariant),
         ),
         itemBuilder: (context) => CurrencyController.supportedCurrencies
             .map((currency) => _buildMenuItem(currency, selected))
@@ -104,14 +104,14 @@ class CurrencySelector extends StatelessWidget {
               children: [
                 CustomText(
                   text: currency,
-                  color: isSelected ? AppColors.primaryColor : AppColors.black2,
+                  color: isSelected ? Luxe.goldDeep : Get.theme.colorScheme.onSurface,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
                 if (display != null)
                   CustomText(
                     text: display.name,
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: 11,
                     fontWeight: FontWeight.w400,
                   ),
@@ -121,7 +121,7 @@ class CurrencySelector extends StatelessWidget {
           if (isSelected)
             Icon(
               Icons.check_circle_rounded,
-              color: AppColors.primaryColor,
+              color: Luxe.goldDeep,
               size: 18,
             ),
         ],

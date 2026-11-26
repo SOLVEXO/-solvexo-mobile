@@ -1,4 +1,5 @@
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:get/get.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
@@ -11,18 +12,18 @@ import 'package:flutter_html/flutter_html.dart';
 final Map<String, Style> staticContentHtmlStyle = {
   "body": Style(
     fontFamily: AppTextStyles.fontFamily,
-    color: AppColors.black2,
+    color: Get.theme.colorScheme.onSurface,
     fontSize: FontSize(AppFontSize.extraSmall),
     margin: Margins.zero,
   ),
   "h1": Style(
-    color: AppColors.black,
+    color: Get.theme.colorScheme.onSurface,
     fontSize: FontSize(AppFontSize.veryLarge),
     fontWeight: FontWeight.w600,
     margin: Margins.only(bottom: BaseSpacing.sm),
   ),
   "h2": Style(
-    color: AppColors.black,
+    color: Get.theme.colorScheme.onSurface,
     fontSize: FontSize(AppFontSize.regular),
     fontWeight: FontWeight.w600,
     margin: Margins.only(top: BaseSpacing.lg, bottom: BaseSpacing.xs),
@@ -30,7 +31,7 @@ final Map<String, Style> staticContentHtmlStyle = {
   "p": Style(margin: Margins.only(bottom: BaseSpacing.sm)),
   "ul": Style(margin: Margins.only(bottom: BaseSpacing.sm)),
   "li": Style(margin: Margins.only(bottom: BaseSpacing.xxs)),
-  "a": Style(color: AppColors.primaryColor, textDecoration: TextDecoration.none),
+  "a": Style(color: Luxe.goldDeep, textDecoration: TextDecoration.none),
   "strong": Style(fontWeight: FontWeight.w600),
-  "em": Style(color: AppColors.grey),
+  "em": Style(color: Get.theme.colorScheme.onSurfaceVariant),
 };

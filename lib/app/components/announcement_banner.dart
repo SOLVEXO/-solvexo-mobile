@@ -1,6 +1,7 @@
+import 'package:get/get.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/announcement_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
@@ -38,9 +39,9 @@ class AnnouncementBanner extends StatelessWidget {
           vertical: BaseSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.primaryColor.withOpacity(0.08),
+          color: Luxe.goldDeep.withOpacity(0.08),
           borderRadius: BorderRadius.circular(BaseRadius.lg),
-          border: Border.all(color: AppColors.primaryColor.withOpacity(0.25)),
+          border: Border.all(color: Luxe.goldDeep.withOpacity(0.25)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,13 +51,13 @@ class AnnouncementBanner extends StatelessWidget {
               height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.15),
+                color: Luxe.goldDeep.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.campaign_rounded,
                 size: 18,
-                color: AppColors.primaryColor,
+                color: Luxe.goldDeep,
               ),
             ),
             SizedBox(width: BaseSpacing.sm),
@@ -66,7 +67,7 @@ class AnnouncementBanner extends StatelessWidget {
                 children: [
                   CustomText(
                     text: item.title,
-                    color: AppColors.black2,
+                    color: Get.theme.colorScheme.onSurface,
                     fontSize: AppFontSize.verySmall,
                     fontWeight: FontWeight.w600,
                     maxLines: 1,
@@ -75,7 +76,7 @@ class AnnouncementBanner extends StatelessWidget {
                   SizedBox(height: BaseSpacing.xxs / 2),
                   CustomText(
                     text: item.message,
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -87,13 +88,13 @@ class AnnouncementBanner extends StatelessWidget {
             GestureDetector(
               onTap: onDismiss,
               behavior: HitTestBehavior.opaque,
-              child: const SizedBox(
+              child: SizedBox(
                 width: 32,
                 height: 32,
                 child: Icon(
                   Icons.close_rounded,
                   size: 18,
-                  color: AppColors.gray600,
+                  color: Get.theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),

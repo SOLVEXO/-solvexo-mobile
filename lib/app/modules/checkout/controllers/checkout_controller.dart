@@ -1,10 +1,11 @@
+import 'package:book_store_app/utils/money.dart';
+import 'package:book_store_app/app/components/shimmer/trip_shimmer.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
-import 'package:book_store_app/app/components/buttons/app_button.dart';
 import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
-import 'package:book_store_app/app/components/shimmer/trip_shimmer.dart';
 import 'package:book_store_app/app/data/repositories/checkout_repository.dart';
 import 'package:book_store_app/app/data/repositories/shipping_repository.dart';
 import 'package:book_store_app/app/modules/address/controllers/address_controller.dart';
@@ -16,9 +17,7 @@ import 'package:book_store_app/app/modules/payment/controllers/payment_controlle
 import 'package:book_store_app/app/modules/payment/models/payment_success_args.dart';
 import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
 import 'package:book_store_app/config/stripe_config.dart';
@@ -473,36 +472,22 @@ class CheckoutController extends GetxController {
                 final item = shippingOptions[i];
                 final isSelected = selectedShipping.value?.type == item.type;
 
-                return GestureDetector(
+                return LuxeOptionCard(
+                  selected: isSelected,
                   onTap: () => selectShippingOption(item),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        width: isSelected ? 1.2 : 0.3,
-                        color: isSelected
-                            ? AppColors.primaryColor
-                            : AppColors.greyDefault,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item.type.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                            if (item.time.isNotEmpty) Text(item.time, style: TextStyle(fontSize: 12, color: Get.theme.colorScheme.onSurfaceVariant)),
+                          ],
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: ListTile(
-                      title: CustomText(
-                        text: item.type,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      subtitle: CustomText(
-                        text: item.time,
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.small,
-                      ),
-                      trailing: CustomText(
-                        text: item.charges,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryColor,
-                      ),
-                    ),
+                      Text(item.charges, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
                   ),
                 );
               }),
@@ -527,39 +512,18 @@ class CheckoutController extends GetxController {
         widget: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 5,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              CustomText(
-                text: isRewardPoint ? "Reward Points" : "Coupon Code",
-                fontSize: AppFontSize.small2,
-              ),
-              CustomTextField(
+              LuxeField(
+                label: (isRewardPoint ? 'Enter your reward code' : 'Enter your coupon code').tr,
                 controller: controller,
-                isborder: true,
-                borderRadius: BorderRadius.circular(15),
-                filled: true,
-                fillColor: AppColors.background,
-                hintText: isRewardPoint
-                    ? "Enter your reward code"
-                    : "Enter your coupon code",
+                textInputAction: TextInputAction.done,
               ),
-              isRewardPoint
-                  ? Row(
-                      spacing: 5,
-                      children: [
-                        Icon(Icons.local_offer_outlined),
-                        CustomText(
-                          text: "Your point is 1500. 1 point = \$0.2",
-                          fontSize: AppFontSize.small2,
-                        ),
-                      ],
-                    )
-                  : SizedBox(),
-              SizedBox(height: isRewardPoint ? 15 : 30),
+              const SizedBox(height: 16),
               Obx(
-                () => AppButton(
-                  label: isApplyingCoupon.value ? "Applying..." : "Apply",
+                () => LuxeButton(
+                  label: (isApplyingCoupon.value ? 'Applying...' : 'Apply').tr,
                   onPressed: isApplyingCoupon.value ? null : onPressed,
                 ),
               ),
