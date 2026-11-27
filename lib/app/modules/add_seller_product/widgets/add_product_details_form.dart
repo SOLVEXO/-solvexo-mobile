@@ -9,6 +9,7 @@ import 'package:book_store_app/app/modules/seller/widgets/store_currency_prefix.
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -73,7 +74,7 @@ class AddProductDetailsForm extends StatelessWidget {
             title: 'Photos',
             child: ImagesSection(
               label: 'Product Images',
-              hint: 'Up to 5 images — the first is the cover buyers see',
+              hint: 'Up to $kMaxProductImages images — the first is the cover buyers see',
               images: controller.productImages,
               isUploading: controller.isUploadingImage,
               onAdd: controller.pickAndUploadImage,

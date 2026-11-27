@@ -4,6 +4,7 @@ import 'package:book_store_app/app/modules/seller/widgets/store_currency_prefix.
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -131,7 +132,7 @@ class VariantCard extends StatelessWidget {
           // ── Variant images ────────────────────────────────────────────
           ImagesSection(
             label: 'Variant Images',
-            hint: 'Up to 5 — falls back to the product photos if left empty',
+            hint: 'Up to $kMaxProductImages — falls back to the product photos if left empty',
             images: entry.images,
             isUploading: entry.isUploadingImage,
             onAdd: onAddImage,
