@@ -633,11 +633,14 @@ class _DockTile extends StatelessWidget {
       children: [
         icon,
         const SizedBox(height: 3),
-        Text(
-          item.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+        // Scales down instead of clipping a long label at large text sizes.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            item.label,
+            maxLines: 1,
+            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

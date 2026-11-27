@@ -5,6 +5,9 @@ import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_c
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -36,30 +39,12 @@ class SellerMessagesSection extends StatelessWidget {
     });
   }
 
-  Widget _header() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const CustomText(
-            text: 'Messages',
-            fontSize: AppFontSize.medium,
-            fontWeight: FontWeight.bold,
-          ),
-          TextButton(
-            onPressed: () => Get.toNamed(Routes.sellerMessages),
-            child: CustomText(
-              text: 'View all →',
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.primaryColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _header() => LuxeSectionHeader(
+        'Messages',
+        action: 'View all',
+        onAction: () => Get.toNamed(Routes.sellerMessages),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      );
 }
 
 class _MessageCard extends StatelessWidget {
@@ -85,20 +70,8 @@ class _MessageCard extends StatelessWidget {
           'peerAvatar': avatar,
         },
       ),
-      child: Container(
+      child: LuxeSurface(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.lightBorder),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withOpacity(0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
         child: Row(
           children: [
             _Avatar(initials: initials, avatarUrl: avatar),
@@ -130,7 +103,7 @@ class _MessageCard extends StatelessWidget {
                           width: 8,
                           height: 8,
                           decoration: const BoxDecoration(
-                            color: AppColors.primaryColor,
+                            color: Luxe.gold,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -191,13 +164,13 @@ class _Avatar extends StatelessWidget {
           : Container(
               width: 44,
               height: 44,
-              color: AppColors.primaryColor.withOpacity(0.12),
+              color: Luxe.gold.withValues(alpha: .16),
               alignment: Alignment.center,
               child: CustomText(
                 text: initials,
                 fontSize: AppFontSize.extraSmall,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primaryColor,
+                color: Luxe.goldDeep,
               ),
             ),
     );

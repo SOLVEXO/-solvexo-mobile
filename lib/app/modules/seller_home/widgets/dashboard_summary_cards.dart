@@ -3,6 +3,10 @@ import 'package:book_store_app/app/modules/seller/utils/seller_store_gate.dart';
 import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/money.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -36,29 +40,25 @@ class DashboardActionsCard extends StatelessWidget {
         (Icons.account_balance_outlined, 'Add a payout method', a.payoutMissing, () => Get.toNamed(Routes.sellerFinance)),
       ].where((r) => r.$3 > 0).toList();
       if (rows.isEmpty) return const SizedBox.shrink();
-      final theme = Theme.of(context);
-      return Card(
+      return Padding(
         key: const Key('dashboardActions'),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: Text('Needs your attention', style: theme.textTheme.titleSmall),
-            ),
-            for (final r in rows)
-              ListTile(
-                minTileHeight: 48,
-                leading: Icon(r.$1),
-                title: Text(r.$2),
-                trailing: r.$2 == 'Add a payout method'
-                    ? const Icon(Icons.chevron_right_rounded)
-                    : Badge(label: Text('${r.$3}'), backgroundColor: theme.colorScheme.primary),
-                onTap: r.$4,
-              ),
-          ]),
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const LuxeSectionHeader('Needs your attention', padding: EdgeInsets.fromLTRB(4, 12, 4, 10)),
+          LuxeSurface(
+            child: Column(children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0) Divider(height: 1, indent: 14, endIndent: 14, color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6)),
+                SellerSectionRow(
+                  icon: rows[i].$1,
+                  title: rows[i].$2,
+                  trailingText: rows[i].$2 == 'Add a payout method' ? null : '${rows[i].$3}',
+                  onTap: rows[i].$4,
+                ),
+              ],
+            ]),
+          ),
+        ]),
       );
     });
   }
@@ -73,22 +73,15 @@ class DashboardKpisCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final theme = Theme.of(context);
+      final cs = Theme.of(context).colorScheme;
       if (controller.summaryFailed.value && controller.summary.value == null) {
-        return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: LuxeSurface(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
             child: Row(children: [
-              Expanded(
-                child: Text('Could not load your store summary.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: controller.loadSummary,
-                child: const Text('Retry'),
-              ),
+              Expanded(child: Text('Could not load your store summary.', style: TextStyle(fontSize: 13, color: cs.error))),
+              LuxeButton(label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: controller.loadSummary),
             ]),
           ),
         );
@@ -98,42 +91,36 @@ class DashboardKpisCard extends StatelessWidget {
       final o = s.overview;
       String m(num v) => Money.format(v, o.currency);
       final fmt = DateFormat('d MMM');
-      final range = o.from != null && o.to != null
-          ? '${fmt.format(o.from!.toLocal())} – ${fmt.format(o.to!.toLocal())}'
-          : 'Last 30 days';
-      final cells = [
-        ('Booked', m(o.bookedValue)),
-        ('Collected', m(o.collected)),
-        ('Orders', '${o.totalOrders}'),
-        ('Avg order', m(o.avgOrderValue)),
-        ('Free claims', '${o.freeClaims}'),
-        ('Products live', '${s.activeProducts}/${s.totalProducts}'),
+      final range = o.from != null && o.to != null ? '${fmt.format(o.from!.toLocal())} – ${fmt.format(o.to!.toLocal())}' : 'Last 30 days';
+      final cells = <Widget>[
+        SellerStatCard(label: 'Booked', valueText: m(o.bookedValue)),
+        SellerStatCard(label: 'Collected', valueText: m(o.collected)),
+        SellerStatCard(label: 'Orders', count: o.totalOrders.toInt()),
+        SellerStatCard(label: 'Avg order', valueText: m(o.avgOrderValue)),
+        SellerStatCard(label: 'Free claims', count: o.freeClaims.toInt()),
+        SellerStatCard(label: 'Products live', valueText: '${s.activeProducts}/${s.totalProducts}'),
       ];
-      return Card(
+      return Padding(
         key: const Key('dashboardKpis'),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Last 30 days', style: theme.textTheme.titleSmall),
-            Text('$range · ${o.timezone == 'Asia/Karachi' ? 'Pakistan time' : o.timezone}',
-                style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.5,
-              children: [
-                for (final c in cells)
-                  Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    FittedBox(child: Text(c.$2, style: theme.textTheme.titleMedium)),
-                    Text(c.$1, style: theme.textTheme.labelSmall),
-                  ]),
-              ],
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const LuxeSectionHeader('Last 30 days', padding: EdgeInsets.fromLTRB(4, 12, 4, 2)),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text('$range · ${o.timezone == 'Asia/Karachi' ? 'Pakistan time' : o.timezone}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          ),
+          for (var i = 0; i < cells.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: cells[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: cells[i + 1]),
+                ]),
+              ),
             ),
-          ]),
-        ),
+        ]),
       );
     });
   }
@@ -162,39 +149,28 @@ class DashboardChecklistCard extends StatelessWidget {
     return Obx(() {
       final s = controller.summary.value;
       if (s == null || s.checklistDone || s.steps.isEmpty) return const SizedBox.shrink();
-      final theme = Theme.of(context);
-      return Card(
+      final cs = Theme.of(context).colorScheme;
+      return Padding(
         key: const Key('dashboardChecklist'),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: LuxeSurface(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: Row(children: [
-                Expanded(child: Text('Set up your store', style: theme.textTheme.titleSmall)),
-                Text('${s.checklistPercent}%', style: theme.textTheme.labelLarge),
+                const Expanded(child: Text('Set up your store', style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600))),
+                Text('${s.checklistPercent}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Luxe.goldDeep)),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: LinearProgressIndicator(value: s.checklistPercent / 100),
-            ),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: LuxeProgressBar(value: s.checklistPercent / 100)),
+            const SizedBox(height: 4),
             for (final step in s.steps)
-              ListTile(
-                minTileHeight: 48,
-                leading: Icon(
-                  step.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                  color: step.done ? theme.colorScheme.primary : theme.colorScheme.outline,
-                ),
-                title: Text(step.label,
-                    style: step.done
-                        ? theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)
-                        : null),
-                subtitle: step.notNeeded ? const Text('Not needed for your store') : null,
-                trailing: step.done || actionFor(step.path) == null
-                    ? null
-                    : const Icon(Icons.chevron_right_rounded),
+              LuxeListItem(
+                title: step.label,
+                subtitle: step.notNeeded ? 'Not needed for your store' : null,
+                leading: Icon(step.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: step.done ? const Color(0xFF17A07A) : cs.outline),
+                trailing: step.done || actionFor(step.path) == null ? const SizedBox.shrink() : null,
                 onTap: step.done ? null : actionFor(step.path),
               ),
           ]),

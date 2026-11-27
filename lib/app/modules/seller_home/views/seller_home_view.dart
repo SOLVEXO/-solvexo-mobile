@@ -1,6 +1,5 @@
 import 'package:book_store_app/app/components/announcement_banner.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_controller.dart';
 import 'package:book_store_app/app/modules/seller_home/widgets/custom_low_stock_alert.dart';
 import 'package:book_store_app/app/modules/seller_home/widgets/custom_recent_orders.dart';
@@ -11,9 +10,8 @@ import 'package:book_store_app/app/modules/seller_home/widgets/seller_quick_acti
 import 'package:book_store_app/app/modules/seller_home/widgets/seller_status_card.dart';
 import 'package:book_store_app/app/modules/seller_home/widgets/seller_verification_banner.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/app/modules/seller_home/widgets/dashboard_summary_cards.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,7 +23,6 @@ class SellerHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
       body: Column(
         children: [
           SellerAppBar(),
@@ -72,82 +69,23 @@ class _SellerHomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = Get.find<SellerHomeController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SellerStatusCard(),
         const SellerVerificationBanner(),
-        const Divider(height: 1, color: AppColors.lightGrey2),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24),
-              topRight: Radius.circular(24),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 8),
-              DashboardActionsCard(controller: Get.find<SellerHomeController>()),
-              DashboardChecklistCard(controller: Get.find<SellerHomeController>()),
-              DashboardKpisCard(controller: Get.find<SellerHomeController>()),
-              const SizedBox(height: 8),
-              _sectionHeader('Quick Actions'),
-              const SizedBox(height: 10),
-              SellerQuickActions(),
-              // const SizedBox(height: 10),
-              CustomLowStockAlert(),
-              const SizedBox(height: 10),
-              _buildRecentOrdersHeader(),
-              CustomRecentOrders(),
-              const SizedBox(height: 16),
-              SellerMessagesSection(),
-              const SizedBox(height: 30),
-            ],
-          ),
-        ),
+        DashboardActionsCard(controller: c),
+        DashboardChecklistCard(controller: c),
+        DashboardKpisCard(controller: c),
+        const LuxeSectionHeader('Quick Actions', padding: EdgeInsets.fromLTRB(20, 20, 20, 10)),
+        SellerQuickActions(),
+        CustomLowStockAlert(),
+        LuxeSectionHeader('Recent Orders', action: 'View all', onAction: () => Get.toNamed(Routes.sellerOrders), padding: const EdgeInsets.fromLTRB(20, 20, 20, 10)),
+        CustomRecentOrders(),
+        SellerMessagesSection(),
+        const SizedBox(height: 30),
       ],
-    );
-  }
-
-  Widget _sectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: CustomText(
-        text: title,
-        fontFamily: AppTextStyles.headingFontFamily,
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  Widget _buildRecentOrdersHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomText(
-            text: 'Recent Orders',
-            fontFamily: AppTextStyles.headingFontFamily,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-          TextButton(
-            onPressed: () => Get.toNamed(Routes.sellerOrders),
-            child: CustomText(
-              text: 'View all →',
-              fontSize: 13,
-              color: AppColors.primaryColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

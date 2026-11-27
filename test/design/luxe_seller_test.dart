@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
@@ -115,6 +116,29 @@ void main() {
         expect(find.text('Revenue'), findsOneWidget);
         expect(t.takeException(), isNull);
       });
+    });
+  }
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('seller states render at $scale: skeleton, error + Retry, empty', (t) async {
+      var retries = 0;
+      Widget h(Widget c) => MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(size: const Size(390, 700), textScaler: TextScaler.linear(scale)),
+              child: Scaffold(body: c),
+            ),
+          );
+      await t.pumpWidget(h(const ListSkeleton()));
+      expect(find.byKey(const Key('listSkeleton')), findsOneWidget);
+
+      await t.pumpWidget(h(ErrorRetry(message: 'Could not load orders', onRetry: () => retries++)));
+      expect(find.text('Could not load orders'), findsOneWidget);
+      await t.tap(find.byKey(const Key('retry')));
+      expect(retries, 1);
+
+      await t.pumpWidget(h(const EmptyMessage(icon: Icons.receipt_long_outlined, title: 'No orders found', body: 'Orders will appear here once received')));
+      expect(find.text('No orders found'), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   }
 }
