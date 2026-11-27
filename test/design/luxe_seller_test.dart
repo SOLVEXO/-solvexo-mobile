@@ -141,4 +141,63 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  for (final scale in [1.0, 1.3]) {
+    group('form widgets at $scale', () {
+      testWidgets('SellerInput reports typing and shows the prefix', (t) async {
+        String typed = '';
+        await t.pumpWidget(_host(SellerInput(hintText: '0.00', prefixIcon: const Text('Rs'), onChanged: (v) => typed = v), scale: scale));
+        await t.enterText(find.byType(TextFormField), '450');
+        expect(typed, '450');
+        expect(find.text('Rs'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('SellerFormSection, toggle, check row, add button and picker work', (t) async {
+        var toggles = 0, checks = 0, adds = 0, picks = 0;
+        await t.pumpWidget(_host(
+          SellerFormSection(
+            title: 'Basics',
+            hint: 'A hint that is long enough to wrap onto a second line at the larger text size',
+            child: Column(children: [
+              SellerToggleTile(icon: Icons.store_rounded, title: 'List on EduDeen Marketplace', subtitle: 'Make visible to all marketplace buyers', value: false, onChanged: () => toggles++),
+              SellerCheckRow(label: 'Unlimited downloads', value: true, onChanged: () => checks++),
+              SellerAddButton(label: 'Add Variant', onTap: () => adds++),
+              SellerPickerField(text: '', placeholder: 'None selected', onTap: () => picks++),
+            ]),
+          ),
+          scale: scale,
+        ));
+        await t.tap(find.text('List on EduDeen Marketplace'));
+        await t.tap(find.text('Unlimited downloads'));
+        await t.tap(find.text('Add Variant'));
+        await t.tap(find.text('None selected'));
+        expect([toggles, checks, adds, picks], [1, 1, 1, 1]);
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('SellerSearchField shows clear only with text and calls back', (t) async {
+        var cleared = 0;
+        final c = TextEditingController(text: 'tas');
+        await t.pumpWidget(_host(SellerSearchField(controller: c, hint: 'Search products', onChanged: (_) {}, showClear: true, onClear: () => cleared++), scale: scale));
+        await t.tap(find.byIcon(Icons.close_rounded));
+        expect(cleared, 1);
+        await t.pumpWidget(_host(SellerSearchField(controller: c, hint: 'Search products', onChanged: (_) {}), scale: scale));
+        expect(find.byIcon(Icons.close_rounded), findsNothing);
+      });
+
+      testWidgets('SellerProductRow price and stock chips are edit targets', (t) async {
+        var price = 0, stock = 0;
+        await t.pumpWidget(_host(
+          SellerProductRow(title: 'Hifz Notebook', priceText: 'Rs 450', stockText: 'Stock 3', lowStock: true, onPriceTap: () => price++, onStockTap: () => stock++),
+          scale: scale,
+        ));
+        await t.tap(find.text('Rs 450'));
+        await t.tap(find.text('Stock 3'));
+        expect([price, stock], [1, 1]);
+        // 44 px minimum height for the tap target.
+        expect(t.getSize(find.ancestor(of: find.text('Rs 450'), matching: find.byType(ConstrainedBox)).first).height, greaterThanOrEqualTo(44));
+      });
+    });
+  }
 }
