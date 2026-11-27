@@ -800,7 +800,11 @@ class ProfileController extends GetxController {
               const SizedBox(height: 16),
               LuxeField(label: 'Type DELETE to confirm'.tr, controller: confirmCtrl),
               const SizedBox(height: 12),
-              LuxeField(label: 'Password (if your account has one)'.tr, controller: passwordCtrl, obscure: true),
+              LuxeField(label: 'Password'.tr, controller: passwordCtrl, obscure: true),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+                child: Text('Only if your account has one'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+              ),
               Obx(
                 () => error.value == null
                     ? const SizedBox.shrink()

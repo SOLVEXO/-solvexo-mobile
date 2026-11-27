@@ -217,6 +217,7 @@ class AppTranslations extends Translations {
     'Split Payment': 'تقسیم شدہ ادائیگی',
     'Bank Transfer': 'بینک ٹرانسفر',
     'Cash on delivery': 'کیش آن ڈیلیوری',
+    'Only if your account has one': 'صرف اگر آپ کے اکاؤنٹ میں ہو',
     'Add an address so we know where to ship your order.': 'پتہ شامل کریں تاکہ ہمیں معلوم ہو آرڈر کہاں بھیجنا ہے۔',
     'Are you sure?': 'کیا آپ کو یقین ہے؟',
     'Try moving the item to your wishlist, just in case you need it someday.': 'آئٹم کو وش لسٹ میں منتقل کر کے دیکھیں، شاید کبھی ضرورت پڑے۔',
