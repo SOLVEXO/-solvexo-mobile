@@ -92,3 +92,16 @@ Pattern used: ivory page, glass back button, serif title, `LuxeSurface` cards, g
 | Seller screens, AI Studio | OUT OF SCOPE (later sessions) |
 
 Remaining legacy on the buyer side (counts): `AppColors.*` 89 (mostly shimmer shapes, status colours, `base_view_screen` defaults, `store_status_style`), `Colors.white` 103 (text on gold/ink hero cards), `Colors.black` 28 (shadows), old buttons 2 (dead code), `CustomText(` 68 (neutral wrapper, theme colours).
+
+## Not tested on Android
+Buyer session 3 was checked on the iOS simulator only. A debug APK builds, but nothing was run on an Android emulator or phone (none was installed). **Android must be tested before any Play upload.** Untested:
+- splash and onboarding
+- system back button (and `android:enableOnBackInvokedCallback` / the `PredictiveBackPageTransitionsBuilder` theme: left as is on purpose, predictive back is untested)
+- gesture navigation
+- keyboard overlap on forms (login, sign-up, address, contact, checkout coupon sheet)
+- the floating dock against the system navigation bar (3-button and gesture)
+- Urdu RTL and text scale 1.3 on Android fonts
+- image picker, permission prompts, share sheet, PDF/image preview on Android
+
+## Local-only data used for testing (not in any repo)
+Referrals are switched on, and the preview, bundle, picks, learning-path, FAQ, conversation and wishlist-share rows exist, only in the **local** Mongo database (`edudeen_local`) through `edudeen_api/scripts/seed-local-data.mjs`. No Premium plan exists locally, so the Premium screen shows "No Premium plans right now". Production and staging are unchanged.
