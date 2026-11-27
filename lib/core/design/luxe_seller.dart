@@ -442,12 +442,15 @@ class SellerSaveBar extends StatelessWidget {
 /// Grouped list row (More menu, settings): icon tile, title, subtitle, and an
 /// optional count/lock chip. 56+ px target.
 class SellerSectionRow extends StatelessWidget {
-  const SellerSectionRow({super.key, required this.icon, required this.title, this.subtitle, this.trailingText, this.locked = false, this.onTap, this.danger = false});
+  const SellerSectionRow({super.key, required this.icon, required this.title, this.subtitle, this.trailingText, this.badge, this.locked = false, this.onTap, this.danger = false});
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final String? trailingText;
+
+  /// A count pill (e.g. returns waiting). Hidden when null or 0.
+  final int? badge;
   final bool locked;
   final bool danger;
   final VoidCallback? onTap;
@@ -468,6 +471,7 @@ class SellerSectionRow extends StatelessWidget {
         child: Icon(icon, size: 19, color: tint),
       ),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (badge != null && badge! > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: LuxeBadge('$badge', tone: LuxeTone.gold)),
         if (trailingText != null) Text(trailingText!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
         if (locked) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.lock_outline_rounded, size: 16, color: cs.onSurfaceVariant)),
         if (onTap != null) Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
