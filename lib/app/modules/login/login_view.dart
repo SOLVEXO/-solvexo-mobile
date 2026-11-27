@@ -19,6 +19,9 @@ class LoginView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Obx(() => authController.sellerIntent.value
+            ? const Padding(padding: EdgeInsets.only(bottom: 12), child: LuxeBadge('Seller login', tone: LuxeTone.gold, icon: Icons.storefront_outlined, dark: true))
+            : const SizedBox.shrink()),
         Form(
           key: authController.loginFormKey,
           child: Column(
@@ -82,6 +85,24 @@ class LoginView extends StatelessWidget {
             ),
           ),
         ),
+        Obx(() => authController.sellerLoginHint.value
+            ? Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: GlassCard(
+                  dark: true,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Selling on Edudeen? Seller accounts sign in with the Seller login.'.tr, style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      key: const Key('useSellerLogin'),
+                      style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldLight, padding: EdgeInsets.zero),
+                      onPressed: authController.useSellerLogin,
+                      child: Text('Use Seller login'.tr, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ]),
+                ),
+              )
+            : const SizedBox.shrink()),
         const SizedBox(height: 26),
         LuxeRise(order: 4, child: const AuthOrRow(label: 'or continue with', dark: true)),
         const SizedBox(height: 18),

@@ -6,9 +6,11 @@ import 'package:get/get.dart';
 // Seller-only landing screen — reached exclusively via the "Sell on EduDeen"
 // entry point (never shown at first launch; buyers land straight in guest
 // Home per the splash routing).
+// Opens the Log in tab (most sellers already have an account); the login form
+// keeps its visible "Create account" link.
 class WelcomeController extends BaseController {
   Future<void> startSelling() async {
     await AppPreferences.saveIntentRole('seller');
-    Get.toNamed(Routes.authTabView, arguments: {'initialTab': 1});
+    Get.toNamed(Routes.authTabView, arguments: {'initialTab': 0});
   }
 }

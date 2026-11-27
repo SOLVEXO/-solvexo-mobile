@@ -62,6 +62,9 @@ class AppTranslations extends Translations {
     'Password': 'پاس ورڈ',
     'Confirm password': 'پاس ورڈ کی تصدیق',
     'Forgot password?': 'پاس ورڈ بھول گئے؟',
+    'Selling on Edudeen? Seller accounts sign in with the Seller login.': 'ایڈودین پر بیچتے ہیں؟ سیلر اکاؤنٹ سیلر لاگ اِن سے سائن اِن ہوتے ہیں۔',
+    'Use Seller login': 'سیلر لاگ اِن استعمال کریں',
+
     'Signing In…': 'سائن اِن ہو رہا ہے…',
     'or continue with': 'یا اس کے ساتھ جاری رکھیں',
     'New here?': 'نئے ہیں؟',

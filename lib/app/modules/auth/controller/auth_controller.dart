@@ -70,10 +70,26 @@ class AuthController extends BaseController {
   final GlobalKey<FormState> loginFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> registerFormKey = GlobalKey<FormState>();
 
+  /// The login form is in "Seller login" mode (intent role = seller).
+  final RxBool sellerIntent = false.obs;
+
+  /// A buyer-role login was refused. Shown as a gentle pointer to the Seller
+  /// login. The API never says whether an email belongs to a seller (that
+  /// would let anyone probe accounts), so the hint is not email-specific.
+  final RxBool sellerLoginHint = false.obs;
+
   @override
   void onInit() {
     super.onInit();
     checkAuthStatus();
+    AppPreferences.getIntentRole().then((r) => sellerIntent.value = r == 'seller');
+  }
+
+  /// Switch this login to the Seller login (same form, role = seller).
+  Future<void> useSellerLogin() async {
+    await AppPreferences.saveIntentRole('seller');
+    sellerIntent.value = true;
+    sellerLoginHint.value = false;
   }
 
   @override
@@ -320,6 +336,8 @@ class AuthController extends BaseController {
         role: role ?? "user",
       );
       debugPrint("auth response: $authResponse");
+      sellerIntent.value = role == 'seller';
+      sellerLoginHint.value = authResponse == null && role != 'seller';
 
       if (authResponse != null) {
         currentUser.value = authResponse.user;
