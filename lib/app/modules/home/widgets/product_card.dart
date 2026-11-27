@@ -1,3 +1,4 @@
+import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/components/wishlist_heart_button.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/category/controllers/product_controller.dart';
@@ -53,7 +54,9 @@ class ProductCard extends StatelessWidget {
           productId: product.id,
           variantId: product.variants.isNotEmpty ? product.variants.first.id : '',
         ),
-        onAddToCart: () => homeController.quickAddToCart(product),
+        // A paid digital item cannot be bought in the app yet: no cart icon
+        // (the controller guard stays as the second line of defence).
+        onAddToCart: (AppFeatures.blocksPurchase(product.type) && product.price > 0) ? null : () => homeController.quickAddToCart(product),
         onTap: () => productController.openProductDetails(product),
       );
     });
