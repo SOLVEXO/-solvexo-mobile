@@ -51,8 +51,8 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## Seller (English only)
 | HTML id | Flutter module | Status |
 |---|---|---|
-| s-dash | `seller_home` | TODO (session 4) |
-| s-orders / s-order | `seller_orders` | TODO (session 4) |
+| s-dash | `seller_home` | DONE (EN 1.0/1.3; loading, populated, error card; seller shell: 5 tabs + More) |
+| s-orders / s-order | `seller_orders` | DONE (EN 1.0/1.3; loading, error+Retry, populated; empty via widget test; status sheet restyled) |
 | s-products / s-add | `seller_products`, `add_seller_product` | TODO |
 | s-edit | `edit_seller_product` | TODO |
 | s-analytics | `seller_analytics` | TODO |
