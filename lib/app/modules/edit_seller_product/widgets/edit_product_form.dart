@@ -9,6 +9,7 @@ import 'package:book_store_app/app/modules/seller_products/widgets/product_list_
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -68,7 +69,7 @@ class EditProductForm extends StatelessWidget {
             title: 'Photos',
             child: ImagesSection(
               label: 'Product Images',
-              hint: 'Up to 5 images — the first is the cover buyers see',
+              hint: 'Up to $kMaxProductImages images — the first is the cover buyers see',
               images: controller.productImages,
               isUploading: controller.isUploadingImage,
               onAdd: controller.pickAndUploadImage,
@@ -160,6 +161,16 @@ class _VariantsSection extends StatelessWidget {
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)),
+        );
+      }
+      if (controller.detailsLoadFailed.value && controller.variants.isEmpty) {
+        return SellerNoteCard(
+          key: const Key('variantsError'),
+          tone: LuxeTone.bad,
+          icon: Icons.cloud_off_rounded,
+          title: 'Could not load the variants',
+          text: 'Your price, stock and weight are not shown so nothing is overwritten. Try again.',
+          action: LuxeButton(key: const Key('variantsRetry'), label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: controller.loadDetails),
         );
       }
       return Column(
