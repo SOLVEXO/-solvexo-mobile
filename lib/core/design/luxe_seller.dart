@@ -19,10 +19,14 @@ class SellerUrgencyBadge extends StatelessWidget {
     this.label, {
     super.key,
     this.urgency = SellerUrgency.normal,
+    this.icon,
   });
 
   final String label;
   final SellerUrgency urgency;
+
+  /// Overrides the default icon (a truck for "ship by"; use a clock for other deadlines).
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,7 @@ class SellerUrgencyBadge extends StatelessWidget {
       SellerUrgency.isNew => (LuxeTone.gold, Icons.fiber_new_rounded),
       SellerUrgency.normal => (LuxeTone.muted, Icons.local_shipping_outlined),
     };
-    return LuxeBadge(label, tone: tone, icon: icon);
+    return LuxeBadge(label, tone: tone, icon: this.icon ?? icon);
   }
 }
 

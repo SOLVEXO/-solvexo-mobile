@@ -58,7 +58,7 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | s-analytics | `seller_analytics` | TODO |
 | s-more | `seller_settings` (menu) | DONE (store card, five groups, every old destination kept; Customers, Reviews, Course builder, Payout method rows hidden: no screen of their own) |
 | s-inventory | inventory screens (`seller_inventory`) | DONE (EN 1.0/1.3; populated, loading, error, empty; stat cards are not filters, no sort or CSV export in the app today) |
-| s-returns | `seller_returns` | TODO |
+| s-returns | `seller_returns` | DONE (EN 1.0/1.3; populated, loading, error, empty; drawer, reject validation, approve, mark received run live on seeded local data) |
 | s-finance | `seller_finance` | TODO |
 | s-payout | payout method screen in `seller_finance` | TODO |
 | s-messages | `seller_messages` | TODO |
