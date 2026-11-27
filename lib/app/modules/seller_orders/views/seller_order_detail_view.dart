@@ -1,19 +1,16 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
+import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_order_detail_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
+import 'package:book_store_app/app/modules/seller_orders/widgets/order_filter_bar.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_badge.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_picker_sheet.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_type_badge.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/seller_order_detail_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
-import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
-import 'package:book_store_app/app/modules/seller_orders/widgets/order_filter_bar.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,16 +22,14 @@ class SellerOrderDetailView extends StatelessWidget {
     final ctrl = Get.find<SellerOrderDetailController>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppBarTwo(
-        backgroundColor: AppColors.white,
         title: 'Order Detail',
         child: Obx(
-          () => CustomText(
-            text: ctrl.order.value.orderNumber,
-            fontSize: AppFontSize.tiny,
-            color: AppColors.primaryColor,
-            fontWeight: FontWeight.w600,
+          () => Text(
+            '#${ctrl.order.value.orderNumber}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Luxe.goldDeep),
           ),
         ),
       ),
@@ -45,25 +40,32 @@ class SellerOrderDetailView extends StatelessWidget {
             return const SellerOrderDetailShimmer();
           }
           final order = ctrl.order.value;
+          const gap = SizedBox(height: 12);
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppDimen.allPadding),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _StatusCard(order: order),
-                const SizedBox(height: 12),
+                if (order.shipByDeadline != null) ...[
+                  gap,
+                  Align(alignment: AlignmentDirectional.centerStart, child: ShipByBadge(due: order.shipByDeadline!)),
+                ],
+                gap,
                 _InfoCard(
                   title: 'Customer',
-                  icon: AppIcons.profileIcon,
+                  icon: Icons.person_outline_rounded,
                   rows: [
                     _Row('Name', order.customerName),
                     _Row('Email', order.customerEmail),
                   ],
                 ),
                 if (order.shippingAddress != null) ...[
-                  const SizedBox(height: 12),
+                  gap,
                   _InfoCard(
                     title: 'Shipping Address',
-                    icon: AppIcons.addressIcon,
+                    icon: Icons.location_on_outlined,
                     rows: [
                       _Row('Recipient', order.shippingAddress!.recipientName),
                       _Row('Phone', order.shippingAddress!.phoneNumber),
@@ -71,57 +73,37 @@ class SellerOrderDetailView extends StatelessWidget {
                     ],
                   ),
                 ],
-                const SizedBox(height: 12),
+                gap,
                 _ItemsCard(order: order),
-                const SizedBox(height: 12),
-                if (order.shipByDeadline != null) ...[
-                  ShipByBadge(due: order.shipByDeadline!),
-                  const SizedBox(height: 12),
-                ],
+                gap,
                 if (order.buyerPhone != null ||
                     order.giftNote != null ||
                     (order.status == OrderStatus.cancelled && order.cancelReason != null)) ...[
                   _InfoCard(
                     title: 'Buyer',
-                    icon: AppIcons.profileIcon,
+                    icon: Icons.badge_outlined,
                     rows: [
                       if (order.customerName.isNotEmpty) _Row('Name', order.customerName),
                       if (order.buyerPhone != null) _Row('Phone', order.buyerPhone!),
                       if (order.giftNote != null) _Row('Gift note', order.giftNote!),
-                      if (order.status == OrderStatus.cancelled && order.cancelReason != null)
-                        _Row('Cancel reason', order.cancelReason!),
+                      if (order.status == OrderStatus.cancelled && order.cancelReason != null) _Row('Cancel reason', order.cancelReason!),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  gap,
                 ],
                 _InfoCard(
                   title: 'Payment',
-                  icon: AppIcons.cardIcon,
+                  icon: Icons.credit_card_rounded,
                   rows: [
-                    _Row(
-                      'Method',
-                      order.isCod
-                          ? 'Cash on Delivery'
-                          : _formatPaymentType(order.paymentType),
-                    ),
-                    if (order.isCod)
-                      _Row(
-                        'Cash collected by',
-                        order.effectiveCodCollector == 'platform' ? 'Edudeen courier' : 'You',
-                      ),
-                    _Row(
-                      'Status',
-                      order.paymentLabel,
-                      valueColor: order.isPaid
-                          ? AppColors.darkGreen
-                          : AppColors.amberDark,
-                    ),
+                    _Row('Method', order.isCod ? 'Cash on Delivery' : _formatPaymentType(order.paymentType)),
+                    if (order.isCod) _Row('Cash collected by', order.effectiveCodCollector == 'platform' ? 'Edudeen courier' : 'You'),
+                    _Row('Status', order.paymentLabel, valueColor: order.isPaid ? const Color(0xFF17A07A) : const Color(0xFFB97A14)),
                   ],
                 ),
-                const SizedBox(height: 12),
+                gap,
                 _InfoCard(
                   title: 'Order Info',
-                  icon: AppIcons.faqIcon,
+                  icon: Icons.receipt_long_outlined,
                   rows: [
                     _Row('Order #', order.orderNumber),
                     _Row('Date', order.date),
@@ -132,10 +114,10 @@ class SellerOrderDetailView extends StatelessWidget {
                   _DetailMarkAsPaidButton(orderId: order.id),
                 ],
                 if (order.canUpdateStatus) ...[
-                  const SizedBox(height: 12),
-                  _DetailUpdateStatusButton(),
+                  gap,
+                  const _DetailUpdateStatusButton(),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
               ],
             ),
           );
@@ -165,64 +147,47 @@ class _ItemsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppDimen.allPadding),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              SvgIcon(
-                assetName: AppIcons.ordersIcon,
-                size: 16,
-                color: AppColors.primaryColor,
-              ),
-              const SizedBox(width: 8),
-              CustomText(
-                text: 'Items (${order.items.length})',
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black2,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.lightGrey2),
+          _CardTitle(icon: Icons.inventory_2_outlined, title: 'Items (${order.items.length})'),
           const SizedBox(height: 12),
           ...order.items.map((item) => _ItemRow(item: item)),
-          const Divider(height: 1, color: AppColors.lightGrey2),
+          Divider(height: 1, color: cs.outlineVariant),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              CustomText(
-                text: 'Total',
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w600,
-                color: AppColors.black2,
-              ),
-              CustomText(
-                text: StoreCurrency.format(order.amount),
-                fontSize: AppFontSize.small,
-                fontWeight: FontWeight.bold,
-                color: AppColors.black,
-              ),
+              Text('Total', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+              Text(StoreCurrency.format(order.amount), style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
         ],
       ),
     );
+  }
+}
+
+class _CardTitle extends StatelessWidget {
+  const _CardTitle({required this.icon, required this.title});
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(icon, size: 18, color: Luxe.goldDeep),
+        const SizedBox(width: 8),
+        Expanded(child: Text(title, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
+      ]),
+      const SizedBox(height: 12),
+      Divider(height: 1, color: cs.outlineVariant),
+    ]);
   }
 }
 
@@ -232,8 +197,9 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -241,15 +207,8 @@ class _ItemRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: item.productName,
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.black2,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
+                Text(item.productName, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(height: 4),
                 OrderTypeBadge(type: item.type),
               ],
             ),
@@ -258,18 +217,9 @@ class _ItemRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              CustomText(
-                text: 'x${item.quantity}',
-                fontSize: AppFontSize.tiny,
-                color: AppColors.lightGrey5,
-              ),
+              Text('x${item.quantity}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               const SizedBox(height: 2),
-              CustomText(
-                text: StoreCurrency.format(item.totalPrice),
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w600,
-                color: AppColors.black,
-              ),
+              Text(StoreCurrency.format(item.totalPrice), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
         ],
@@ -291,44 +241,17 @@ class _DetailUpdateStatusButton extends StatelessWidget {
       if (ordersCtrl.isPlatformFulfilled(detailCtrl.order.value.id)) {
         return const SizedBox.shrink();
       }
-      return _button(detailCtrl, ordersCtrl);
+      return LuxeButton(
+        label: 'Update Order Status',
+        icon: Icons.swap_vert_rounded,
+        style: LuxeButtonStyle.ink,
+        height: 52,
+        onPressed: () async {
+          await OrderStatusPickerSheet.show(detailCtrl.order.value, ordersCtrl);
+          detailCtrl.syncFromParent();
+        },
+      );
     });
-  }
-
-  Widget _button(
-    SellerOrderDetailController detailCtrl,
-    SellerOrdersController ordersCtrl,
-  ) {
-    return GestureDetector(
-      onTap: () async {
-        await OrderStatusPickerSheet.show(detailCtrl.order.value, ordersCtrl);
-        detailCtrl.syncFromParent();
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor.withOpacity(0.07),
-          borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-          border: Border.all(color: AppColors.primaryColor.withOpacity(0.3)),
-        ),
-        alignment: Alignment.center,
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.swap_vert_rounded,
-                size: 16, color: AppColors.primaryColor),
-            SizedBox(width: 8),
-            CustomText(
-              text: 'Update Order Status',
-              fontSize: AppFontSize.small,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryColor,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -346,45 +269,17 @@ class _DetailMarkAsPaidButton extends StatelessWidget {
         return const SizedBox.shrink();
       }
       final isLoading = controller.isMarkingPaid(orderId);
-      return GestureDetector(
-        onTap: isLoading
+      return LuxeButton(
+        label: 'Mark as Paid',
+        icon: Icons.payments_outlined,
+        height: 52,
+        loading: isLoading,
+        onPressed: isLoading
             ? null
             : () async {
                 final success = await controller.markOrderPaid(orderId);
                 if (success) Get.back();
               },
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: AppColors.darkGreen,
-            borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-          ),
-          alignment: Alignment.center,
-          child: isLoading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.white,
-                  ),
-                )
-              : const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.payments_outlined,
-                        size: 16, color: AppColors.white),
-                    SizedBox(width: 8),
-                    CustomText(
-                      text: 'Mark as Paid',
-                      fontSize: AppFontSize.small,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white,
-                    ),
-                  ],
-                ),
-        ),
       );
     });
   }
@@ -398,49 +293,26 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor.withOpacity(0.08),
-              shape: BoxShape.circle,
-            ),
-            child: SvgIcon(
-              assetName: AppIcons.ordersIcon,
-              color: AppColors.accentColor,
-            ),
-          ),
-          const SizedBox(height: 12),
-          OrderStatusBadge(status: order.status),
-          const SizedBox(height: 6),
-          CustomText(
-            text: order.orderNumber,
-            fontSize: AppFontSize.small,
-            fontWeight: FontWeight.bold,
-            color: AppColors.black2,
-          ),
-          const SizedBox(height: 2),
-          CustomText(
-            text: order.date,
-            fontSize: AppFontSize.tiny,
-            color: AppColors.lightGrey5,
-          ),
-        ],
+    final (label, tone) = OrderStatusBadge.resolve(order.status);
+    return LuxeHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(child: Text('Order', style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark, letterSpacing: .4))),
+              DecoratedBox(decoration: BoxDecoration(color: const Color(0xFFF7F4EC), borderRadius: BorderRadius.circular(99)), child: LuxeBadge(label, tone: tone)),
+            ]),
+            const SizedBox(height: 6),
+            Text('#${order.orderNumber}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white)),
+            const SizedBox(height: 4),
+            Text(order.date, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
+            const SizedBox(height: 12),
+            Text(StoreCurrency.format(order.amount), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+          ],
+        ),
       ),
     );
   }
@@ -450,47 +322,19 @@ class _StatusCard extends StatelessWidget {
 
 class _InfoCard extends StatelessWidget {
   final String title;
-  final String icon;
+  final IconData icon;
   final List<_Row> rows;
 
-  const _InfoCard({
-    required this.title,
-    required this.icon,
-    required this.rows,
-  });
+  const _InfoCard({required this.title, required this.icon, required this.rows});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppDimen.allPadding),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              SvgIcon(assetName: icon, size: 16, color: AppColors.primaryColor),
-              const SizedBox(width: 8),
-              CustomText(
-                text: title,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black2,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.lightGrey2),
+          _CardTitle(icon: icon, title: title),
           const SizedBox(height: 12),
           ...rows.map((r) => _RowWidget(row: r)),
         ],
@@ -498,8 +342,6 @@ class _InfoCard extends StatelessWidget {
     );
   }
 }
-
-// ── Row data + widget ─────────────────────────────────────────────────────────
 
 class _Row {
   final String label;
@@ -515,27 +357,17 @@ class _RowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 90,
-            child: CustomText(
-              text: row.label,
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.lightGrey5,
-            ),
-          ),
+          SizedBox(width: 104, child: Text(row.label, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant))),
           Expanded(
-            child: CustomText(
-              text: row.value.isEmpty ? '—' : row.value,
-              fontSize: AppFontSize.verySmall,
-              fontWeight: FontWeight.w500,
-              color: row.valueColor ?? AppColors.black2,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 2,
+            child: Text(
+              row.value.isEmpty ? '—' : row.value,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: row.valueColor ?? cs.onSurface),
             ),
           ),
         ],
