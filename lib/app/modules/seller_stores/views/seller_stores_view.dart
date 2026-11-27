@@ -4,6 +4,7 @@ import 'package:book_store_app/app/modules/seller_stores/widgets/stores_hero_hea
 import 'package:book_store_app/app/modules/seller_stores/widgets/stores_list.dart';
 import 'package:book_store_app/app/modules/seller_stores/widgets/stores_section_header.dart';
 import 'package:book_store_app/app/modules/seller_stores/widgets/stores_shimmer.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -22,6 +23,11 @@ class SellerStoresView extends StatelessWidget {
       backgroundColor: AppColors.textfldFillColor,
       body: Obx(() {
         if (controller.isLoading.value) return const StoresShimmer();
+        if (controller.loadFailed.value) {
+          return SafeArea(
+            child: ErrorRetry(message: 'Could not load your store.', onRetry: controller.refreshStores),
+          );
+        }
         return CustomRefreshWrapper(
           onRefresh: controller.refreshStores,
           child: SingleChildScrollView(
