@@ -53,11 +53,11 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 |---|---|---|
 | s-dash | `seller_home` | DONE (EN 1.0/1.3; loading, populated, error card; seller shell: 5 tabs + More) |
 | s-orders / s-order | `seller_orders` | DONE (EN 1.0/1.3; loading, error+Retry, populated; empty via widget test; status sheet restyled) |
-| s-products / s-add | `seller_products`, `add_seller_product` | TODO |
-| s-edit | `edit_seller_product` | TODO |
+| s-products / s-add | `seller_products`, `add_seller_product` | DONE (EN 1.0/1.3; list: populated, loading, error, empty; wizard: type + details, validation errors. Not in the app today, so not built: row menu "View on store" / "Delete", bulk change price, 6-step wizard with review step, autosave restore, 20 photos with reorder, shipping step with its own 50 kg field) |
+| s-edit | `edit_seller_product` | DONE (EN 1.0/1.3; status badge, Edudeen note, past-sales warning on delete; no Duplicate / visibility toggle in the app today) |
 | s-analytics | `seller_analytics` | TODO |
-| s-more | `seller_settings` (menu) | TODO |
-| s-inventory | inventory screens (`seller_inventory`) | TODO |
+| s-more | `seller_settings` (menu) | DONE (store card, five groups, every old destination kept; Customers, Reviews, Course builder, Payout method rows hidden: no screen of their own) |
+| s-inventory | inventory screens (`seller_inventory`) | DONE (EN 1.0/1.3; populated, loading, error, empty; stat cards are not filters, no sort or CSV export in the app today) |
 | s-returns | `seller_returns` | TODO |
 | s-finance | `seller_finance` | TODO |
 | s-payout | payout method screen in `seller_finance` | TODO |

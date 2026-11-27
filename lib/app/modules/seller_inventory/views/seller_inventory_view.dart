@@ -86,13 +86,15 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
             else if (controller.failed.value)
               SizedBox(height: 260, child: ErrorRetry(message: 'Could not load your inventory.', onRetry: controller.load))
             else if (controller.products.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 40),
-                child: EmptyMessage(
-                  icon: Icons.inventory_2_outlined,
-                  title: 'No physical products',
-                  body: 'Stock is tracked for physical products. Digital products have no stock.',
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: controller.query.value.isNotEmpty
+                    ? const EmptyMessage(icon: Icons.search_off_rounded, title: 'No products match your search', body: 'Try a different keyword')
+                    : const EmptyMessage(
+                        icon: Icons.inventory_2_outlined,
+                        title: 'No physical products',
+                        body: 'Stock is tracked for physical products. Digital products have no stock.',
+                      ),
               )
             else
               for (final p in controller.products) _Row(product: p, controller: controller),
