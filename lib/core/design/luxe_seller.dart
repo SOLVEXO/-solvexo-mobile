@@ -15,7 +15,11 @@ enum SellerUrgency { overdue, soon, isNew, normal }
 
 /// Overdue / ship soon / new / normal pill built on [LuxeBadge].
 class SellerUrgencyBadge extends StatelessWidget {
-  const SellerUrgencyBadge(this.label, {super.key, this.urgency = SellerUrgency.normal});
+  const SellerUrgencyBadge(
+    this.label, {
+    super.key,
+    this.urgency = SellerUrgency.normal,
+  });
 
   final String label;
   final SellerUrgency urgency;
@@ -62,8 +66,15 @@ class SellerStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final big = TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w600, color: cs.onSurface);
-    final deltaColor = deltaUp == null ? cs.onSurfaceVariant : (deltaUp! ? const Color(0xFF17A07A) : const Color(0xFFDE4560));
+    final big = TextStyle(
+      fontFamily: Luxe.serif,
+      fontSize: 24,
+      fontWeight: FontWeight.w600,
+      color: cs.onSurface,
+    );
+    final deltaColor = deltaUp == null
+        ? cs.onSurfaceVariant
+        : (deltaUp! ? const Color(0xFF17A07A) : const Color(0xFFDE4560));
     return Semantics(
       button: onTap != null,
       label: '$label ${count ?? valueText}',
@@ -78,23 +89,61 @@ class SellerStatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(children: [
-                  if (icon != null) ...[Icon(icon, size: 16, color: Luxe.goldDeep), const SizedBox(width: 6)],
-                  Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
-                ]),
+                Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 16, color: Luxe.goldDeep),
+                      const SizedBox(width: 6),
+                    ],
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: count != null ? LuxeCountUp(count!, style: big) : Text(valueText!, style: big),
+                  child: count != null
+                      ? LuxeCountUp(count!, style: big)
+                      : Text(valueText!, style: big),
                 ),
                 if (delta != null) ...[
                   const SizedBox(height: 4),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (deltaUp != null) Icon(deltaUp! ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 14, color: deltaColor),
-                    if (deltaUp != null) const SizedBox(width: 4),
-                    Flexible(child: Text(delta!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: deltaColor))),
-                  ]),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (deltaUp != null)
+                        Icon(
+                          deltaUp!
+                              ? Icons.trending_up_rounded
+                              : Icons.trending_down_rounded,
+                          size: 14,
+                          color: deltaColor,
+                        ),
+                      if (deltaUp != null) const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          delta!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: deltaColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ],
             ),
@@ -134,7 +183,13 @@ class SellerHeroMoneyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bigStyle = TextStyle(fontFamily: Luxe.serif, fontSize: 34, fontWeight: FontWeight.w600, color: Colors.white, height: 1.1);
+    const bigStyle = TextStyle(
+      fontFamily: Luxe.serif,
+      fontSize: 34,
+      fontWeight: FontWeight.w600,
+      color: Colors.white,
+      height: 1.1,
+    );
     final v = value;
     return LuxeHeroCard(
       padding: const EdgeInsets.all(20),
@@ -143,7 +198,14 @@ class SellerHeroMoneyCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark, letterSpacing: .4)),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Luxe.mutedOnDark,
+                letterSpacing: .4,
+              ),
+            ),
             const SizedBox(height: 8),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -151,39 +213,94 @@ class SellerHeroMoneyCard extends StatelessWidget {
               child: v == null
                   ? const Text('—', style: bigStyle)
                   : TweenAnimationBuilder<double>(
-                      tween: Tween(begin: animate ? 0 : v.toDouble(), end: v.toDouble()),
+                      tween: Tween(
+                        begin: animate ? 0 : v.toDouble(),
+                        end: v.toDouble(),
+                      ),
                       duration: const Duration(milliseconds: 700),
                       curve: Curves.easeOutCubic,
                       // At the end the text is the server value verbatim.
-                      builder: (_, t, __) => Text(t == v.toDouble() ? format(v) : format(t), style: bigStyle),
+                      builder: (_, t, __) => Text(
+                        t == v.toDouble() ? format(v) : format(t),
+                        style: bigStyle,
+                      ),
                     ),
             ),
             if (delta != null) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(99)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (deltaUp != null) Icon(deltaUp! ? Icons.trending_up_rounded : Icons.trending_down_rounded, size: 14, color: deltaUp! ? const Color(0xFF6FE3C0) : const Color(0xFFFF8CA0)),
-                  if (deltaUp != null) const SizedBox(width: 5),
-                  Flexible(child: Text(delta!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white))),
-                ]),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (deltaUp != null)
+                      Icon(
+                        deltaUp!
+                            ? Icons.trending_up_rounded
+                            : Icons.trending_down_rounded,
+                        size: 14,
+                        color: deltaUp!
+                            ? const Color(0xFF6FE3C0)
+                            : const Color(0xFFFF8CA0),
+                      ),
+                    if (deltaUp != null) const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        delta!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
             if (footer.isNotEmpty) ...[
               const SizedBox(height: 14),
               Divider(height: 1, color: Colors.white.withValues(alpha: .18)),
               const SizedBox(height: 12),
-              Row(children: [
-                for (var i = 0; i < footer.length; i++)
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(footer[i].$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
-                      const SizedBox(height: 2),
-                      Text(footer[i].$1, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Luxe.mutedOnDark)),
-                    ]),
-                  ),
-              ]),
+              Row(
+                children: [
+                  for (var i = 0; i < footer.length; i++)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            footer[i].$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            footer[i].$1,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Luxe.mutedOnDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ],
           ],
         ),
@@ -238,37 +355,99 @@ class SellerOrderCard extends StatelessWidget {
             GestureDetector(
               onTap: onTap,
               behavior: HitTestBehavior.opaque,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text('#$orderNumber', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Luxe.goldDeep, letterSpacing: .3))),
-                  const SizedBox(width: 8),
-                  LuxeBadge(statusLabel, tone: statusTone),
-                ]),
-                const SizedBox(height: 8),
-                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
-                const SizedBox(height: 6),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
-                  const SizedBox(width: 8),
-                  Text(amountText, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
-                ]),
-                if (date != null && date!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(date!, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
-                ],
-                if (badges.isNotEmpty) ...[
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '#$orderNumber',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Luxe.goldDeep,
+                            letterSpacing: .3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      LuxeBadge(statusLabel, tone: statusTone),
+                    ],
+                  ),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 6, runSpacing: 6, children: badges),
-                ],
-                if (note != null && note!.isNotEmpty) ...[
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(note!, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          meta,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        amountText,
+                        style: TextStyle(
+                          fontFamily: Luxe.serif,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (date != null && date!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      date!,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (badges.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 6, runSpacing: 6, children: badges),
+                  ],
+                  if (note != null && note!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      note!,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
-              ]),
+              ),
             ),
             if (actions != null) ...[
               const SizedBox(height: 12),
-              Divider(height: 1, color: cs.outlineVariant.withValues(alpha: .7)),
+              Divider(
+                height: 1,
+                color: cs.outlineVariant.withValues(alpha: .7),
+              ),
               const SizedBox(height: 12),
               actions!,
             ],
@@ -320,8 +499,17 @@ class SellerProductRow extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  Widget _chip(String text, LuxeTone tone, VoidCallback? onTap, String semantic) {
-    final badge = LuxeBadge(text, tone: tone, icon: onTap != null ? Icons.edit_outlined : null);
+  Widget _chip(
+    String text,
+    LuxeTone tone,
+    VoidCallback? onTap,
+    String semantic,
+  ) {
+    final badge = LuxeBadge(
+      text,
+      tone: tone,
+      icon: onTap != null ? Icons.edit_outlined : null,
+    );
     if (onTap == null) return badge;
     return Semantics(
       button: true,
@@ -329,7 +517,10 @@ class SellerProductRow extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: badge)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(widthFactor: 1, child: badge),
+        ),
       ),
     );
   }
@@ -337,7 +528,8 @@ class SellerProductRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final hasChips = badges.isNotEmpty || priceText != null || stockText != null;
+    final hasChips =
+        badges.isNotEmpty || priceText != null || stockText != null;
     return Semantics(
       button: onTap != null,
       selected: selected,
@@ -352,30 +544,93 @@ class SellerProductRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: selected ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: selected ? 2 : 1),
+            border: Border.all(
+              color: selected
+                  ? Luxe.gold
+                  : cs.outlineVariant.withValues(alpha: .7),
+              width: selected ? 2 : 1,
+            ),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 56, height: 72, child: LuxeProductCover(title: title, imageUrl: imageUrl, radius: 12)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
-                  if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                  if (hasChips) ...[
-                    const SizedBox(height: 6),
-                    Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      ...badges,
-                      if (priceText != null) _chip(priceText!, LuxeTone.blue, onPriceTap, 'Edit price $priceText'),
-                      if (stockText != null) _chip(stockText!, lowStock ? LuxeTone.warn : LuxeTone.muted, onStockTap, 'Edit stock $stockText'),
-                    ]),
-                  ],
-                ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 56,
+                    height: 72,
+                    child: LuxeProductCover(
+                      title: title,
+                      imageUrl: imageUrl,
+                      radius: 12,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        if (subtitle != null && subtitle!.isNotEmpty)
+                          Text(
+                            subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        if (hasChips) ...[
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              ...badges,
+                              if (priceText != null)
+                                _chip(
+                                  priceText!,
+                                  LuxeTone.blue,
+                                  onPriceTap,
+                                  'Edit price $priceText',
+                                ),
+                              if (stockText != null)
+                                _chip(
+                                  stockText!,
+                                  lowStock ? LuxeTone.warn : LuxeTone.muted,
+                                  onStockTap,
+                                  'Edit stock $stockText',
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (trailing != null)
+                    trailing!
+                  else if (onTap != null)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: cs.onSurfaceVariant,
+                    ),
+                ],
               ),
-              if (trailing != null) trailing! else if (onTap != null) Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-            ]),
-            if (footer != null) ...[const SizedBox(height: 10), footer!],
-          ]),
+              if (footer != null) ...[const SizedBox(height: 10), footer!],
+            ],
+          ),
         ),
       ),
     );
@@ -384,7 +639,14 @@ class SellerProductRow extends StatelessWidget {
 
 /// Search box (theme surface, 48 px) with a clear button while text is typed.
 class SellerSearchField extends StatelessWidget {
-  const SellerSearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.onClear, this.showClear = false});
+  const SellerSearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    this.onClear,
+    this.showClear = false,
+  });
 
   final TextEditingController controller;
   final String hint;
@@ -397,27 +659,439 @@ class SellerSearchField extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Container(
       height: 52,
-      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: cs.outlineVariant)),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: cs.outlineVariant),
+      ),
       padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-      child: Row(children: [
-        Icon(Icons.search_rounded, color: cs.onSurfaceVariant),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            textInputAction: TextInputAction.search,
-            style: TextStyle(fontSize: 15, color: cs.onSurface),
-            decoration: InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, isCollapsed: true, hintText: hint, hintStyle: TextStyle(color: cs.onSurfaceVariant)),
+      child: Row(
+        children: [
+          Icon(Icons.search_rounded, color: cs.onSurfaceVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              textInputAction: TextInputAction.search,
+              style: TextStyle(fontSize: 15, color: cs.onSurface),
+              decoration: InputDecoration(
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                isCollapsed: true,
+                hintText: hint,
+                hintStyle: TextStyle(color: cs.onSurfaceVariant),
+              ),
+            ),
+          ),
+          if (showClear)
+            Semantics(
+              button: true,
+              label: 'Clear search',
+              child: GestureDetector(
+                onTap: onClear,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.close_rounded, color: cs.onSurfaceVariant),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────────── Form input ─────────────────────────────
+
+/// Plain text input for seller forms (the label sits above it, in a form
+/// section). Surface fill, 17 px radius, gold focus ring, 48 px minimum.
+class SellerInput extends StatelessWidget {
+  const SellerInput({
+    super.key,
+    this.controller,
+    this.onChanged,
+    this.hintText,
+    this.maxLines = 1,
+    this.maxLength,
+    this.keyboardType,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.readOnly = false,
+    this.enabled = true,
+    this.validator,
+    this.onTap,
+    this.textInputAction,
+  });
+
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final String? hintText;
+  final int? maxLines;
+  final int? maxLength;
+  final TextInputType? keyboardType;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final bool readOnly;
+  final bool enabled;
+  final String? Function(String?)? validator;
+  final VoidCallback? onTap;
+  final TextInputAction? textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(17),
+      borderSide: BorderSide(color: c, width: w),
+    );
+    return TextFormField(
+      controller: controller,
+      onChanged: onChanged,
+      maxLines: maxLines,
+      maxLength: maxLength,
+      keyboardType: keyboardType,
+      readOnly: readOnly,
+      enabled: enabled,
+      validator: validator,
+      onTap: onTap,
+      textInputAction: textInputAction,
+      cursorColor: Luxe.gold,
+      style: TextStyle(
+        fontWeight: FontWeight.w500,
+        fontSize: 15,
+        color: cs.onSurface,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: TextStyle(
+          color: cs.onSurfaceVariant.withValues(alpha: .7),
+          fontWeight: FontWeight.w400,
+        ),
+        counterText: '',
+        prefixIcon: prefixIcon,
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        suffixIcon: suffixIcon,
+        filled: true,
+        fillColor: enabled ? cs.surface : cs.surfaceContainerHighest,
+        isDense: false,
+        constraints: const BoxConstraints(minHeight: 48),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: border(cs.outlineVariant),
+        enabledBorder: border(cs.outlineVariant),
+        disabledBorder: border(cs.outlineVariant.withValues(alpha: .6)),
+        focusedBorder: border(Luxe.gold, 1.6),
+        errorBorder: border(cs.error),
+        focusedErrorBorder: border(cs.error, 1.6),
+      ),
+    );
+  }
+}
+
+/// Titled card for one section of a long seller form (serif title, optional
+/// hint, body).
+class SellerFormSection extends StatelessWidget {
+  const SellerFormSection({
+    super.key,
+    required this.title,
+    this.hint,
+    required this.child,
+  });
+
+  final String title;
+  final String? hint;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: double.infinity,
+      child: LuxeSurface(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: Luxe.serif,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface,
+              ),
+            ),
+            if (hint != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  hint!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 14),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Row with an icon, title, subtitle and a switch (list on marketplace, PDF
+/// stamping, visibility ...). 56 px minimum.
+class SellerToggleTile extends StatelessWidget {
+  const SellerToggleTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      toggled: value,
+      label: title,
+      child: GestureDetector(
+        onTap: onChanged,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: cs.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: Luxe.goldDeep),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: value,
+                onChanged: (_) => onChanged(),
+                activeThumbColor: Colors.white,
+                activeTrackColor: Luxe.brand,
+              ),
+            ],
           ),
         ),
-        if (showClear)
-          Semantics(
-            button: true,
-            label: 'Clear search',
-            child: GestureDetector(onTap: onClear, behavior: HitTestBehavior.opaque, child: SizedBox(width: 44, height: 44, child: Icon(Icons.close_rounded, color: cs.onSurfaceVariant))),
+      ),
+    );
+  }
+}
+
+/// Dashed-outline "add another" button (Add variant, Add file ...). 48 px.
+class SellerAddButton extends StatelessWidget {
+  const SellerAddButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 48),
+          decoration: BoxDecoration(
+            color: Luxe.gold.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: Luxe.gold.withValues(alpha: .6)),
           ),
-      ]),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add_rounded, size: 18, color: Luxe.goldDeep),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Luxe.goldDeep,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Checkbox row (44 px target) bound to a plain bool + callback.
+class SellerCheckRow extends StatelessWidget {
+  const SellerCheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      checked: value,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: value ? Luxe.brand : cs.surface,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: value ? Luxe.brand : cs.outline,
+                    width: 1.5,
+                  ),
+                ),
+                child: value
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(fontSize: 14, color: cs.onSurface),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tap-to-open select field (looks like an input with a chevron).
+class SellerPickerField extends StatelessWidget {
+  const SellerPickerField({
+    super.key,
+    required this.text,
+    required this.placeholder,
+    required this.onTap,
+    this.loading = false,
+  });
+
+  final String text;
+  final String placeholder;
+  final VoidCallback onTap;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: text.isEmpty ? placeholder : text,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: cs.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text.isEmpty ? placeholder : text,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: text.isEmpty ? cs.onSurfaceVariant : cs.onSurface,
+                  ),
+                ),
+              ),
+              loading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Luxe.goldDeep,
+                      ),
+                    )
+                  : Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: cs.onSurfaceVariant,
+                    ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -479,7 +1153,15 @@ class SellerFilterChipRow<T> extends StatelessWidget {
 /// Bottom bar for forms: a primary action (plus optional secondary), padded
 /// above the keyboard / home indicator. Use as `bottomNavigationBar`.
 class SellerSaveBar extends StatelessWidget {
-  const SellerSaveBar({super.key, required this.label, required this.onPressed, this.busy = false, this.secondaryLabel, this.onSecondary, this.hint});
+  const SellerSaveBar({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+    this.secondaryLabel,
+    this.onSecondary,
+    this.hint,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -492,21 +1174,53 @@ class SellerSaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      decoration: BoxDecoration(color: cs.surface, border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: .7)))),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(
+          top: BorderSide(color: cs.outlineVariant.withValues(alpha: .7)),
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (hint != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(hint!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
-            Row(children: [
-              if (secondaryLabel != null) ...[
-                Expanded(child: LuxeButton(label: secondaryLabel!, style: LuxeButtonStyle.ghost, height: 48, onPressed: busy ? null : onSecondary)),
-                const SizedBox(width: 10),
-              ],
-              Expanded(flex: 2, child: LuxeButton(key: const Key('sellerSave'), label: label, height: 48, onPressed: busy ? null : onPressed)),
-            ]),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    hint!,
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                ),
+              Row(
+                children: [
+                  if (secondaryLabel != null) ...[
+                    Expanded(
+                      child: LuxeButton(
+                        label: secondaryLabel!,
+                        style: LuxeButtonStyle.ghost,
+                        height: 48,
+                        onPressed: busy ? null : onSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: LuxeButton(
+                      key: const Key('sellerSave'),
+                      label: label,
+                      height: 48,
+                      onPressed: busy ? null : onPressed,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -518,7 +1232,17 @@ class SellerSaveBar extends StatelessWidget {
 /// Grouped list row (More menu, settings): icon tile, title, subtitle, and an
 /// optional count/lock chip. 56+ px target.
 class SellerSectionRow extends StatelessWidget {
-  const SellerSectionRow({super.key, required this.icon, required this.title, this.subtitle, this.trailingText, this.badge, this.locked = false, this.onTap, this.danger = false});
+  const SellerSectionRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailingText,
+    this.badge,
+    this.locked = false,
+    this.onTap,
+    this.danger = false,
+  });
 
   final IconData icon;
   final String title;
@@ -543,15 +1267,42 @@ class SellerSectionRow extends StatelessWidget {
       leading: Container(
         width: 36,
         height: 36,
-        decoration: BoxDecoration(color: tint.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: .13),
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Icon(icon, size: 19, color: tint),
       ),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (badge != null && badge! > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: LuxeBadge('$badge', tone: LuxeTone.gold)),
-        if (trailingText != null) Text(trailingText!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-        if (locked) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.lock_outline_rounded, size: 16, color: cs.onSurfaceVariant)),
-        if (onTap != null) Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-      ]),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (badge != null && badge! > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: LuxeBadge('$badge', tone: LuxeTone.gold),
+            ),
+          if (trailingText != null)
+            Text(
+              trailingText!,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          if (locked)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 6),
+              child: Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          if (onTap != null)
+            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+        ],
+      ),
     );
   }
 }
@@ -560,7 +1311,14 @@ class SellerSectionRow extends StatelessWidget {
 
 /// Informational note card (neutral, gold-tinted).
 class SellerNoteCard extends StatelessWidget {
-  const SellerNoteCard({super.key, required this.text, this.title, this.icon = Icons.info_outline_rounded, this.tone = LuxeTone.gold, this.action});
+  const SellerNoteCard({
+    super.key,
+    required this.text,
+    this.title,
+    this.icon = Icons.info_outline_rounded,
+    this.tone = LuxeTone.gold,
+    this.action,
+  });
 
   final String text;
   final String? title;
@@ -580,18 +1338,50 @@ class SellerNoteCard extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: tint.withValues(alpha: .09), borderRadius: BorderRadius.circular(18), border: Border.all(color: tint.withValues(alpha: .3))),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 20, color: tint),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (title != null) Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(title!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
-            Text(text, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurface)),
-            if (action != null) Padding(padding: const EdgeInsets.only(top: 8), child: action!),
-          ]),
-        ),
-      ]),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: .09),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: tint.withValues(alpha: .3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: tint),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      title!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                  ),
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: cs.onSurface,
+                  ),
+                ),
+                if (action != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: action!,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -599,7 +1389,12 @@ class SellerNoteCard extends StatelessWidget {
 /// Plan-lock card: shown instead of an error when the seller's plan does not
 /// include a feature. [action] is typically a "See plans" button.
 class SellerLockCard extends StatelessWidget {
-  const SellerLockCard({super.key, required this.title, required this.text, this.action});
+  const SellerLockCard({
+    super.key,
+    required this.title,
+    required this.text,
+    this.action,
+  });
 
   final String title;
   final String text;
@@ -610,19 +1405,45 @@ class SellerLockCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return LuxeSurface(
       padding: const EdgeInsets.all(18),
-      child: Column(children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(18)),
-          child: const Icon(Icons.lock_outline_rounded, color: Luxe.goldDeep, size: 24),
-        ),
-        const SizedBox(height: 12),
-        Text(title, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
-        const SizedBox(height: 6),
-        Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
-        if (action != null) ...[const SizedBox(height: 14), action!],
-      ]),
+      child: Column(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Luxe.gold.withValues(alpha: .16),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(
+              Icons.lock_outline_rounded,
+              color: Luxe.goldDeep,
+              size: 24,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: Luxe.serif,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          if (action != null) ...[const SizedBox(height: 14), action!],
+        ],
+      ),
     );
   }
 }
@@ -633,7 +1454,15 @@ class SellerLockCard extends StatelessWidget {
 /// there are fewer than two points (no fake curve). [caption] is e.g. the
 /// date range. The chart only plots; it never computes money.
 class SellerAreaChartCard extends StatelessWidget {
-  const SellerAreaChartCard({super.key, required this.title, required this.values, this.caption, this.headline, this.startLabel, this.endLabel});
+  const SellerAreaChartCard({
+    super.key,
+    required this.title,
+    required this.values,
+    this.caption,
+    this.headline,
+    this.startLabel,
+    this.endLabel,
+  });
 
   final String title;
   final List<double> values;
@@ -648,29 +1477,68 @@ class SellerAreaChartCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return LuxeSurface(
       padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
-          if (headline != null) Text(headline!, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
-        ]),
-        if (caption != null) Text(caption!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 120,
-          width: double.infinity,
-          child: Semantics(
-            label: '$title chart',
-            child: CustomPaint(painter: _AreaPainter(values, Luxe.gold, cs.outlineVariant)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              if (headline != null)
+                Text(
+                  headline!,
+                  style: TextStyle(
+                    fontFamily: Luxe.serif,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+            ],
           ),
-        ),
-        if (startLabel != null || endLabel != null) ...[
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(child: Text(startLabel ?? '', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
-            Text(endLabel ?? '', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
-          ]),
+          if (caption != null)
+            Text(
+              caption!,
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 120,
+            width: double.infinity,
+            child: Semantics(
+              label: '$title chart',
+              child: CustomPaint(
+                painter: _AreaPainter(values, Luxe.gold, cs.outlineVariant),
+              ),
+            ),
+          ),
+          if (startLabel != null || endLabel != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    startLabel ?? '',
+                    style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  ),
+                ),
+                Text(
+                  endLabel ?? '',
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -693,7 +1561,10 @@ class _AreaPainter extends CustomPainter {
       final y = size.height * i / 2;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-    Offset pt(int i) => Offset(size.width * i / (values.length - 1), size.height - (values[i] - minV) / span * (size.height - 6) - 3);
+    Offset pt(int i) => Offset(
+      size.width * i / (values.length - 1),
+      size.height - (values[i] - minV) / span * (size.height - 6) - 3,
+    );
     final line = Path()..moveTo(pt(0).dx, pt(0).dy);
     for (var i = 1; i < values.length; i++) {
       final a = pt(i - 1), b = pt(i);
@@ -706,7 +1577,12 @@ class _AreaPainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       fill,
-      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: .35), color.withValues(alpha: 0)]).createShader(Offset.zero & size),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: .35), color.withValues(alpha: 0)],
+        ).createShader(Offset.zero & size),
     );
     canvas.drawPath(
       line,
@@ -719,5 +1595,6 @@ class _AreaPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AreaPainter old) => old.values != values || old.color != color;
+  bool shouldRepaint(_AreaPainter old) =>
+      old.values != values || old.color != color;
 }

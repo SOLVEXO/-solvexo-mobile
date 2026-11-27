@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/common_models/variant_entry.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/shared_form_widgets.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/seller/widgets/store_currency_prefix.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -33,13 +31,15 @@ class VariantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    const gap = SizedBox(height: 14);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-        border: Border.all(color: AppColors.lightGrey2),
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,53 +47,41 @@ class VariantCard extends StatelessWidget {
           // ── Header: title, default chip, delete ─────────────────────
           Row(
             children: [
-              CustomText(
-                text: 'Variant ${index + 1}',
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black2,
-              ),
+              Text('Variant ${index + 1}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
               const SizedBox(width: 10),
-              Obx(() => GestureDetector(
-                    onTap: entry.isDefault.value ? null : onSetDefault,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: entry.isDefault.value
-                            ? AppColors.primaryColor
-                            : AppColors.primaryColor.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                      ),
-                      child: CustomText(
-                        text: entry.isDefault.value ? 'Default' : 'Set as default',
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                        color: entry.isDefault.value ? AppColors.white : AppColors.primaryColor,
-                      ),
-                    ),
-                  )),
+              Obx(() => entry.isDefault.value
+                  ? const LuxeBadge('Default', tone: LuxeTone.gold)
+                  : GestureDetector(
+                      onTap: onSetDefault,
+                      behavior: HitTestBehavior.opaque,
+                      child: const SizedBox(height: 44, child: Center(child: LuxeBadge('Set as default', tone: LuxeTone.muted)))),
+                  ),
               const Spacer(),
               if (canRemove)
-                GestureDetector(
-                  onTap: onRemove,
-                  child: const Icon(Icons.delete_outline_rounded, color: AppColors.red, size: 22),
+                Semantics(
+                  button: true,
+                  label: 'Remove variant',
+                  child: GestureDetector(
+                    onTap: onRemove,
+                    behavior: HitTestBehavior.opaque,
+                    child: const SizedBox(width: 44, height: 44, child: Icon(Icons.delete_outline_rounded, color: Color(0xFFDE4560), size: 22)),
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
 
           // ── Price + Compare At Price ─────────────────────────────────
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: FormFieldSection(
                   label: 'Price',
                   required: true,
-                  child: CustomTextField(
+                  child: SellerInput(
                     controller: entry.priceCtrl,
                     hintText: '0.00',
-                    isborder: true,
-                    fillColor: AppColors.textfldFillColor,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     prefixIcon: const StoreCurrencyPrefix(),
                   ),
@@ -103,11 +91,9 @@ class VariantCard extends StatelessWidget {
               Expanded(
                 child: FormFieldSection(
                   label: 'Compare At',
-                  child: CustomTextField(
+                  child: SellerInput(
                     controller: entry.compareAtPriceCtrl,
                     hintText: '0.00',
-                    isborder: true,
-                    fillColor: AppColors.textfldFillColor,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     prefixIcon: const StoreCurrencyPrefix(),
                   ),
@@ -115,24 +101,18 @@ class VariantCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          gap,
 
           // ── Stock + Unlimited ─────────────────────────────────────────
           Obx(() => FormFieldSection(
                 label: 'Stock',
                 child: entry.unlimitedStock.value
                     ? const UnlimitedStockPlaceholder()
-                    : CustomTextField(
-                        controller: entry.stockCtrl,
-                        hintText: '0',
-                        isborder: true,
-                        fillColor: AppColors.textfldFillColor,
-                        keyboardType: TextInputType.number,
-                      ),
+                    : SellerInput(controller: entry.stockCtrl, hintText: '0', keyboardType: TextInputType.number),
               )),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           UnlimitedStockToggle(value: entry.unlimitedStock),
-          const SizedBox(height: 12),
+          gap,
 
           // ── Shipping Weight ───────────────────────────────────────────
           Obx(() => FormFieldSection(
@@ -140,15 +120,13 @@ class VariantCard extends StatelessWidget {
                 required: true,
                 hint: '1 g to 50 kg, e.g. 0.5 kg or 500 g',
                 error: entry.weightError.value,
-                child: CustomTextField(
+                child: SellerInput(
                   controller: entry.shippingWeightCtrl,
                   hintText: 'e.g. 0.5 kg',
                   onChanged: (_) => entry.weightError.value = null,
-                  isborder: true,
-                  fillColor: AppColors.textfldFillColor,
                 ),
               )),
-          const SizedBox(height: 12),
+          gap,
 
           // ── Variant images ────────────────────────────────────────────
           ImagesSection(
@@ -159,7 +137,7 @@ class VariantCard extends StatelessWidget {
             onAdd: onAddImage,
             onRemove: onRemoveImage,
           ),
-          const SizedBox(height: 12),
+          gap,
 
           // ── Attribute rows (e.g. Color: Red) ─────────────────────────
           FormFieldSection(
@@ -171,48 +149,22 @@ class VariantCard extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             children: [
-                              Expanded(
-                                child: CustomTextField(
-                                  controller: entry.options[i].nameCtrl,
-                                  hintText: 'Name (e.g. Color)',
-                                  isborder: true,
-                                  fillColor: AppColors.textfldFillColor,
-                                ),
-                              ),
+                              Expanded(child: SellerInput(controller: entry.options[i].nameCtrl, hintText: 'Name (e.g. Color)')),
                               const SizedBox(width: 8),
-                              Expanded(
-                                child: CustomTextField(
-                                  controller: entry.options[i].valueCtrl,
-                                  hintText: 'Value (e.g. Red)',
-                                  isborder: true,
-                                  fillColor: AppColors.textfldFillColor,
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () => entry.removeOption(i),
-                                child: const Padding(
-                                  padding: EdgeInsets.only(left: 8),
-                                  child: Icon(Icons.close_rounded, size: 18, color: AppColors.red),
+                              Expanded(child: SellerInput(controller: entry.options[i].valueCtrl, hintText: 'Value (e.g. Red)')),
+                              Semantics(
+                                button: true,
+                                label: 'Remove attribute',
+                                child: GestureDetector(
+                                  onTap: () => entry.removeOption(i),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: const SizedBox(width: 44, height: 44, child: Icon(Icons.close_rounded, size: 18, color: Color(0xFFDE4560))),
                                 ),
                               ),
                             ],
                           ),
                         )),
-                    GestureDetector(
-                      onTap: entry.addOption,
-                      child: Row(
-                        children: const [
-                          Icon(Icons.add_rounded, size: 16, color: AppColors.primaryColor),
-                          SizedBox(width: 4),
-                          CustomText(
-                            text: 'Add attribute',
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryColor,
-                          ),
-                        ],
-                      ),
-                    ),
+                    SellerAddButton(label: 'Add attribute', onTap: entry.addOption),
                   ],
                 )),
           ),
