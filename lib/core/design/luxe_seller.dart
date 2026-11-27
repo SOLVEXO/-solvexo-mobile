@@ -282,7 +282,8 @@ class SellerOrderCard extends StatelessWidget {
 // ───────────────────────────── Product row ─────────────────────────────
 
 /// Product list row: cover, title, status badges and inline price / stock
-/// chips. Price and stock chips are hidden when their text is null.
+/// chips. Price and stock chips are hidden when their text is null; when
+/// [onPriceTap] / [onStockTap] are given the chip is a 44 px edit target.
 class SellerProductRow extends StatelessWidget {
   const SellerProductRow({
     super.key,
@@ -292,9 +293,14 @@ class SellerProductRow extends StatelessWidget {
     this.priceText,
     this.stockText,
     this.lowStock = false,
+    this.onPriceTap,
+    this.onStockTap,
     this.subtitle,
+    this.footer,
     this.trailing,
+    this.selected = false,
     this.onTap,
+    this.onLongPress,
   });
 
   final String title;
@@ -303,45 +309,115 @@ class SellerProductRow extends StatelessWidget {
   final String? priceText;
   final String? stockText;
   final bool lowStock;
+  final VoidCallback? onPriceTap;
+  final VoidCallback? onStockTap;
   final String? subtitle;
+
+  /// Full-width block under the row (e.g. the "Fix now" note).
+  final Widget? footer;
   final Widget? trailing;
+  final bool selected;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  Widget _chip(String text, LuxeTone tone, VoidCallback? onTap, String semantic) {
+    final badge = LuxeBadge(text, tone: tone, icon: onTap != null ? Icons.edit_outlined : null);
+    if (onTap == null) return badge;
+    return Semantics(
+      button: true,
+      label: semantic,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Center(widthFactor: 1, child: badge)),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final hasChips = badges.isNotEmpty || priceText != null || stockText != null;
     return Semantics(
       button: onTap != null,
+      selected: selected,
       label: title,
       child: GestureDetector(
         onTap: onTap,
+        onLongPress: onLongPress,
         behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
+        child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          child: LuxeSurface(
-            padding: const EdgeInsets.all(10),
-            child: Row(children: [
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: selected ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: selected ? 2 : 1),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 56, height: 72, child: LuxeProductCover(title: title, imageUrl: imageUrl, radius: 12)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
-                  if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                  if (badges.isNotEmpty || priceText != null || stockText != null) ...[
+                  if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                  if (hasChips) ...[
                     const SizedBox(height: 6),
-                    Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       ...badges,
-                      if (priceText != null) LuxeBadge(priceText!, tone: LuxeTone.blue),
-                      if (stockText != null) LuxeBadge(stockText!, tone: lowStock ? LuxeTone.warn : LuxeTone.muted),
+                      if (priceText != null) _chip(priceText!, LuxeTone.blue, onPriceTap, 'Edit price $priceText'),
+                      if (stockText != null) _chip(stockText!, lowStock ? LuxeTone.warn : LuxeTone.muted, onStockTap, 'Edit stock $stockText'),
                     ]),
                   ],
                 ]),
               ),
               if (trailing != null) trailing! else if (onTap != null) Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
             ]),
-          ),
+            if (footer != null) ...[const SizedBox(height: 10), footer!],
+          ]),
         ),
       ),
+    );
+  }
+}
+
+/// Search box (theme surface, 48 px) with a clear button while text is typed.
+class SellerSearchField extends StatelessWidget {
+  const SellerSearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.onClear, this.showClear = false});
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onClear;
+  final bool showClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: cs.outlineVariant)),
+      padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+      child: Row(children: [
+        Icon(Icons.search_rounded, color: cs.onSurfaceVariant),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            textInputAction: TextInputAction.search,
+            style: TextStyle(fontSize: 15, color: cs.onSurface),
+            decoration: InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, isCollapsed: true, hintText: hint, hintStyle: TextStyle(color: cs.onSurfaceVariant)),
+          ),
+        ),
+        if (showClear)
+          Semantics(
+            button: true,
+            label: 'Clear search',
+            child: GestureDetector(onTap: onClear, behavior: HitTestBehavior.opaque, child: SizedBox(width: 44, height: 44, child: Icon(Icons.close_rounded, color: cs.onSurfaceVariant))),
+          ),
+      ]),
     );
   }
 }

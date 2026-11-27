@@ -64,11 +64,11 @@ void main() {
     const product = SellerProduct(id: 'p1', name: 'Worksheets', emoji: '', price: 1000, type: 'Digital', status: ProductStatus.active, sold: 0);
     await tester.pumpWidget(GetMaterialApp(home: Scaffold(body: PremiumOfferSheet(
       controller: SellerProductsController(), product: product, finance: SellerFinanceRepository(client: c)))));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300)); // the gold LuxeButton sheen never settles
     expect(find.byKey(const Key('memberEarningsLine')), findsNothing);
     await tester.enterText(find.byKey(const Key('premiumPercent')), '15');
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300)); // the gold LuxeButton sheen never settles
     expect(c.queries.last?['premiumPercent'], 15);
     final line = tester.widget<Text>(find.byKey(const Key('memberEarningsLine'))).data!;
     expect(line, contains('790.5'));
@@ -76,7 +76,7 @@ void main() {
     c.noMemberPrice = true;
     await tester.enterText(find.byKey(const Key('premiumPercent')), '16');
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300)); // the gold LuxeButton sheen never settles
     expect(tester.widget<Text>(find.byKey(const Key('memberEarningsLine'))).data, contains('no member price applies'));
   });
 }
