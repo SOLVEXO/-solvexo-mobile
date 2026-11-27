@@ -51,20 +51,60 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## Seller (English only)
 | HTML id | Flutter module | Status |
 |---|---|---|
-| s-dash | `seller_home` | TODO |
-| s-orders / s-order | `seller_orders` | TODO |
-| s-products / s-add | `seller_products`, `add_seller_product`, `edit_seller_product` | TODO |
+| s-dash | `seller_home` | TODO (session 4) |
+| s-orders / s-order | `seller_orders` | TODO (session 4) |
+| s-products / s-add | `seller_products`, `add_seller_product` | TODO |
+| s-edit | `edit_seller_product` | TODO |
 | s-analytics | `seller_analytics` | TODO |
 | s-more | `seller_settings` (menu) | TODO |
-| s-inventory | inventory screens | TODO |
+| s-inventory | inventory screens (`seller_inventory`) | TODO |
 | s-returns | `seller_returns` | TODO |
 | s-finance | `seller_finance` | TODO |
+| s-payout | payout method screen in `seller_finance` | TODO |
 | s-messages | `seller_messages` | TODO |
-| s-students / s-course | course builder + students | TODO |
-| s-sales | platform sales / offers | TODO |
-| s-plan / s-expired | `seller_platform_plans`, plan-expired screen | TODO |
-| s-settings | store settings, shipping | TODO |
+| s-customers, s-reviews | `seller_messages` / reviews | TODO |
+| s-students / s-course | course builder + students (`seller_course`) | TODO |
+| s-sales | platform sales / offers (`seller_platform_sales`) | TODO |
+| s-plan / s-expired | `seller_platform_plans`, `seller_plan_expired` | TODO |
+| s-settings | store settings (`seller_store_settings`) | TODO |
+| s-shipping | `seller_shipping` (in `seller_store_settings`) | TODO |
 | s-notifs | `seller_notifications` | TODO |
+| s-notif-prefs | seller notification preferences | TODO |
+| s-stores | `seller_stores` | TODO |
+| s-onboard | `seller_onboarding` | TODO |
+| s-coupons | `seller_coupons` | TODO |
+| s-loyalty | `seller_loyalty` | TODO |
+| s-promos, s-promo-new, s-promo-detail | `seller_promotions` | TODO |
+| s-seo | `seller_seo` (+ `seller_seo_products`) | TODO |
+| s-banners | `seller_store_banners` | TODO |
+| s-store-profile | `seller_store_profile` | TODO |
+| s-edit-profile | `seller_edit_profile` | TODO |
+| s-password | `seller_password_security` | TODO |
+| s-activity | `seller_activity_log` | TODO |
+
+## AI Studio (English only)
+| HTML id | Flutter module | Status |
+|---|---|---|
+| ai-hub | `ai_studio` hub (`AiStudioHubView`) | TODO |
+| ai-history, ai-detail | `AiStudioHistoryView`, `AiGenerationDetailView` | TODO |
+| ai-listing | `ListingWriterView` | TODO |
+| ai-price | `PriceOptimizerView` | TODO |
+| ai-worksheet | `WorksheetBuilderView` | TODO |
+| ai-seo | `SeoBoosterView` | TODO |
+| ai-email | `EmailCampaignView` | TODO |
+| ai-image | `ImageEnhancerView` | TODO |
+
+## Shared / buyer rows added with the 88-screen prototype
+| HTML id | Flutter module | Status |
+|---|---|---|
+| sh-overlays | shared Luxe dialogs / sheets / toasts / states (`core/design/luxe_overlays.dart`, `buyer_states.dart`) | DONE (buyer session 3; seller screens still use old inline sheets until restyled) |
+| b-messages | `messaging` (inbox + chat) | DONE |
+| b-faq | `help_center` | DONE |
+| b-contact | `contact_us` | DONE |
+| b-notifprefs | `notification_preferences` | DONE |
+| b-referrals | `retention` (referrals) | DONE |
+| b-bundle | `collections` (bundle, picks, learning paths) | DONE |
+| b-map | `map_picker` | DONE |
 
 Suggested order: Auth → Buyer Home/Product/Cart/Checkout → Library/Player →
 Account → remaining buyer → Seller Dashboard/Orders/Products → rest.
