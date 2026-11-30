@@ -1,4 +1,5 @@
 import 'package:book_store_app/app/data/models/loyalty/loyalty_member_model.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/app/network/api_error.dart';
 import 'package:book_store_app/app/data/models/loyalty/loyalty_overview_model.dart';
 import 'package:book_store_app/app/data/models/loyalty/loyalty_program_model.dart';
@@ -14,7 +15,15 @@ import 'package:flutter/material.dart';
 class LoyaltyRepository {
   final BaseClient _client = BaseClient();
 
-  Future<LoyaltyOverviewModel> getOverview(String storeId) async {
+  /// Reports a failed read: a 403 becomes a [PlanLockedException] (no toast,
+  /// the screen shows the locked card), anything else the original error.
+  void _report(DioException e, void Function(Object error)? onError) {
+    final lock = PlanLockedException.from(e);
+    if (lock == null) DioExceptionHandler.handleDioException(e);
+    onError?.call(lock ?? e);
+  }
+
+  Future<LoyaltyOverviewModel> getOverview(String storeId, {void Function(Object error)? onError}) async {
     try {
       final response = await _client.get(ApiConstants.loyaltyOverview(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -22,16 +31,17 @@ class LoyaltyRepository {
       }
       return LoyaltyOverviewModel.empty;
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      _report(e, onError);
       return LoyaltyOverviewModel.empty;
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getOverview error: $e');
       ToastUtil.showToast('Failed to load loyalty overview.');
       return LoyaltyOverviewModel.empty;
     }
   }
 
-  Future<LoyaltyProgramModel> getProgram(String storeId) async {
+  Future<LoyaltyProgramModel> getProgram(String storeId, {void Function(Object error)? onError}) async {
     try {
       final response = await _client.get(ApiConstants.loyaltyProgram(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -39,9 +49,10 @@ class LoyaltyRepository {
       }
       return LoyaltyProgramModel.empty;
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      _report(e, onError);
       return LoyaltyProgramModel.empty;
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getProgram error: $e');
       ToastUtil.showToast('Failed to load loyalty program.');
       return LoyaltyProgramModel.empty;
@@ -132,6 +143,7 @@ class LoyaltyRepository {
     String storeId, {
     int page = 1,
     int limit = 20,
+    void Function(Object error)? onError,
   }) async {
     try {
       final response = await _client.get(
@@ -147,9 +159,10 @@ class LoyaltyRepository {
       }
       return (members: <LoyaltyMemberModel>[], total: 0, totalPages: 1);
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      _report(e, onError);
       return (members: <LoyaltyMemberModel>[], total: 0, totalPages: 1);
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getMembers error: $e');
       ToastUtil.showToast('Failed to load members.');
       return (members: <LoyaltyMemberModel>[], total: 0, totalPages: 1);

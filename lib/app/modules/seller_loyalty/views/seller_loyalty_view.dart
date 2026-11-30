@@ -5,6 +5,8 @@ import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_overvi
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_program_tab.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_rewards_tab.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,6 +24,25 @@ class SellerLoyaltyView extends StatelessWidget {
           _TabBar(controller: controller),
           Expanded(
             child: Obx(() {
+              final locked = controller.lockedMessage.value;
+              if (locked != null) return PlanLockedCard(title: 'Loyalty is not on your plan', message: locked);
+              final tab = controller.tab.value;
+              final loading = switch (tab) {
+                LoyaltyTab.overview => controller.isLoadingOverview.value,
+                LoyaltyTab.program => controller.isLoadingProgram.value,
+                LoyaltyTab.members => controller.isLoadingMembers.value,
+                LoyaltyTab.rewards => controller.isLoadingRewards.value,
+              };
+              if (controller.loadFailed.value && !loading && tab != LoyaltyTab.rewards) {
+                return ErrorRetry(
+                  message: 'Could not load loyalty.',
+                  onRetry: switch (tab) {
+                    LoyaltyTab.overview => controller.loadOverview,
+                    LoyaltyTab.program => controller.loadProgram,
+                    _ => controller.loadMembers,
+                  },
+                );
+              }
               return switch (controller.tab.value) {
                 LoyaltyTab.overview => LoyaltyOverviewTab(controller: controller),
                 LoyaltyTab.program => LoyaltyProgramTab(controller: controller),

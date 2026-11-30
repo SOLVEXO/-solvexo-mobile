@@ -2,6 +2,7 @@ import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_analytics_model.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_request_model.dart';
 import 'package:book_store_app/app/data/repositories/promotions_repository.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/config/stripe_config.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -22,6 +23,12 @@ class SellerPromotionsController extends GetxController {
 
   String storeId = '';
   final RxBool isLoading = true.obs;
+
+  /// The list request failed (not "no promotions"): error + Retry.
+  final RxBool loadFailed = false.obs;
+
+  /// The plan has no promotions (server 403): the locked card, never an error.
+  final RxnString lockedMessage = RxnString();
 
   final RxList<PromotionRequestModel> requests = <PromotionRequestModel>[].obs;
   final Rx<PromotionAnalyticsModel> analytics = Rx<PromotionAnalyticsModel>(PromotionAnalyticsModel.empty);
@@ -56,7 +63,18 @@ class SellerPromotionsController extends GetxController {
       return;
     }
     isLoading.value = true;
-    final results = await Future.wait([_repo.list(storeId), _repo.getAnalytics(storeId)]);
+    loadFailed.value = false;
+    lockedMessage.value = null;
+    final results = await Future.wait([
+      _repo.list(storeId, onError: (e) {
+        if (e is PlanLockedException) {
+          lockedMessage.value = e.message;
+        } else {
+          loadFailed.value = true;
+        }
+      }),
+      _repo.getAnalytics(storeId),
+    ]);
     requests.assignAll(results[0] as List<PromotionRequestModel>);
     analytics.value = results[1] as PromotionAnalyticsModel;
     isLoading.value = false;

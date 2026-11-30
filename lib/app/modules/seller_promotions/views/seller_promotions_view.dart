@@ -1,5 +1,6 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
+import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_promotions/controllers/seller_promotions_controller.dart';
 import 'package:book_store_app/app/modules/seller_promotions/views/promotion_create_view.dart';
@@ -22,6 +23,11 @@ class SellerPromotionsView extends GetView<SellerPromotionsController> {
       appBar: const CustomAppBarTwo(title: 'Promotions'),
       body: Obx(() {
         if (controller.isLoading.value) return const ListSkeleton(rows: 4, rowHeight: 120);
+        final locked = controller.lockedMessage.value;
+        if (locked != null) return PlanLockedCard(title: 'Promotions are not on your plan', message: locked);
+        if (controller.loadFailed.value) {
+          return ErrorRetry(message: 'Could not load your promotions.', onRetry: controller.refresh);
+        }
 
         return CustomRefreshWrapper(
           onRefresh: controller.refresh,

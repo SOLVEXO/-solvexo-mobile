@@ -78,7 +78,11 @@ class _CouponFormSheetState extends State<CouponFormSheet> {
     final codeError = code.isEmpty ? 'Enter a coupon code' : null;
     final valueError = (value == null || value <= 0)
         ? 'Enter a valid discount value'
-        : (_discountType == 'percentage' && value > 100 ? 'Percentage discount cannot exceed 100' : null);
+        : (_discountType == 'percentage' && value > 100
+            ? 'Percentage discount cannot exceed 100'
+            : (_discountType == 'fixed' && (double.tryParse(_minOrderCtrl.text.trim()) ?? 0) > 0 && value > double.parse(_minOrderCtrl.text.trim())
+                ? 'Fixed discount cannot be more than the minimum order amount'
+                : null)); // the server enforces exactly these (marketing.service: 100 cap, fixed <= minimum order)
     setState(() {
       _codeError = codeError;
       _valueError = valueError;
