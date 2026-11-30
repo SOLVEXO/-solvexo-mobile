@@ -61,8 +61,8 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | s-returns | `seller_returns` | DONE (EN 1.0/1.3; populated, loading, error, empty; drawer, reject validation, approve, mark received run live on seeded local data) |
 | s-finance | `seller_finance` | DONE (EN 1.0/1.3; tiles, wallet hero, statement + CSV share, fee estimate, transactions, history, schedule, tax reports; payout request validated live: the local API refuses the payout with a 500 because local Mongo is not a replica set, nothing was paid) |
 | s-payout | payout method screen in `seller_finance` | DONE (list + add/edit sheets in Finance; validation shown live; only last 4 shown) |
-| s-messages | `seller_messages` | TODO |
-| s-customers, s-reviews | `seller_messages` / reviews | TODO |
+| s-messages | `seller_messages` | DONE (EN 1.0/1.3; inbox populated, loading, empty (archived, no match), actions sheet; chat is the shared Luxe chat from the buyer sessions; the controller has no error state, so none is shown) |
+| s-customers, s-reviews | no seller screen | NOT BUILT (the app has no screen for them; see docs/DESIGN_GAPS.md) |
 | s-students / s-course | course builder + students (`seller_course`) | TODO |
 | s-sales | platform sales / offers (`seller_platform_sales`) | TODO |
 | s-plan / s-expired | `seller_platform_plans`, `seller_plan_expired` | TODO |
