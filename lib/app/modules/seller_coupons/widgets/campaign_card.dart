@@ -1,13 +1,7 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/marketing/campaign_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -17,13 +11,7 @@ class CampaignCard extends StatelessWidget {
   final VoidCallback onJoin;
   final VoidCallback onLeave;
 
-  const CampaignCard({
-    super.key,
-    required this.campaign,
-    required this.isProcessing,
-    required this.onJoin,
-    required this.onLeave,
-  });
+  const CampaignCard({super.key, required this.campaign, required this.isProcessing, required this.onJoin, required this.onLeave});
 
   String get _endLabel {
     final end = campaign.endDate;
@@ -38,172 +26,56 @@ class CampaignCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PressableScale(
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-          border: Border.all(
-            color: campaign.isJoined ? AppColors.primaryColor.withOpacity(0.15) : AppColors.transparent,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: campaign.isJoined ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: campaign.isJoined ? 1.4 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (campaign.bannerImage != null && campaign.bannerImage!.isNotEmpty)
             Stack(
               children: [
-                CommonImageView(
-                  url: campaign.bannerImage,
-                  height: 110,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-                if (campaign.isJoined)
-                  Positioned(
-                    top: BaseSpacing.xs,
-                    right: BaseSpacing.xs,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.greenSuccess,
-                        borderRadius: BorderRadius.circular(BaseRadius.pill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.check_rounded, size: 12, color: AppColors.white),
-                          const SizedBox(width: 3),
-                          CustomText(
-                            text: 'Joined',
-                            color: AppColors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppTextStyles.monoFontFamily,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                CommonImageView(url: campaign.bannerImage, height: 110, width: double.infinity, fit: BoxFit.cover),
+                if (campaign.isJoined) const PositionedDirectional(top: 8, end: 8, child: LuxeBadge('Joined', tone: LuxeTone.ok, icon: Icons.check_rounded)),
               ],
             ),
-            Padding(
-              padding: EdgeInsets.all(BaseSpacing.sm + 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(
-                    text: campaign.name,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  if (campaign.description != null && campaign.description!.trim().isNotEmpty) ...[
-                    SizedBox(height: BaseSpacing.xxs),
-                    CustomText(
-                      text: campaign.description!,
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w400,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  SizedBox(height: BaseSpacing.sm),
-                  Wrap(
-                    spacing: BaseSpacing.sm,
-                    runSpacing: BaseSpacing.xxs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (campaign.hasDiscount) _DiscountBadge(label: campaign.discountLabel),
-                      if (_endLabel.isNotEmpty)
-                        _InfoChip(icon: Icons.event_outlined, label: _endLabel, warn: campaign.isEnded),
-                    ],
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: campaign.isPlatformSponsored
-                        // Platform-sponsored campaigns auto-apply to every
-                        // store — join/leave are rejected server-side, so
-                        // there's nothing actionable to show here.
-                        ? _InfoChip(
-                            icon: Icons.storefront_rounded,
-                            label: 'Platform sale · auto-included',
-                          )
-                        : campaign.isJoined
-                        ? DangerButton(
-                            label: 'Leave',
-                            onPressed: isProcessing ? null : onLeave,
-                            isLoading: isProcessing,
-                            expand: false,
-                            compact: true,
-                          )
-                        : PrimaryButton(
-                            label: 'Join',
-                            onPressed: isProcessing ? null : onJoin,
-                            isLoading: isProcessing,
-                            expand: false,
-                            compact: true,
-                          ),
-                  ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(child: Text(campaign.name, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface))),
+                  if (campaign.isJoined && (campaign.bannerImage == null || campaign.bannerImage!.isEmpty)) const LuxeBadge('Joined', tone: LuxeTone.ok, icon: Icons.check_rounded),
+                ]),
+                if (campaign.description != null && campaign.description!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(campaign.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
                 ],
-              ),
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  if (campaign.hasDiscount) LuxeBadge(campaign.discountLabel, tone: LuxeTone.gold),
+                  if (_endLabel.isNotEmpty) LuxeBadge(_endLabel, tone: campaign.isEnded ? LuxeTone.bad : LuxeTone.muted, icon: Icons.event_outlined),
+                ]),
+                const SizedBox(height: 12),
+                // Platform-sponsored campaigns auto-apply to every store:
+                // join/leave are rejected server-side, so nothing to do here.
+                if (campaign.isPlatformSponsored)
+                  const LuxeBadge('Platform sale · auto-included', tone: LuxeTone.blue, icon: Icons.storefront_rounded)
+                else if (campaign.isJoined)
+                  LuxeButton(label: 'Leave', style: LuxeButtonStyle.danger, height: 48, loading: isProcessing, onPressed: isProcessing ? null : onLeave)
+                else
+                  LuxeButton(label: 'Join', height: 48, loading: isProcessing, onPressed: isProcessing ? null : onJoin),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _DiscountBadge extends StatelessWidget {
-  final String label;
-  const _DiscountBadge({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs + 2, vertical: BaseSpacing.xxs),
-      decoration: BoxDecoration(
-        color: AppColors.primaryColor.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(BaseRadius.sm),
-      ),
-      child: CustomText(
-        text: label,
-        color: AppColors.primaryColor,
-        fontSize: AppFontSize.tiny,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.3,
-        fontFamily: AppTextStyles.monoFontFamily,
-      ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool warn;
-  const _InfoChip({required this.icon, required this.label, this.warn = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = warn ? AppColors.red : AppColors.gray600;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: color),
-        SizedBox(width: BaseSpacing.xxs / 2),
-        CustomText(
-          text: label,
-          color: color,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w500,
-          fontFamily: AppTextStyles.monoFontFamily,
-        ),
-      ],
     );
   }
 }
