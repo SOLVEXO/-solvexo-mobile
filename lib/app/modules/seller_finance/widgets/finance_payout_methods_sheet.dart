@@ -364,7 +364,7 @@ class _FinancePayoutMethodFormSheetState extends State<FinancePayoutMethodFormSh
           LuxeField(label: 'Account Holder', controller: _accountHolderCtrl),
           gap,
           LuxeField(
-            label: _isEdit ? 'Account Number (leave blank to keep current)' : 'Account Number',
+            label: _isEdit ? 'Account Number (blank = keep)' : 'Account Number',
             controller: _accountNumberCtrl,
             keyboardType: TextInputType.number,
           ),
