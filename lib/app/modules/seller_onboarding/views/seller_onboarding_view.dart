@@ -36,6 +36,11 @@ class SellerOnboardingView extends StatelessWidget {
             child: Obx(() {
               return AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
+                // Top-aligned: short steps must not float in the middle of the screen.
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, if (current != null) current],
+                ),
                 transitionBuilder: (child, anim) => FadeTransition(
                   opacity: anim,
                   child: SlideTransition(
