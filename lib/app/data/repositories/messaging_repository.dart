@@ -44,6 +44,8 @@ class MessagingRepository {
     bool? isArchived,
     bool? isPinned,
     String? q,
+    // Called when the request FAILED (an empty list is a real answer).
+    VoidCallback? onFailure,
   }) async {
     try {
       final response = await _client.get(
@@ -70,9 +72,11 @@ class MessagingRepository {
       );
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
+      onFailure?.call();
       return (conversations: <ConversationModel>[], total: 0, page: 1, pages: 0);
     } catch (e) {
       debugPrint('❌ getConversations error: $e');
+      onFailure?.call();
       return (conversations: <ConversationModel>[], total: 0, page: 1, pages: 0);
     }
   }

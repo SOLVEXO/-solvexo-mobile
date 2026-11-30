@@ -19,6 +19,9 @@ class SellerMessagesController extends GetxController {
 
   String storeId = '';
   final RxBool isLoading = true.obs;
+
+  /// The inbox request failed (not "no conversations"): show an error + Retry.
+  final RxBool loadFailed = false.obs;
   final RxString searchQuery = ''.obs;
   final TextEditingController searchController = TextEditingController();
   final Rx<InboxFilter> filter = InboxFilter.active.obs;
@@ -77,12 +80,21 @@ class SellerMessagesController extends GetxController {
       return;
     }
     if (!silent) isLoading.value = true;
+    var failed = false;
     final result = await _repo.getConversations(
       page: 1,
       limit: 50,
       storeId: storeId,
       isArchived: filter.value == InboxFilter.archived,
+      onFailure: () => failed = true,
     );
+    if (failed) {
+      // Keep what is on screen on a silent refresh; otherwise show the error.
+      if (!silent || conversations.isEmpty) loadFailed.value = true;
+      isLoading.value = false;
+      return;
+    }
+    loadFailed.value = false;
     // Pinned conversations float to the top, preserving the backend's
     // activity-based order within each group (List.sort isn't stable).
     final pinned = result.conversations.where((c) => c.isPinned).toList();

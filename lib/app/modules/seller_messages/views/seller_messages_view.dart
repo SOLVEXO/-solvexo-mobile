@@ -25,6 +25,9 @@ class SellerMessagesView extends StatelessWidget {
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) return const ConversationsShimmer();
+              if (controller.loadFailed.value) {
+                return ErrorRetry(message: 'Could not load your messages.', onRetry: controller.loadConversations);
+              }
               if (controller.conversations.isEmpty) {
                 return MessagesEmptyState(isArchived: controller.filter.value == InboxFilter.archived);
               }
