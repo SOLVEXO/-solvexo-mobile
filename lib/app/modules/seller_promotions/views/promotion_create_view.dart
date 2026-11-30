@@ -1,19 +1,14 @@
 import 'dart:io';
-
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_price_breakdown_model.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_request_model.dart';
 import 'package:book_store_app/app/modules/seller_promotions/controllers/promotion_create_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -25,122 +20,83 @@ const Map<String, String> _kLinkTypeLabels = {
   'collection': 'Collection',
 };
 
-/// Dedicated pushed screen (not a bottom sheet, given the field count) for
-/// submitting a new promotion request. Pushed via a plain `Get.to`, no named
-/// route — the caller ([SellerPromotionsView]) awaits the popped `bool` and
-/// refreshes its list on success.
+/// Dedicated pushed screen for submitting a new promotion request. Pushed via
+/// a plain `Get.to`; the caller awaits the popped `bool` and refreshes.
 class PromotionCreateView extends StatelessWidget {
-  // Per-screen controller — intentionally re-put like ProductDetail/Checkout.
+  // Per-screen controller, intentionally re-put.
   final PromotionCreateController c = Get.put(PromotionCreateController());
 
   PromotionCreateView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    const gap = SizedBox(height: 14);
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: const CustomAppBarTwo(title: 'New Promotion'),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, BaseSpacing.xxl * 2),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          _SectionLabel('Placement'),
-          SizedBox(height: BaseSpacing.xs),
-          Obx(
-            () => _ChipSelector(
-              value: c.placement.value,
-              options: kPromotionPlacementLabels,
-              onChanged: c.setPlacement,
-            ),
+          SellerFormSection(
+            title: 'Placement',
+            child: Obx(() => _ChipSelector(value: c.placement.value, options: kPromotionPlacementLabels, onChanged: c.setPlacement)),
           ),
-          SizedBox(height: BaseSpacing.lg),
-          _SectionLabel('Schedule'),
-          SizedBox(height: BaseSpacing.xs),
-          Obx(
-            () => _DateTimeField(
-              label: 'Starts',
-              value: c.startAt.value,
-              onPicked: c.setStartAt,
-            ),
+          gap,
+          SellerFormSection(
+            title: 'Schedule',
+            child: Column(children: [
+              Obx(() => _DateTimeField(label: 'Starts', value: c.startAt.value, onPicked: c.setStartAt)),
+              const SizedBox(height: 10),
+              Obx(() => _DateTimeField(label: 'Ends', value: c.endAt.value, onPicked: c.setEndAt)),
+              const SizedBox(height: 10),
+              Obx(() => SellerToggleTile(icon: Icons.local_fire_department_outlined, title: 'Peak/holiday pricing', value: c.isPeak.value, onChanged: () => c.togglePeak(!c.isPeak.value))),
+              const SizedBox(height: 10),
+              Obx(() => _PricePreview(isLoading: c.isPreviewing.value, breakdown: c.priceBreakdown.value)),
+            ]),
           ),
-          SizedBox(height: BaseSpacing.sm),
-          Obx(
-            () => _DateTimeField(
-              label: 'Ends',
-              value: c.endAt.value,
-              onPicked: c.setEndAt,
-            ),
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          Obx(
-            () => _SwitchRow(
-              label: 'Peak/holiday pricing',
-              value: c.isPeak.value,
-              onChanged: c.togglePeak,
-            ),
-          ),
-          SizedBox(height: BaseSpacing.md),
-          Obx(() => _PricePreview(isLoading: c.isPreviewing.value, breakdown: c.priceBreakdown.value)),
-          SizedBox(height: BaseSpacing.lg),
-          _SectionLabel('Creative'),
-          SizedBox(height: BaseSpacing.xs),
-          Obx(
-            () => _ImageSlot(
-              label: 'Main creative (required)',
-              file: c.mainFile.value,
-              onTap: () => AppImagePicker.show(
-                title: 'Promotion Creative',
-                onPicked: c.setMainFile,
-                canRemove: c.mainFile.value != null,
-                onRemove: c.clearMainFile,
+          gap,
+          SellerFormSection(
+            title: 'Creative',
+            child: Column(children: [
+              Obx(
+                () => _ImageSlot(
+                  label: 'Main creative (required)',
+                  file: c.mainFile.value,
+                  onTap: () => AppImagePicker.show(title: 'Promotion Creative', onPicked: c.setMainFile, canRemove: c.mainFile.value != null, onRemove: c.clearMainFile),
+                ),
               ),
-            ),
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          Obx(
-            () => _ImageSlot(
-              label: 'Mobile-optimized creative (optional)',
-              file: c.mobileFile.value,
-              onTap: () => AppImagePicker.show(
-                title: 'Mobile Creative',
-                onPicked: c.setMobileFile,
-                canRemove: c.mobileFile.value != null,
-                onRemove: c.clearMobileFile,
+              const SizedBox(height: 10),
+              Obx(
+                () => _ImageSlot(
+                  label: 'Mobile-optimized creative (optional)',
+                  file: c.mobileFile.value,
+                  onTap: () => AppImagePicker.show(title: 'Mobile Creative', onPicked: c.setMobileFile, canRemove: c.mobileFile.value != null, onRemove: c.clearMobileFile),
+                ),
               ),
-            ),
+            ]),
           ),
-          SizedBox(height: BaseSpacing.lg),
-          _SectionLabel('Call to Action'),
-          SizedBox(height: BaseSpacing.xs),
-          CustomTextField(controller: c.ctaLabelCtrl, hintText: 'e.g. Shop Now', isborder: true),
-          SizedBox(height: BaseSpacing.sm),
+          gap,
+          SellerFormSection(
+            title: 'Call to Action',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SellerInput(controller: c.ctaLabelCtrl, hintText: 'e.g. Shop Now'),
+              gap,
+              Obx(() => _ChipSelector(value: c.linkType.value, options: _kLinkTypeLabels, onChanged: c.setLinkType)),
+              gap,
+              SellerInput(controller: c.linkTargetCtrl, hintText: 'Link target (product/category id or URL)'),
+            ]),
+          ),
+          gap,
+          SellerFormSection(
+            title: 'Note to Reviewer',
+            hint: 'Optional',
+            child: SellerInput(controller: c.messageCtrl, hintText: 'Anything the admin reviewing this should know', maxLines: 3, maxLength: 500),
+          ),
+          const SizedBox(height: 20),
           Obx(
-            () => _ChipSelector(
-              value: c.linkType.value,
-              options: _kLinkTypeLabels,
-              onChanged: c.setLinkType,
-            ),
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          CustomTextField(
-            controller: c.linkTargetCtrl,
-            hintText: 'Link target (product/category id or URL)',
-            isborder: true,
-          ),
-          SizedBox(height: BaseSpacing.lg),
-          _SectionLabel('Note to Reviewer (optional)'),
-          SizedBox(height: BaseSpacing.xs),
-          CustomTextField(
-            controller: c.messageCtrl,
-            hintText: 'Anything the admin reviewing this should know',
-            isborder: true,
-            maxLines: 3,
-            maxLength: 500,
-          ),
-          SizedBox(height: BaseSpacing.xl),
-          Obx(
-            () => PrimaryButton(
+            () => LuxeButton(
               label: 'Submit for Review',
-              isLoading: c.isSubmitting.value,
+              height: 52,
+              loading: c.isSubmitting.value,
               onPressed: c.isSubmitting.value
                   ? null
                   : () async {
@@ -155,16 +111,6 @@ class PromotionCreateView extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomText(text: text, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w700, color: AppColors.black2);
-  }
-}
-
 class _ChipSelector extends StatelessWidget {
   final String value;
   final Map<String, String> options;
@@ -172,33 +118,11 @@ class _ChipSelector extends StatelessWidget {
   const _ChipSelector({required this.value, required this.options, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: BaseSpacing.xs,
-      runSpacing: BaseSpacing.xs,
-      children: options.entries.map((entry) {
-        final active = entry.key == value;
-        return GestureDetector(
-          onTap: () => onChanged(entry.key),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xs),
-            decoration: BoxDecoration(
-              color: active ? AppColors.primaryColor : AppColors.white,
-              borderRadius: BorderRadius.circular(BaseRadius.pill),
-              border: Border.all(color: active ? AppColors.primaryColor : AppColors.lightGrey11),
-            ),
-            child: CustomText(
-              text: entry.value,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-              color: active ? AppColors.white : AppColors.gray600,
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final e in options.entries) LuxeChip(label: e.value, selected: e.key == value, onTap: () => onChanged(e.key))],
+      );
 }
 
 class _DateTimeField extends StatelessWidget {
@@ -228,68 +152,40 @@ class _DateTimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _pick(context),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.sm),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.md),
-          border: Border.all(color: AppColors.lightGrey11),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.gray600),
-            SizedBox(width: BaseSpacing.xs),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(text: label, fontSize: AppFontSize.tiny, color: AppColors.gray600),
-                  CustomText(
-                    text: value != null ? DateFormat('MMM d, yyyy · h:mm a').format(value!) : 'Select date & time',
-                    fontSize: AppFontSize.verySmall,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.black2,
-                  ),
-                ],
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: () => _pick(context),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: cs.outlineVariant)),
+          child: Row(
+            children: [
+              const Icon(Icons.calendar_today_outlined, size: 18, color: Luxe.goldDeep),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    Text(value != null ? DateFormat('MMM d, yyyy · h:mm a').format(value!) : 'Select date & time', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _SwitchRow extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  const _SwitchRow({required this.label, required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xxs),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.md),
-        border: Border.all(color: AppColors.lightGrey11),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: CustomText(text: label, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600, color: AppColors.black2),
-          ),
-          Switch(value: value, onChanged: onChanged, activeColor: AppColors.primaryColor),
-        ],
-      ),
-    );
-  }
-}
-
+/// The server's price preview (never computed here).
 class _PricePreview extends StatelessWidget {
   final bool isLoading;
   final PromotionPriceBreakdownModel? breakdown;
@@ -300,57 +196,26 @@ class _PricePreview extends StatelessWidget {
     final bd = breakdown;
     if (bd == null) {
       if (!isLoading) return const SizedBox.shrink();
-      return Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(BaseSpacing.sm),
-        decoration: BoxDecoration(color: AppColors.lightGrey10, borderRadius: BorderRadius.circular(BaseRadius.md)),
-        child: const Center(
-          child: SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor)),
-        ),
-      );
+      return const Padding(padding: EdgeInsets.all(12), child: Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep))));
     }
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [AppColors.primaryColor, AppColors.primaryColorLight]),
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-      ),
+    return LuxeHeroCard(
+      padding: const EdgeInsets.all(16),
+      radius: 20,
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: 'Estimated Price',
-                  color: AppColors.white.withOpacity(0.85),
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
+                const Text('Estimated Price', style: TextStyle(fontSize: 12, color: Luxe.mutedOnDark, fontWeight: FontWeight.w600)),
                 if (bd.festivalName != null && bd.festivalName!.isNotEmpty)
-                  CustomText(
-                    text: bd.festivalName!,
-                    color: AppColors.white.withOpacity(0.85),
-                    fontSize: AppFontSize.tiny,
-                  )
+                  Text(bd.festivalName!, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark))
                 else if (bd.peakMultiplierApplied > 1)
-                  CustomText(
-                    text: 'Peak pricing applied',
-                    color: AppColors.white.withOpacity(0.85),
-                    fontSize: AppFontSize.tiny,
-                  ),
+                  const Text('Peak pricing applied', style: TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
               ],
             ),
           ),
-          CustomText(
-            text: '\$${bd.priceUSD.toStringAsFixed(2)}',
-            color: AppColors.white,
-            fontSize: AppFontSize.large,
-            fontWeight: FontWeight.bold,
-            fontFamily: AppTextStyles.monoFontFamily,
-          ),
+          Text('\$${bd.priceUSD.toStringAsFixed(2)}', style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w600, color: Colors.white)),
         ],
       ),
     );
@@ -365,36 +230,30 @@ class _ImageSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(BaseSpacing.sm),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.md),
-          border: Border.all(color: AppColors.lightGrey11),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(BaseRadius.sm),
-              child: file != null
-                  ? CommonImageView(file: file, height: 56, width: 56, fit: BoxFit.cover)
-                  : Container(
-                      height: 56,
-                      width: 56,
-                      color: AppColors.lightGrey10,
-                      child: const Icon(Icons.image_outlined, color: AppColors.gray600),
-                    ),
-            ),
-            SizedBox(width: BaseSpacing.sm),
-            Expanded(
-              child: CustomText(text: label, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600, color: AppColors.black2),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.gray600),
-          ],
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: cs.outlineVariant)),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: file != null
+                    ? CommonImageView(file: file, height: 56, width: 56, fit: BoxFit.cover)
+                    : Container(height: 56, width: 56, color: cs.surfaceContainerHighest, child: Icon(Icons.add_photo_alternate_outlined, color: cs.onSurfaceVariant)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );

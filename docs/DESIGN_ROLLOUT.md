@@ -74,7 +74,7 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | s-onboard | `seller_onboarding` | TODO |
 | s-coupons | `seller_coupons` | TODO |
 | s-loyalty | `seller_loyalty` | TODO |
-| s-promos, s-promo-new, s-promo-detail | `seller_promotions` | TODO |
+| s-promos, s-promo-new, s-promo-detail | `seller_promotions` | DONE (list + detail checked live at 1.3; create form restyled, hidden live because digital purchases are off; the list has no error state of its own, and the form has no product picker or pro-rata refund note: not in the app, see DESIGN_GAPS.md) |
 | s-seo | `seller_seo` (+ `seller_seo_products`) | TODO |
 | s-banners | `seller_store_banners` | TODO |
 | s-store-profile | `seller_store_profile` | TODO |

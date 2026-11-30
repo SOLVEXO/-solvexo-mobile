@@ -1,10 +1,9 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_analytics_model.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -32,83 +31,38 @@ class PromotionAnalyticsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final showTrend = data.byDate.length >= 4 && data.byDate.any((d) => d.impressions > 0 || d.clicks > 0);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    final cells = <Widget>[
+      SellerStatCard(label: 'Impressions', valueText: _fmtCount(data.impressions)),
+      SellerStatCard(label: 'Clicks', valueText: _fmtCount(data.clicks)),
+      SellerStatCard(label: 'CTR', valueText: '${(data.ctr * 100).toStringAsFixed(1)}%'),
+      SellerStatCard(label: 'Conversions', valueText: _fmtCount(data.conversions)),
+      SellerStatCard(label: 'Orders', valueText: _fmtCount(data.orders)),
+      SellerStatCard(label: 'Revenue', valueText: '\$${data.revenueUSD.toStringAsFixed(2)}'),
+    ];
+    return SellerFormSection(
+      title: 'Performance',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'Performance',
-            color: AppColors.black2,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: BaseSpacing.xs,
-            crossAxisSpacing: BaseSpacing.xs,
-            childAspectRatio: 1.55,
-            children: [
-              _StatTile(label: 'Impressions', value: _fmtCount(data.impressions)),
-              _StatTile(label: 'Clicks', value: _fmtCount(data.clicks)),
-              _StatTile(label: 'CTR', value: '${(data.ctr * 100).toStringAsFixed(1)}%'),
-              _StatTile(label: 'Conversions', value: _fmtCount(data.conversions)),
-              _StatTile(label: 'Orders', value: _fmtCount(data.orders)),
-              _StatTile(label: 'Revenue', value: '\$${data.revenueUSD.toStringAsFixed(2)}'),
-            ],
-          ),
+          for (var i = 0; i < cells.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: cells[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: cells[i + 1]),
+                ]),
+              ),
+            ),
           if (showTrend) ...[
-            SizedBox(height: BaseSpacing.md),
+            const SizedBox(height: 6),
             const _Legend(),
-            SizedBox(height: BaseSpacing.xs),
+            const SizedBox(height: 8),
             SizedBox(height: 170, child: _TrendChart(byDate: data.byDate)),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatTile({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: BaseSpacing.xs),
-      decoration: BoxDecoration(color: AppColors.lightGrey10, borderRadius: BorderRadius.circular(BaseRadius.md)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CustomText(
-            text: label,
-            color: AppColors.gray600,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          SizedBox(height: 2),
-          CustomText(
-            text: value,
-            color: AppColors.black2,
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w700,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          if (!showTrend) Text('Impressions, clicks and revenue show here once a promotion is live.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
         ],
       ),
     );
