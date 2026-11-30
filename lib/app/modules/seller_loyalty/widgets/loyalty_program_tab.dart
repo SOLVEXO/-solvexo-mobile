@@ -5,10 +5,12 @@ import 'package:book_store_app/app/data/models/loyalty/loyalty_program_model.dar
 import 'package:book_store_app/app/modules/seller_loyalty/controllers/seller_loyalty_controller.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_shimmer.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -74,7 +76,8 @@ class _LoyaltyProgramTabState extends State<LoyaltyProgramTab> {
             title: 'Program Status',
             trailing: Switch(
               value: program.isEnabled,
-              activeColor: AppColors.primaryColor,
+              activeThumbColor: Colors.white,
+              activeTrackColor: Luxe.brand,
               onChanged: c.isSavingProgram.value ? null : c.toggleEnabled,
             ),
             child: CustomText(
@@ -112,7 +115,7 @@ class _LoyaltyProgramTabState extends State<LoyaltyProgramTab> {
                 ),
                 SizedBox(height: BaseSpacing.sm),
                 _NumberField(
-                  label: 'Points expiry (months, blank = never)',
+                  label: 'Points expiry (months, optional)',
                   controller: _expiryCtrl,
                 ),
                 SizedBox(height: BaseSpacing.sm),
@@ -153,56 +156,17 @@ class _NumberField extends StatelessWidget {
   const _NumberField({required this.label, required this.controller});
 
   @override
-  Widget build(BuildContext context) {
-    return CustomTextField(
-      label: label,
-      controller: controller,
-      isborder: true,
-      keyboardType: TextInputType.number,
-    );
-  }
+  Widget build(BuildContext context) => LuxeField(label: label, controller: controller, keyboardType: TextInputType.number);
 }
 
 class _SaveButton extends StatelessWidget {
   final bool isSaving;
   final String label;
   final VoidCallback onTap;
-  const _SaveButton({
-    required this.isSaving,
-    required this.label,
-    required this.onTap,
-  });
+  const _SaveButton({required this.isSaving, required this.label, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: isSaving ? null : onTap,
-      child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 46),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(BaseRadius.md),
-        ),
-        child: isSaving
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.white,
-                ),
-              )
-            : CustomText(
-                text: label,
-                color: AppColors.white,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w700,
-              ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LuxeButton(label: label, height: 48, loading: isSaving, onPressed: isSaving ? null : onTap);
 }
 
 class _SectionCard extends StatelessWidget {
@@ -213,38 +177,26 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
       width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              CustomText(
-                text: title,
-                color: AppColors.black2,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.w700,
-              ),
+      child: LuxeSurface(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(child: Text(title, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface))),
               if (trailing != null) trailing!,
-            ],
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          child,
-        ],
+            ]),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
       ),
     );
   }
 }
-
-// ─── Tiers editor ────────────────────────────────────────────────────────────
 
 class _TiersEditor extends StatelessWidget {
   final SellerLoyaltyController controller;
