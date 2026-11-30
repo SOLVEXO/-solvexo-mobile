@@ -1,5 +1,6 @@
 import 'package:book_store_app/app/data/models/seo/seo_dashboard_model.dart';
 import 'package:book_store_app/app/data/models/seo/seo_meta_model.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/app/data/repositories/seo_repository.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,12 @@ class SellerSeoController extends GetxController {
 
   String storeId = '';
   final RxBool isLoading = true.obs;
+
+  /// The overview could not be loaded (error + Retry, not an empty page).
+  final RxBool loadFailed = false.obs;
+
+  /// The plan does not include this part of SEO (server 403): locked card.
+  final RxnString lockedMessage = RxnString();
   final RxBool isSavingStoreMeta = false.obs;
   final RxBool isTogglingChecklist = false.obs;
 
@@ -35,9 +42,19 @@ class SellerSeoController extends GetxController {
   @override
   Future<void> refresh() async {
     isLoading.value = true;
+    loadFailed.value = false;
+    lockedMessage.value = null;
+    void onError(Object e) {
+      if (e is PlanLockedException) {
+        lockedMessage.value = e.message;
+      } else {
+        loadFailed.value = true;
+      }
+    }
+
     final results = await Future.wait([
-      _repo.getDashboard(storeId),
-      _repo.getStoreSeo(storeId),
+      _repo.getDashboard(storeId, onError: onError),
+      _repo.getStoreSeo(storeId, onError: onError),
     ]);
     dashboard.value = results[0] as SeoDashboardModel?;
     storeMeta.value = results[1] as SeoMetaModel?;

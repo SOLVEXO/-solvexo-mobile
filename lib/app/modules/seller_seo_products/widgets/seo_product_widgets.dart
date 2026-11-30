@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/seo/seo_product_list_item_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_seo_products/controllers/seller_seo_products_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,67 +14,35 @@ class SeoProductTile extends StatelessWidget {
   final SellerSeoProductsController controller;
   const SeoProductTile({super.key, required this.product, required this.controller});
 
-  Color get _scoreColor {
-    if (product.completeness >= 80) return AppColors.greenSuccess;
-    if (product.completeness >= 50) return AppColors.amberDark;
-    return AppColors.red;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final hasTitle = product.seo.metaTitle?.isNotEmpty ?? false;
+    final tone = product.completeness >= 80 ? LuxeTone.ok : (product.completeness >= 50 ? LuxeTone.warn : LuxeTone.bad);
     return GestureDetector(
       onTap: () => _ProductSeoFormSheet.show(context, controller, product: product),
-      child: Container(
-        margin: EdgeInsets.only(bottom: BaseSpacing.sm),
-        padding: EdgeInsets.all(BaseSpacing.sm + 2),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(
-                    text: product.name,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.verySmall,
-                    fontWeight: FontWeight.w700,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 2),
-                  CustomText(
-                    text: (product.seo.metaTitle?.isNotEmpty ?? false)
-                        ? product.seo.metaTitle!
-                        : 'No meta title set',
-                    color: (product.seo.metaTitle?.isNotEmpty ?? false) ? AppColors.gray600 : AppColors.amberDark,
-                    fontSize: AppFontSize.tiny,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+      behavior: HitTestBehavior.opaque,
+      child: LuxeSurface(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(product.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                    const SizedBox(height: 2),
+                    Text(hasTitle ? product.seo.metaTitle! : 'No meta title set', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: hasTitle ? cs.onSurfaceVariant : const Color(0xFFB7791F))),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: BaseSpacing.xs),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 3),
-              decoration: BoxDecoration(
-                color: _scoreColor.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(BaseRadius.pill),
-              ),
-              child: CustomText(
-                text: '${product.completeness}%',
-                color: _scoreColor,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.gray600),
-          ],
+              const SizedBox(width: 8),
+              LuxeBadge('${product.completeness}%', tone: tone),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );
@@ -91,11 +57,7 @@ class _ProductSeoFormSheet extends StatefulWidget {
   const _ProductSeoFormSheet({required this.controller, required this.product});
 
   static void show(BuildContext context, SellerSeoProductsController controller, {required SeoProductListItemModel product}) {
-    Get.bottomSheet(
-      _ProductSeoFormSheet(controller: controller, product: product),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(_ProductSeoFormSheet(controller: controller, product: product));
   }
 
   @override
@@ -140,116 +102,19 @@ class _ProductSeoFormSheetState extends State<_ProductSeoFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(
-                    text: widget.product.name,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: BaseSpacing.md),
-                  CustomTextField(
-                    label: 'Meta Title',
-                    hintText: 'e.g. Handmade Ceramic Mug | My Shop',
-                    controller: _titleCtrl,
-                    isborder: true,
-                    maxLength: 70,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Meta Description',
-                    hintText: 'A short summary shown in search results',
-                    controller: _descCtrl,
-                    isborder: true,
-                    maxLines: 3,
-                    maxLength: 320,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Keywords, comma separated',
-                    controller: _keywordsCtrl,
-                    isborder: true,
-                  ),
-                  SizedBox(height: BaseSpacing.xs),
-                  StatefulBuilder(
-                    builder: (context, setSheetState) => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomText(
-                          text: 'Hide from search engines (noindex)',
-                          color: AppColors.black2,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        Transform.scale(
-                          scale: 0.8,
-                          child: Switch(
-                            value: _noindex,
-                            activeColor: AppColors.primaryColor,
-                            onChanged: (v) => setSheetState(() => _noindex = v),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isSavingProduct.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(BaseRadius.md),
-                        ),
-                        child: widget.controller.isSavingProduct.value
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
-                              )
-                            : CustomText(
-                                text: 'Save Changes',
-                                color: AppColors.white,
-                                fontSize: AppFontSize.small,
-                                fontWeight: FontWeight.w700,
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return SellerSheetFrame(
+      title: widget.product.name,
+      children: [
+        LuxeField(label: 'Meta title', controller: _titleCtrl, maxLength: 70),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Meta description', controller: _descCtrl, maxLines: 3, maxLength: 320),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Keywords, comma separated', controller: _keywordsCtrl),
+        const SizedBox(height: 12),
+        SellerToggleTile(icon: Icons.visibility_off_outlined, title: 'Hide from search engines', subtitle: 'noindex', value: _noindex, onChanged: () => setState(() => _noindex = !_noindex)),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(label: 'Save changes', height: 52, loading: widget.controller.isSavingProduct.value, onPressed: widget.controller.isSavingProduct.value ? null : _submit)),
+      ],
     );
   }
 }
@@ -261,11 +126,7 @@ class BulkTemplateFormSheet extends StatefulWidget {
   const BulkTemplateFormSheet({super.key, required this.controller});
 
   static void show(BuildContext context, SellerSeoProductsController controller) {
-    Get.bottomSheet(
-      BulkTemplateFormSheet(controller: controller),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(BulkTemplateFormSheet(controller: controller));
   }
 
   @override
@@ -303,114 +164,18 @@ class _BulkTemplateFormSheetState extends State<BulkTemplateFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(
-                    text: 'Bulk Apply Template',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  SizedBox(height: 2),
-                  CustomText(
-                    text: 'Use {{productName}} to insert each product\'s name.',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                  ),
-                  SizedBox(height: BaseSpacing.md),
-                  CustomTextField(
-                    label: 'Meta Title Template',
-                    hintText: '{{productName}} | My Shop',
-                    controller: _titleTemplateCtrl,
-                    isborder: true,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Meta Description Template',
-                    hintText: 'Shop {{productName}} at My Shop — fast shipping.',
-                    controller: _descTemplateCtrl,
-                    isborder: true,
-                    maxLines: 3,
-                  ),
-                  SizedBox(height: BaseSpacing.xs),
-                  StatefulBuilder(
-                    builder: (context, setSheetState) => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: CustomText(
-                            text: 'Only apply to products missing a meta title',
-                            color: AppColors.black2,
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Transform.scale(
-                          scale: 0.8,
-                          child: Switch(
-                            value: _onlyMissing,
-                            activeColor: AppColors.primaryColor,
-                            onChanged: (v) => setSheetState(() => _onlyMissing = v),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isApplyingTemplate.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(BaseRadius.md),
-                        ),
-                        child: widget.controller.isApplyingTemplate.value
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
-                              )
-                            : CustomText(
-                                text: 'Apply Template',
-                                color: AppColors.white,
-                                fontSize: AppFontSize.small,
-                                fontWeight: FontWeight.w700,
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return SellerSheetFrame(
+      title: 'Bulk apply template',
+      subtitle: "Use {{productName}} to insert each product's name.",
+      children: [
+        LuxeField(label: 'Meta title template', controller: _titleTemplateCtrl),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Meta description template', controller: _descTemplateCtrl, maxLines: 3),
+        const SizedBox(height: 12),
+        SellerToggleTile(icon: Icons.filter_alt_outlined, title: 'Only products missing a meta title', value: _onlyMissing, onChanged: () => setState(() => _onlyMissing = !_onlyMissing)),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(label: 'Apply template', height: 52, loading: widget.controller.isApplyingTemplate.value, onPressed: widget.controller.isApplyingTemplate.value ? null : _submit)),
+      ],
     );
   }
 }

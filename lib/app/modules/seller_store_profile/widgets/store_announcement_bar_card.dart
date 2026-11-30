@@ -120,7 +120,7 @@ class _StoreAnnouncementBarCardState extends State<StoreAnnouncementBarCard> {
           ),
           const SizedBox(height: 10),
           LuxeField(
-            label: 'Message (e.g. Free shipping this week!)',
+            label: 'Message',
             controller: _messageCtrl,
             maxLines: 2,
           ),
