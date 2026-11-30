@@ -7,6 +7,7 @@ import 'package:book_store_app/app/modules/seller_platform_plans/widgets/platfor
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,15 +17,12 @@ class SellerPlatformPlansView extends GetView<SellerPlatformPlansController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppBarTwo(
         title: AppFeatures.digitalPurchases ? 'Plan & Billing' : 'Plan',
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primaryColor),
-          );
+          return const ListSkeleton(rows: 3, rowHeight: 130);
         }
 
         final sub = controller.myPlan.value;
@@ -33,13 +31,19 @@ class SellerPlatformPlansView extends GetView<SellerPlatformPlansController> {
         // Read-only status while digital purchases are off: no price, no
         // billing, no add-ons, no plan comparison, no links.
         if (!AppFeatures.digitalPurchases) {
+          if (sub == null && entitlements == null) {
+            // Nothing came back (the repository swallows request errors), so
+            // never leave a blank page: say so and offer Retry.
+            return ErrorRetry(message: 'Could not load your plan details.', onRetry: controller.refresh);
+          }
           return CustomRefreshWrapper(
             onRefresh: controller.refresh,
             child: ListView(
-              padding: EdgeInsets.all(BaseSpacing.md),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
                 if (sub != null) PlanStatusCard(sub: sub),
-                if (sub != null) SizedBox(height: BaseSpacing.sm),
+                if (sub != null) const SizedBox(height: 14),
                 if (entitlements != null) UsageCard(data: entitlements),
               ],
             ),

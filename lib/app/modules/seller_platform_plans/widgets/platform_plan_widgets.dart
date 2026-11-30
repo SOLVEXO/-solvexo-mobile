@@ -14,6 +14,10 @@ import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -37,30 +41,32 @@ class PlanStatusCard extends StatelessWidget {
         final s => s.isEmpty ? 'Canceled' : '${s[0].toUpperCase()}${s.substring(1).replaceAll('_', ' ')}',
       };
 
+  LuxeTone get _tone => switch (sub.status) {
+        'active' => LuxeTone.ok,
+        'trialing' => LuxeTone.gold,
+        'past_due' || 'expired' => LuxeTone.bad,
+        _ => LuxeTone.muted,
+      };
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomText(text: 'Your Plan', color: AppColors.gray600, fontSize: AppFontSize.tiny),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(
-            text: sub.plan?.name ?? 'Starter',
-            color: AppColors.black2,
-            fontSize: AppFontSize.medium,
-            fontWeight: FontWeight.w700,
-          ),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(text: 'Status: $_statusLabel', color: AppColors.gray600, fontSize: AppFontSize.verySmall),
-        ],
+    return LuxeHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Your plan', style: TextStyle(fontSize: 12, color: Luxe.mutedOnDark, letterSpacing: .4)),
+            const SizedBox(height: 6),
+            Text(sub.plan?.name ?? 'Starter', style: const TextStyle(fontFamily: Luxe.serif, fontSize: 28, fontWeight: FontWeight.w600, color: Colors.white)),
+            const SizedBox(height: 10),
+            DecoratedBox(
+              decoration: BoxDecoration(color: const Color(0xFFF7F4EC), borderRadius: BorderRadius.circular(99)),
+              child: LuxeBadge('Status: $_statusLabel', tone: _tone),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -256,44 +262,24 @@ class UsageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
+    return SellerFormSection(
+      title: 'Usage',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'Usage',
-            color: AppColors.black2,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: BaseSpacing.sm),
           _UsageBar(label: 'Products', usage: data.products),
-          SizedBox(height: BaseSpacing.sm),
+          const SizedBox(height: 14),
           _UsageBar(label: 'Staff accounts', usage: data.staffAccounts),
-          SizedBox(height: BaseSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniStat(
-                  label: 'AI credits',
-                  value: '${data.aiCreditsBalance} left',
-                ),
-              ),
-              SizedBox(width: BaseSpacing.sm),
-              Expanded(
-                child: _MiniStat(
-                  label: 'Transaction fee',
-                  value: '${(data.transactionFeeRate * 100).toStringAsFixed(1)}%',
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: SellerStatCard(label: 'AI credits', valueText: '${data.aiCreditsBalance} left')),
+                const SizedBox(width: 10),
+                Expanded(child: SellerStatCard(label: 'Transaction fee', valueText: '${(data.transactionFeeRate * 100).toStringAsFixed(1)}%')),
+              ],
+            ),
           ),
         ],
       ),
@@ -301,6 +287,8 @@ class UsageCard extends StatelessWidget {
   }
 }
 
+/// Usage meter: gold normally, amber from 80%, red at 100% (never for
+/// unlimited allowances).
 class _UsageBar extends StatelessWidget {
   final String label;
   final EntitlementUsage usage;
@@ -308,82 +296,34 @@ class _UsageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final full = !usage.isUnlimited && usage.ratio >= 1;
     final nearLimit = !usage.isUnlimited && usage.ratio >= 0.8;
+    final color = full ? const Color(0xFFDE4560) : (nearLimit ? const Color(0xFFE39B2D) : Luxe.gold);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(
-              child: CustomText(
-                text: label,
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            CustomText(
-              text: usage.label,
-              color: nearLimit ? AppColors.amberDark : AppColors.black2,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w700,
-            ),
+            Expanded(child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant))),
+            Text(usage.label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: full ? const Color(0xFFDE4560) : (nearLimit ? const Color(0xFFB97A14) : cs.onSurface))),
           ],
         ),
-        SizedBox(height: BaseSpacing.xxs),
+        const SizedBox(height: 6),
         ClipRRect(
-          borderRadius: BorderRadius.circular(BaseRadius.pill),
+          borderRadius: BorderRadius.circular(99),
           child: Container(
-            height: 6,
+            height: 8,
             width: double.infinity,
-            color: AppColors.lightGrey10,
+            color: cs.outlineVariant.withValues(alpha: .6),
             child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: usage.isUnlimited ? 0.06 : usage.ratio,
-              child: Container(color: nearLimit ? AppColors.amberDark : AppColors.primaryColor),
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: usage.isUnlimited ? 0.06 : usage.ratio.clamp(0.0, 1.0),
+              child: Container(color: color),
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MiniStat extends StatelessWidget {
-  final String label;
-  final String value;
-  const _MiniStat({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: BaseSpacing.xs),
-      decoration: BoxDecoration(
-        color: AppColors.lightGrey10,
-        borderRadius: BorderRadius.circular(BaseRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomText(
-            text: label,
-            color: AppColors.gray600,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          SizedBox(height: 2),
-          CustomText(
-            text: value,
-            color: AppColors.black2,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w700,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
     );
   }
 }

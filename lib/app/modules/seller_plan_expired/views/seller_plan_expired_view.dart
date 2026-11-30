@@ -1,6 +1,10 @@
-import 'package:book_store_app/config/app_config.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/modules/seller/utils/plan_lapse.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_plan_expired/controllers/seller_plan_expired_controller.dart';
+import 'package:book_store_app/config/app_config.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,78 +14,49 @@ class SellerPlanExpiredView extends GetView<SellerPlanExpiredController> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Plan & listings')),
+      appBar: const CustomAppBarTwo(title: 'Plan & listings'),
       body: SafeArea(
         child: Obx(() {
           switch (controller.load.value) {
             case PlanExpiredLoad.loading:
-              return const _Skeleton();
+              return const ListSkeleton(rows: 3, rowHeight: 110);
             case PlanExpiredLoad.error:
-              return _Message(
-                icon: Icons.cloud_off_rounded,
-                title: 'Could not check your plan',
-                body: 'Check your connection and try again.',
-                actions: [
-                  FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    onPressed: controller.refreshState,
-                    child: const Text('Retry'),
-                  ),
-                ],
-              );
+              return ErrorRetry(message: 'Could not check your plan. Check your connection and try again.', onRetry: controller.refreshState);
             case PlanExpiredLoad.ready:
               if (!controller.lapsed) {
                 // Empty state: nothing has lapsed (e.g. a plan was chosen).
                 return _Message(
                   icon: Icons.verified_rounded,
+                  tint: const Color(0xFF17A07A),
                   title: 'Your plan is active',
                   body: controller.planName.value == null
                       ? 'You can add and publish products.'
                       : '${controller.planName.value}: you can add and publish products.',
-                  actions: [
-                    FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      onPressed: controller.continueToDashboard,
-                      child: const Text('Go to dashboard'),
-                    ),
-                  ],
+                  actions: [LuxeButton(label: 'Go to dashboard', height: 52, onPressed: controller.continueToDashboard)],
                 );
               }
               final status = controller.status.value;
               return _Message(
                 icon: Icons.pause_circle_outline_rounded,
-                iconColor: theme.colorScheme.error,
+                tint: const Color(0xFFDE4560),
                 title: PlanLapse.title(status),
                 body: '${PlanLapse.message(status)}\n\nYou cannot add or publish products while the plan is not active. You can still see and ship your existing orders.',
                 actions: [
                   if (AppFeatures.digitalPurchases) ...[
-                    FilledButton(
-                      key: const Key('choosePlan'),
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      onPressed: controller.choosePlan,
-                      child: const Text('Choose a plan'),
-                    ),
+                    LuxeButton(key: const Key('choosePlan'), label: 'Choose a plan', height: 52, onPressed: controller.choosePlan),
                     const SizedBox(height: 12),
                   ],
-                  OutlinedButton(
+                  LuxeButton(
                     key: const Key('switchBuyer'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    label: controller.hasBuyerAccount.value ? 'Switch to my buyer account' : 'Create a buyer account',
+                    style: LuxeButtonStyle.ghost,
+                    height: 52,
+                    loading: controller.switching.value,
                     onPressed: controller.switching.value ? null : controller.switchOrCreateBuyer,
-                    child: controller.switching.value
-                        ? const SizedBox(
-                            width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(controller.hasBuyerAccount.value
-                            ? 'Switch to my buyer account'
-                            : 'Create a buyer account'),
                   ),
                   const SizedBox(height: 4),
-                  TextButton(
-                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    onPressed: controller.continueToDashboard,
-                    child: const Text('Continue to dashboard (view only)'),
-                  ),
+                  Center(child: LuxeButton(label: 'Continue to dashboard (view only)', style: LuxeButtonStyle.ghost, expand: false, height: 48, onPressed: controller.continueToDashboard)),
                 ],
               );
           }
@@ -92,69 +67,35 @@ class SellerPlanExpiredView extends GetView<SellerPlanExpiredController> {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.actions,
-    this.iconColor,
-  });
+  const _Message({required this.icon, required this.title, required this.body, required this.actions, required this.tint});
 
   final IconData icon;
-  final Color? iconColor;
+  final Color tint;
   final String title;
   final String body;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
       children: [
-        const SizedBox(height: 24),
-        Icon(icon, size: 64, color: iconColor ?? theme.colorScheme.primary),
-        const SizedBox(height: 16),
-        Text(title, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
+        Center(
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(color: tint.withValues(alpha: .12), borderRadius: BorderRadius.circular(28)),
+            child: Icon(icon, size: 40, color: tint),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(title, textAlign: TextAlign.center, style: TextStyle(fontFamily: Luxe.serif, fontSize: 24, fontWeight: FontWeight.w600, color: cs.onSurface)),
         const SizedBox(height: 12),
-        Text(body,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 32),
+        Text(body, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.5, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 28),
         ...actions,
       ],
-    );
-  }
-}
-
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme.surfaceContainerHighest;
-    Widget box(double h, {double w = double.infinity}) => Container(
-          height: h,
-          width: w,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(12)),
-        );
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          const SizedBox(height: 24),
-          Container(width: 64, height: 64, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(height: 16),
-          box(24, w: 220),
-          box(16),
-          box(16, w: 260),
-          const SizedBox(height: 24),
-          box(48),
-          box(48),
-        ],
-      ),
     );
   }
 }

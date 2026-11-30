@@ -24,5 +24,11 @@ can tell a screen-only task from one that needs API work.
 | Reviews of the store | s-reviews | No seller screen. | Yes: `GET rating/store/:storeId/reviews`. | post-release (screen-only) |
 | Questions on listings (answer, hide) | s-reviews | No seller screen. | Yes: `api/product-questions` (list for seller, answer, hide). | post-release (screen-only) |
 | Payout method as its own screen | s-payout | Inside Finance only. | Yes: `finance/:storeId/payout-methods`. | see session 6 notes in `DESIGN_ROLLOUT.md` |
+| Promotions: product picker, placement preview, cancel with pro-rata refund note | s-promo-new, s-promo-detail | No. Create has placement, dates, creative, CTA only; detail has no refund note. | Promotions API exists (price preview, cancel). Refund amount not confirmed. | post-release |
+| Platform sales: either/or conflict dialog with Premium, earnings figures per campaign | s-sales | Only a note and a "In Premium" hint in the picker. | Fee estimate endpoint exists (`finance/:storeId/fee-estimate`). | post-release (screen-only) |
+| Coupons: scope, first-order only, per-customer limit, visibility | s-coupons | No. Code, type, value (max 100%), minimum, usage limit, expiry only. | Not confirmed for the extra fields. | post-release |
+| Loyalty: plan-locked card, "switches off automatically" note | s-loyalty | No plan check in the app. | Plan gate exists for other features. | post-release |
+| Plan & billing: choose / upgrade / downgrade, buy credits, 3DS, yearly price | s-plan | Hidden while digital purchases are off (read-only status and usage). | Yes (platform-plans, add-ons, invoices). | follows the digital-purchases switch |
+| Plan expired: shown only when the plan has lapsed; not reachable from a menu | s-expired | Yes, route exists; opened by the plan check. | Yes. | built, not captured live |
 
 Everything listed here keeps its current behaviour; nothing was removed.
