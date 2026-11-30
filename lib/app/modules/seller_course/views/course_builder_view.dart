@@ -5,6 +5,10 @@ import 'package:book_store_app/app/modules/seller_course/controllers/course_buil
 import 'package:book_store_app/app/modules/seller_course/widgets/lesson_editor_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -48,13 +52,12 @@ class CourseBuilderView extends GetView<CourseBuilderController> {
                     top: false,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      child: FilledButton(
+                      child: LuxeButton(
                         key: const Key('saveCourse'),
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        label: 'Save course',
+                        height: 52,
+                        loading: controller.saving.value,
                         onPressed: controller.saving.value || !controller.dirty.value ? null : controller.save,
-                        child: controller.saving.value
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Text('Save course'),
                       ),
                     ),
                   ),
@@ -66,14 +69,11 @@ class CourseBuilderView extends GetView<CourseBuilderController> {
     final t = Theme.of(context);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
       if (c.deliveryFormat.isNotEmpty && c.deliveryFormat != 'course')
-        Card(
-          color: t.colorScheme.tertiaryContainer,
-          child: const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text('This product is sold as a download. Buyers only see lessons when the product is an online course.'),
-          ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: SellerNoteCard(text: 'This product is sold as a download. Buyers only see lessons when the product is an online course.'),
         ),
-      Text('${c.learners} learner${c.learners == 1 ? '' : 's'}', style: t.textTheme.bodySmall),
+      Text('${c.learners} learner${c.learners == 1 ? '' : 's'}', style: TextStyle(fontSize: 13, color: t.colorScheme.onSurfaceVariant)),
       const _Header('Lessons'),
       if (c.sections.isEmpty)
         const Padding(
@@ -171,13 +171,13 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LuxeSurface(
+        padding: const EdgeInsets.fromLTRB(14, 6, 6, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(section.title, style: t.textTheme.titleSmall)),
+            Expanded(child: Text(section.title, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: t.colorScheme.onSurface))),
             PopupMenuButton<String>(
               key: Key('sectionMenu_$index'),
               style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
@@ -440,7 +440,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 20, bottom: 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+        child: Text(text, style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
       );
 }
 
