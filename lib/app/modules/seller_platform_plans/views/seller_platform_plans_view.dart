@@ -1,12 +1,10 @@
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/modules/seller_platform_plans/controllers/seller_platform_plans_controller.dart';
 import 'package:book_store_app/app/modules/seller_platform_plans/widgets/platform_plan_widgets.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -68,31 +66,15 @@ class SellerPlatformPlansView extends GetView<SellerPlatformPlansController> {
               SizedBox(height: BaseSpacing.sm),
               BillingHistoryCard(controller: controller),
               SizedBox(height: BaseSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomText(
-                      text: 'Compare Plans',
-                      color: AppColors.black2,
-                      fontSize: AppFontSize.small2,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  BillingIntervalToggle(controller: controller),
-                ],
-              ),
+              Text('Compare plans', style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
+              const SizedBox(height: 10),
+              BillingIntervalToggle(controller: controller),
               SizedBox(height: BaseSpacing.sm),
               Obx(() {
                 if (controller.plans.isEmpty) {
                   return Padding(
                     padding: EdgeInsets.symmetric(vertical: BaseSpacing.xl),
-                    child: Center(
-                      child: CustomText(
-                        text: 'No plans available right now',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                      ),
-                    ),
+                    child: const EmptyMessage(icon: Icons.workspace_premium_outlined, title: 'No plans available right now'),
                   );
                 }
                 return Column(
