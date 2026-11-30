@@ -66,8 +66,8 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | s-students / s-course | course builder + students (`seller_course`) | TODO |
 | s-sales | platform sales / offers (`seller_platform_sales`) | DONE (campaign cards, Live / Coming soon, Choose products sheet; empty, loading, error in code; not captured live because the local store has no campaign; no earnings figures or conflict dialog: see DESIGN_GAPS.md) |
 | s-plan / s-expired | `seller_platform_plans`, `seller_plan_expired` | DONE (status card, usage meters amber at 80% and red at 100% with a widget test at 1.0 and 1.3, loading and error with Retry live; no plan card for the demo store (no subscription); billing, add-ons and comparison are hidden while digital purchases are off; the expired screen is restyled but not reachable live) |
-| s-settings | store settings (`seller_store_settings`) | TODO |
-| s-shipping | `seller_shipping` (in `seller_store_settings`) | TODO |
+| s-settings | store settings (`seller_store_settings`) | DONE (EN 1.0; form, dirty save bar with Discard, inline server validation checked live) |
+| s-shipping | `seller_shipping` (in `seller_store_settings`) | DONE (EN 1.0; read-only zones + own delivery days) |
 | s-notifs | `seller_notifications` | TODO |
 | s-notif-prefs | seller notification preferences | TODO |
 | s-stores | `seller_stores` | TODO |
