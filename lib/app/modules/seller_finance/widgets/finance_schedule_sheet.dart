@@ -1,9 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_finance/controllers/seller_finance_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,11 +13,7 @@ class FinanceScheduleSheet extends StatefulWidget {
   const FinanceScheduleSheet({super.key, required this.controller});
 
   static void show(BuildContext context, SellerFinanceController controller) {
-    Get.bottomSheet(
-      FinanceScheduleSheet(controller: controller),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(FinanceScheduleSheet(controller: controller));
   }
 
   @override
@@ -76,130 +71,45 @@ class _FinanceScheduleSheetState extends State<FinanceScheduleSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36, height: 4,
-                      margin: const EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(text: 'Payout Schedule', color: AppColors.black2, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
-                  if (!widget.controller.payoutSchedule.value.saved) ...[
-                    const SizedBox(height: 4),
-                    CustomText(
-                      key: const Key('scheduleNotSaved'),
-                      text: 'This is the default schedule. Save to keep your own settings.',
-                      color: AppColors.lightGrey5,
-                      fontSize: AppFontSize.verySmall,
-                    ),
-                  ],
-                  const SizedBox(height: BaseSpacing.md),
-                  CustomText(text: 'Frequency', color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8, runSpacing: 8,
-                    children: _frequencies.map((f) {
-                      final selected = _frequency == f;
-                      return GestureDetector(
-                        onTap: () => setState(() => _frequency = f),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                          decoration: BoxDecoration(
-                            color: selected ? AppColors.primaryColor : AppColors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: selected ? AppColors.primaryColor : AppColors.lightGrey11),
-                          ),
-                          child: CustomText(
-                            text: f[0].toUpperCase() + f.substring(1),
-                            fontSize: AppFontSize.verySmall,
-                            fontWeight: FontWeight.w600,
-                            color: selected ? AppColors.white : AppColors.lightGrey5,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  if (_frequency == 'weekly') ...[
-                    const SizedBox(height: BaseSpacing.sm),
-                    CustomText(text: 'Day of Week', color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6, runSpacing: 6,
-                      children: List.generate(7, (i) {
-                        final selected = _dayOfWeek == i;
-                        return GestureDetector(
-                          onTap: () => setState(() => _dayOfWeek = i),
-                          child: Container(
-                            width: 42, height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selected ? AppColors.primaryColor : AppColors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: selected ? AppColors.primaryColor : AppColors.lightGrey11),
-                            ),
-                            child: CustomText(
-                              text: _weekDays[i],
-                              fontSize: AppFontSize.tiny,
-                              fontWeight: FontWeight.w600,
-                              color: selected ? AppColors.white : AppColors.lightGrey5,
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                  if (_frequency == 'monthly') ...[
-                    const SizedBox(height: BaseSpacing.sm),
-                    CustomTextField(label: 'Day of Month (1-28)', controller: _dayOfMonthCtrl, isborder: true, keyboardType: TextInputType.number),
-                  ],
-                  const SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Minimum Payout Amount (${widget.controller.selectedCurrency.value})',
-                    controller: _minimumCtrl,
-                    isborder: true,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                  const SizedBox(height: BaseSpacing.sm),
-                  Row(
-                    children: [
-                      Switch(value: _isEnabled, activeColor: AppColors.primaryColor, onChanged: (v) => setState(() => _isEnabled = v)),
-                      CustomText(text: 'Automatic payouts enabled', fontSize: AppFontSize.verySmall, color: AppColors.black2, fontWeight: FontWeight.w600),
-                    ],
-                  ),
-                  const SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isSavingSchedule.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(12)),
-                        child: widget.controller.isSavingSchedule.value
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                            : CustomText(text: 'Save Schedule', color: AppColors.white, fontSize: AppFontSize.small, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    final cs = Theme.of(context).colorScheme;
+    const gap = SizedBox(height: 14);
+    return SellerSheetFrame(
+      title: 'Payout Schedule',
+      subtitle: widget.controller.payoutSchedule.value.saved ? null : 'This is the default schedule. Save to keep your own settings.',
+      children: [
+        Text('Frequency', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final f in _frequencies) LuxeChip(label: f[0].toUpperCase() + f.substring(1), selected: _frequency == f, onTap: () => setState(() => _frequency = f))],
         ),
-      ),
+        if (_frequency == 'weekly') ...[
+          gap,
+          Text('Day of Week', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (var i = 0; i < 7; i++) LuxeChip(label: _weekDays[i], selected: _dayOfWeek == i, onTap: () => setState(() => _dayOfWeek = i))]),
+        ],
+        if (_frequency == 'monthly') ...[
+          gap,
+          LuxeField(label: 'Day of Month (1-28)', controller: _dayOfMonthCtrl, keyboardType: TextInputType.number),
+        ],
+        gap,
+        LuxeField(
+          label: 'Minimum Payout Amount (${widget.controller.selectedCurrency.value})',
+          controller: _minimumCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        gap,
+        SellerToggleTile(icon: Icons.autorenew_rounded, title: 'Automatic payouts enabled', value: _isEnabled, onChanged: () => setState(() => _isEnabled = !_isEnabled)),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(
+              label: 'Save Schedule',
+              height: 52,
+              loading: widget.controller.isSavingSchedule.value,
+              onPressed: widget.controller.isSavingSchedule.value ? null : _submit,
+            )),
+      ],
     );
   }
 }

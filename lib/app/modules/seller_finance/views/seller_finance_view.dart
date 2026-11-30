@@ -7,7 +7,6 @@ import 'package:book_store_app/app/modules/seller_finance/widgets/finance_payout
 import 'package:book_store_app/app/modules/seller_finance/widgets/finance_shimmer.dart';
 import 'package:book_store_app/app/modules/seller_finance/widgets/finance_stats_row.dart';
 import 'package:book_store_app/app/modules/seller_finance/widgets/finance_transaction_list.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,10 +18,9 @@ class SellerFinanceView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: Column(
         children: [
-          CustomAppBarTwo(title: 'Finance & Payouts'),
+          const CustomAppBarTwo(title: 'Finance & Payouts'),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
@@ -31,7 +29,7 @@ class SellerFinanceView extends StatelessWidget {
               return CustomRefreshWrapper(
                 onRefresh: controller.refresh,
                 child: ListView(
-                  padding: const EdgeInsets.only(top: 16, bottom: 30),
+                  padding: const EdgeInsets.only(top: 4, bottom: 30),
                   children: [
                     // Hero tiles (docs 6.10): Available / Clearing /
                     // Open-order estimate / Commission owed.
