@@ -34,6 +34,7 @@ class ActivityLogRepository {
     String? search,
     String? from,
     String? to,
+    void Function()? onFailed,
   }) async {
     try {
       final res = await _client.get(
@@ -68,8 +69,10 @@ class ActivityLogRepository {
     } on DioException catch (e) {
       _logDioError('getLogs', e);
       DioExceptionHandler.handleDioException(e);
+      onFailed?.call();
       return _emptyPage();
     } catch (e) {
+      onFailed?.call();
       debugPrint('❌ getLogs: $e');
       ToastUtil.showToast('Failed to load activity log.');
       return _emptyPage();
