@@ -63,24 +63,24 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | s-payout | payout method screen in `seller_finance` | DONE (list + add/edit sheets in Finance; validation shown live; only last 4 shown) |
 | s-messages | `seller_messages` | DONE (EN 1.0/1.3; inbox populated, loading, empty (archived, no match), actions sheet; chat is the shared Luxe chat from the buyer sessions; the controller has no error state, so none is shown) |
 | s-customers, s-reviews | no seller screen | NOT BUILT (the app has no screen for them; see docs/DESIGN_GAPS.md) |
-| s-students / s-course | course builder + students (`seller_course`) | TODO |
+| s-students / s-course | course builder + students (`seller_course`) | DONE (session 9: stat cards, status chips, lesson sheet; signature draw and a cancel/retry path for image upload are gaps, see DESIGN_GAPS) |
 | s-sales | platform sales / offers (`seller_platform_sales`) | DONE (campaign cards, Live / Coming soon, Choose products sheet; empty, loading, error in code; not captured live because the local store has no campaign; no earnings figures or conflict dialog: see DESIGN_GAPS.md) |
-| s-plan / s-expired | `seller_platform_plans`, `seller_plan_expired` | DONE (status card, usage meters amber at 80% and red at 100% with a widget test at 1.0 and 1.3, loading and error with Retry live; no plan card for the demo store (no subscription); billing, add-ons and comparison are hidden while digital purchases are off; the expired screen is restyled but not reachable live) |
+| s-plan / s-expired | `seller_platform_plans`, `seller_plan_expired` | DONE (session 9: Compare plans, Add-ons sheet and plan-change sheet restyled; status card, usage meters amber at 80% and red at 100% with a widget test at 1.0 and 1.3, loading and error with Retry live; no plan card for the demo store (no subscription); billing, add-ons and comparison are hidden while digital purchases are off; the expired screen is restyled but not reachable live) |
 | s-settings | store settings (`seller_store_settings`) | DONE (EN 1.0; form, dirty save bar with Discard, inline server validation checked live) |
 | s-shipping | `seller_shipping` (in `seller_store_settings`) | DONE (EN 1.0; read-only zones + own delivery days) |
-| s-notifs | `seller_notifications` | TODO |
-| s-notif-prefs | seller notification preferences | TODO |
-| s-stores | `seller_stores` | TODO |
-| s-onboard | `seller_onboarding` | TODO |
+| s-notifs | `seller_notifications` (this is the preferences screen; the bell opens the shared notifications list) | DONE (session 9) |
+| s-notif-prefs | seller notification preferences | DONE (session 9: error + Retry instead of all-on defaults; Payouts/Earnings topics are a gap) |
+| s-stores | `seller_stores` | DONE (session 9: picker only for 2+ stores; the fake "Starter Plan" badge is gone) |
+| s-onboard | `seller_onboarding` | DONE (session 9: 4 steps; the Go live copy no longer promises verification; plan and payment step is a gap) |
 | s-coupons | `seller_coupons` | DONE (list with status filters, campaigns tab, create/edit sheet with inline validation; checked at 1.3; no scope / first-order / visibility fields in the app today) |
 | s-loyalty | `seller_loyalty` | DONE (EN 1.3; overview, program, members, rewards checked; member and reward sheets keep their earlier styling, no plan-locked card because the app has no loyalty plan check) |
 | s-promos, s-promo-new, s-promo-detail | `seller_promotions` | DONE (list + detail checked live at 1.3; create form restyled, hidden live because digital purchases are off; the list has no error state of its own, and the form has no product picker or pro-rata refund note: not in the app, see DESIGN_GAPS.md) |
 | s-seo | `seller_seo` (+ `seller_seo_products`) | DONE (session 8) |
 | s-banners | `seller_store_banners` | DONE (session 8) |
 | s-store-profile | `seller_store_profile` | DONE (session 8) |
-| s-edit-profile | `seller_edit_profile` | TODO |
-| s-password | `seller_password_security` | TODO |
-| s-activity | `seller_activity_log` | TODO |
+| s-edit-profile | `seller_edit_profile` | DONE (session 9) |
+| s-password | `seller_password_security` | DONE (session 9: rules checklist; fake "Last sign-in" line removed) |
+| s-activity | `seller_activity_log` | DONE (session 9: error + Retry added) |
 
 ## AI Studio (English only)
 | HTML id | Flutter module | Status |
