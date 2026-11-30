@@ -39,6 +39,7 @@ class AppImagePicker {
     bool canRemove = false,
     VoidCallback? onRemove,
     String title = 'Choose Photo',
+    double maxSide = 1024,
   }) {
     LuxeSheet.show(
       maxHeightFactor: .6,
@@ -49,12 +50,12 @@ class AppImagePicker {
         showCamera: DeviceCamera.available,
         onCamera: () async {
           Get.back();
-          final file = await _fromCamera();
+          final file = await _fromCamera(maxSide);
           if (file != null) onPicked(file);
         },
         onGallery: () async {
           Get.back();
-          final file = await _fromGallery();
+          final file = await _fromGallery(maxSide);
           if (file != null) onPicked(file);
         },
         onRemove: (canRemove && onRemove != null)
@@ -69,29 +70,31 @@ class AppImagePicker {
 
   // ── Pick methods ────────────────────────────────────────────────────────────
 
-  static Future<File?> _fromGallery() async {
+  static Future<File?> _fromGallery(double maxSide) async {
     // Android: system Photo Picker, no permission. iOS: PHPicker, same.
-    return _pickImage(ImageSource.gallery);
+    return _pickImage(ImageSource.gallery, maxSide);
   }
 
-  static Future<File?> _fromCamera() async {
+  static Future<File?> _fromCamera(double maxSide) async {
     if (!DeviceCamera.available) {
       ToastUtil.showToast('No camera available on this device');
       return null;
     }
     // iOS: image_picker handles its own system permission prompt
     if (!Platform.isAndroid || await _checkAndroid(Permission.camera)) {
-      return _pickImage(ImageSource.camera);
+      return _pickImage(ImageSource.camera, maxSide);
     }
     return null;
   }
 
-  static Future<File?> _pickImage(ImageSource source) async {
+  /// [maxSide] caps the longest side. Most uploads stay at 1024; a store
+  /// banner needs at least 1280 px wide (server rule), so its form passes more.
+  static Future<File?> _pickImage(ImageSource source, double maxSide) async {
     try {
       final xfile = await _picker.pickImage(
         source: source,
-        maxWidth: 1024,
-        maxHeight: 1024,
+        maxWidth: maxSide,
+        maxHeight: maxSide,
         imageQuality: 85,
       );
       return xfile != null ? File(xfile.path) : null;

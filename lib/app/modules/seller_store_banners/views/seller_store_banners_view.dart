@@ -42,6 +42,10 @@ class SellerStoreBannersView extends StatelessWidget {
             child: Obx(() {
               if (c.isLoading.value) return const ListSkeleton(rows: 3, rowHeight: 100);
 
+              if (c.loadFailed.value) {
+                return ErrorRetry(message: 'Could not load your banners.', onRetry: c.refreshData);
+              }
+
               if (c.banners.isEmpty) {
                 return const EmptyMessage(
                   icon: Icons.view_carousel_outlined,

@@ -214,6 +214,7 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
               file: _mainFile,
               onTap: () => AppImagePicker.show(
                 title: 'Banner Image',
+                maxSide: 2560,
                 canRemove: _mainFile != null,
                 onPicked: (file) => setState(() {
                   _mainFile = file;
@@ -228,6 +229,7 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
               file: _mobileFile,
               onTap: () => AppImagePicker.show(
                 title: 'Mobile Banner Image',
+                maxSide: 2560,
                 canRemove: _mobileFile != null,
                 onPicked: (file) => setState(() => _mobileFile = file),
                 onRemove: () => setState(() => _mobileFile = null),
