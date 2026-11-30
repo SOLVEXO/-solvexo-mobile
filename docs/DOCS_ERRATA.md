@@ -24,6 +24,7 @@ names the backend code it comes from. The full diff is in
 | E13 | §2.1 / §6.1 stores | "One store per seller" | Confirmed and enforced: a second `POST /api/store/create-store` gives **409** "You already have a store — each seller account can run one store". There is no "create another store" flow | `src/store/store.service.ts:141-144` |
 | E14 | Global (uploads) | Public upload limit not stated | `POST /api/upload/file` accepts **at most 20 MB** (it was 100 MB) and checks the file contents. Private uploads (`/upload/private-file`) stay at 500 MB | `src/upload/upload.controller.ts:26` (`PUBLIC_UPLOAD_MAX_BYTES`) |
 | E15 | Part C (endpoint appendix) | Cut off before the finance and orders modules | Also live and used by the app: `GET /api/finance/:storeId/earnings-summary`, `GET /api/orders/seller-returns-all/:storeId`, `GET /api/orders/my-library`, `GET/PUT /api/courses/seller/:storeId/:productId`, `GET /api/courses/seller/:storeId/roster` (+ `/export`) | backend route table, report Appendix D |
+| E16 | Seller coupons | The docs and the first app build said a percent coupon is capped at 90 | The server caps a **percent coupon at 100**, not 90. It also rejects a fixed discount larger than the minimum order and an expiry date in the past. The app now checks the same three rules before sending | `src/promotions` coupon DTO and service (checked on the local API, 2026-11-30) |
 
 Notes
 - Backend `jami-branch` (PR i9experts/edudeen_api#1, NOT merged/deployed)

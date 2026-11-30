@@ -75,6 +75,7 @@ source on 2026-11-18** (details: `docs/BACKEND_DIFF_REPORT.md` 3.2):
 | 8 | 500 on bad ids in course routes; silent title cutting | **Fixed on `jami-branch` (PR i9experts/edudeen_api#1, not merged)**: all builder routes 400 on bad ids; titles over 120/150 -> 400 | roster routes now 400 "Invalid id"; builder / students / PUT still 500 on a bad storeId (`classroom.controllers.ts:281-298` -> `store-ownership.util.ts:27`); titles still cut at 120/150 (`course.util.ts:6,187,191`) |
 | 9 | Seller manual-payments controller still registered | **Fixed on `jami-branch` (PR i9experts/edudeen_api#1, not merged)**: every route 410, one message | see 9 below |
 | 10 | Server does not require a free sample to publish digital products | **Fixed on `jami-branch` (PR i9experts/edudeen_api#1, not merged)**: 400 when a download goes live without a sample (courses exempt) | see 10 below |
+| 11 | Free plan can use Loyalty, Promotions and Coupons campaigns | **Open** (seen on the local API, 2026-11-30) | The docs say these are plan-gated, but on a Free-plan seller `GET` loyalty, promotions and coupons campaigns all answer **200**. Only advanced analytics, SEO audit and SEO redirects answer 403. The app shows the locked card on any 403, so it will follow whatever the server decides |
 
 1. **Refund-request "502" — retracted (not a backend issue).** Reported
    during P1 (#8 commit message) as `PATCH /api/refund-request/<id>/approve|
