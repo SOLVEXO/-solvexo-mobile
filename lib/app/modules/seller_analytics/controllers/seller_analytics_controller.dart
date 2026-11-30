@@ -60,6 +60,9 @@ class SellerAnalyticsController extends GetxController {
 
   // ── Overview tab ───────────────────────────────────────────────────────
   final RxBool isLoadingOverview = true.obs;
+
+  /// The overview request failed (not "no data"): error + Retry.
+  final RxBool overviewFailed = false.obs;
   final Rx<AnalyticsOverviewModel> overview = Rx<AnalyticsOverviewModel>(AnalyticsOverviewModel.empty);
   final RxString chartGranularity = 'day'.obs;
   final RxList<RevenuePointModel> revenueSeries = <RevenuePointModel>[].obs;
@@ -133,9 +136,10 @@ class SellerAnalyticsController extends GetxController {
   Future<void> loadOverview() async {
     if (storeId.isEmpty) return;
     isLoadingOverview.value = true;
+    overviewFailed.value = false;
     final r = range.value;
     final results = await Future.wait([
-      _gate('overview', _repo.getOverview(storeId, r), AnalyticsOverviewModel.empty),
+      _gate('overview', _repo.getOverview(storeId, r, onFailed: () => overviewFailed.value = true), AnalyticsOverviewModel.empty),
       _gate('revenue', _repo.getRevenueOverTime(storeId, r), (granularity: 'day', series: <RevenuePointModel>[])),
       _gate('orders', _repo.getOrdersOverTime(storeId, r), (granularity: 'day', series: <OrderPointModel>[])),
       _gate('traffic', _repo.getTrafficSources(storeId, r), <TrafficSourceModel>[]),

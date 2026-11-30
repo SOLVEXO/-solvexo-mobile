@@ -1,4 +1,3 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
 import 'package:book_store_app/app/modules/seller/widgets/seller_app_bar.dart';
 import 'package:book_store_app/app/modules/seller_analytics/controllers/seller_analytics_controller.dart';
@@ -9,58 +8,42 @@ import 'package:book_store_app/app/modules/seller_analytics/widgets/customers_ta
 import 'package:book_store_app/app/modules/seller_analytics/widgets/inventory_tab.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/overview_tab.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/products_tab.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SellerAnalyticsView extends StatelessWidget {
   SellerAnalyticsView({super.key});
 
-  final SellerAnalyticsController controller = Get.put(
-    SellerAnalyticsController(),
-  );
+  final SellerAnalyticsController controller = Get.put(SellerAnalyticsController());
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: Column(
         children: [
           SellerAppBar(title: 'Analytics'),
-          Container(
-            color: AppColors.white,
-            padding: EdgeInsets.fromLTRB(
-              BaseSpacing.md,
-              BaseSpacing.sm,
-              BaseSpacing.md,
-              BaseSpacing.xs,
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
             child: Row(
               children: [
                 Expanded(
-                  child: CustomText(
-                    text: 'Understand your store performance and growth trends',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                    maxLines: 1,
+                  child: Text(
+                    'Your store performance and growth',
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
                   ),
                 ),
-                SizedBox(width: BaseSpacing.xs),
+                const SizedBox(width: 8),
                 AnalyticsRangeSelector(controller: controller),
-                SizedBox(width: BaseSpacing.xs),
+                const SizedBox(width: 8),
                 AnalyticsExportButton(controller: controller),
               ],
             ),
           ),
-          Container(
-            color: AppColors.white,
-            padding: EdgeInsets.only(bottom: 10),
-            child: AnalyticsTabBar(controller: controller),
-          ),
+          AnalyticsTabBar(controller: controller),
+          const SizedBox(height: 8),
           Expanded(
             child: Obx(() {
               final lock = controller.lockFor(controller.tab.value);

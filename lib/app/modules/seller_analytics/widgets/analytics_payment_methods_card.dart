@@ -1,10 +1,11 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/analytics/payment_method_breakdown_model.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
 class AnalyticsPaymentMethodsCard extends StatelessWidget {
@@ -16,19 +17,12 @@ class AnalyticsPaymentMethodsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = methods.fold<double>(0, (sum, m) => sum + m.revenue);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
+    return LuxeSurface(padding: const EdgeInsets.all(16), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CustomText(
             text: 'Payment Methods',
+            fontFamily: Luxe.serif,
             color: AppColors.black2,
             fontSize: AppFontSize.extraSmall,
             fontWeight: FontWeight.w700,

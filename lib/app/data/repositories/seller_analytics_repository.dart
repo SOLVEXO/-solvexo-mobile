@@ -95,7 +95,7 @@ class SellerAnalyticsRepository {
     }
   }
 
-  Future<AnalyticsOverviewModel> getOverview(String storeId, String range, {String? from, String? to}) async {
+  Future<AnalyticsOverviewModel> getOverview(String storeId, String range, {String? from, String? to, void Function()? onFailed}) async {
     try {
       final response = await _client.get(
         ApiConstants.analyticsOverview,
@@ -109,9 +109,11 @@ class SellerAnalyticsRepository {
       }
       return AnalyticsOverviewModel.empty;
     } on DioException catch (e) {
+      if (PlanLockedException.from(e) == null) onFailed?.call();
       _handle(e);
       return AnalyticsOverviewModel.empty;
     } catch (e) {
+      onFailed?.call();
       debugPrint('❌ getOverview error: $e');
       ToastUtil.showToast('Failed to load analytics overview.');
       return AnalyticsOverviewModel.empty;

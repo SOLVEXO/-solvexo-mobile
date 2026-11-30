@@ -1,9 +1,6 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/analytics/analytics_overview_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 
 /// KPI cards row — revenue, orders, avg order value, repeat buyers — each
@@ -15,15 +12,8 @@ class AnalyticsKpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: BaseSpacing.sm,
-      mainAxisSpacing: BaseSpacing.sm,
-      // Cards grow with the text size so large text does not overflow.
-      childAspectRatio: 1.55 / MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
-      children: [
+    final cards = <Widget>[
+
         // Booked value is what the server compares with the previous
         // period (bookedValueChangePercent); collected is shown under it.
         _KpiCard(
@@ -53,6 +43,24 @@ class AnalyticsKpiGrid extends StatelessWidget {
           isPositive: data.repeatBuyerTrend != 'declining',
           isNeutral: data.repeatBuyerTrend == 'flat',
         ),
+    ];
+    // Two cards per row; each row is as tall as its taller card, so large
+    // text never overflows and small text leaves no empty space.
+    return Column(
+      children: [
+        for (var i = 0; i < cards.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: cards[i]),
+                const SizedBox(width: 10),
+                Expanded(child: i + 1 < cards.length ? cards[i + 1] : const SizedBox.shrink()),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -76,63 +84,11 @@ class _KpiCard extends StatelessWidget {
   final bool isPositive;
   final bool isNeutral;
 
-  const _KpiCard({
-    required this.label,
-    required this.value,
-    required this.changeText,
-    required this.isPositive,
-    this.isNeutral = false,
-  });
+  const _KpiCard({required this.label, required this.value, required this.changeText, required this.isPositive, this.isNeutral = false});
 
   @override
   Widget build(BuildContext context) {
-    final color = isNeutral ? AppColors.gray600 : (isPositive ? AppColors.greenSuccess : AppColors.red);
-    final icon = isNeutral ? Icons.remove_rounded : (isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded);
-
-    return Container(
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CustomText(
-            text: label.toUpperCase(),
-            color: AppColors.gray600,
-            fontWeight: FontWeight.w600,
-            fontSize: 10,
-            letterSpacing: 0.4,
-          ),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(
-            text: value,
-            color: AppColors.black2,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-          SizedBox(height: BaseSpacing.xxs),
-          Row(
-            children: [
-              Icon(icon, size: 12, color: color),
-              SizedBox(width: BaseSpacing.xxs / 2),
-              Expanded(
-                child: CustomText(
-                  text: changeText,
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 10.5,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    // Values and changes are the server's figures, shown as text only.
+    return SellerStatCard(label: label, valueText: value, delta: changeText, deltaUp: isNeutral || changeText == 'No prior data' ? null : isPositive);
   }
 }

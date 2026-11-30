@@ -1,10 +1,11 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/analytics/traffic_source_model.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
 const _kSourceColors = {
@@ -30,19 +31,12 @@ class _AnalyticsTrafficDonutState extends State<AnalyticsTrafficDonut> {
   Widget build(BuildContext context) {
     final total = widget.sources.fold<int>(0, (sum, s) => sum + s.count);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
+    return LuxeSurface(padding: const EdgeInsets.all(16), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CustomText(
             text: 'Traffic Sources',
+            fontFamily: Luxe.serif,
             color: AppColors.black2,
             fontSize: AppFontSize.extraSmall,
             fontWeight: FontWeight.w700,
