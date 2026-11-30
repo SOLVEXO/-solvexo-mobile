@@ -97,11 +97,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/Logo-transparent.png"
-  # Android 8.0+ adaptive icon — provide separate foreground/background
-  # Uncomment and set paths once you have a proper 1024×1024 source:
-  # adaptive_icon_foreground: "assets/images/logo_foreground.png"
-  # adaptive_icon_background: "#FFFFFF"
+  image_path: "assets/images/app_icon/icon_1024.png"
+  adaptive_icon_foreground: "assets/images/app_icon/icon_foreground_1024.png"
+  adaptive_icon_background: "#FFFFFF"
   remove_alpha_ios: true       # iOS App Store requires no transparency
   min_sdk_android: 21
 # The following section is specific to Flutter packages.
