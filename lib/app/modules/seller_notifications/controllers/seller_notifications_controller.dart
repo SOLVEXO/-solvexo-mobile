@@ -12,6 +12,10 @@ class SellerNotificationsController extends GetxController
 
   final RxBool isLoading = true.obs;
 
+  /// The preferences request failed: error + Retry instead of showing every
+  /// switch as "on" (which would not be what the server has).
+  final RxBool loadFailed = false.obs;
+
   // Delivery channels
   final RxBool pushEnabled = true.obs;
   final RxBool emailEnabled = true.obs;
@@ -63,9 +67,13 @@ class SellerNotificationsController extends GetxController
 
   Future<void> openSystemSettings() => FcmService().openNotificationSettings();
 
+  Future<void> loadPreferences() => _loadPreferences();
+
   Future<void> _loadPreferences() async {
     isLoading.value = true;
+    loadFailed.value = false;
     final data = await _repo.getPreferences();
+    if (data == null) loadFailed.value = true;
     if (data != null) {
       pushEnabled.value = data['pushEnabled'] as bool? ?? true;
       emailEnabled.value = data['emailEnabled'] as bool? ?? true;
