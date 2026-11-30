@@ -125,6 +125,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
           LineChartBarData(
             spots: spots,
             isCurved: true,
+            preventCurveOverShooting: true,
             curveSmoothness: 0.25,
             color: AppColors.primaryColor,
             barWidth: 2.5,

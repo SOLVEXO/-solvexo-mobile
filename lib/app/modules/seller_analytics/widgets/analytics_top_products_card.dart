@@ -82,7 +82,7 @@ class _ProductRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 CustomText(
-                  text: '${product.orderCount} orders',
+                  text: '${product.orderCount} ${product.orderCount == 1 ? 'order' : 'orders'}',
                   color: AppColors.gray600,
                   fontSize: AppFontSize.tiny,
                   fontWeight: FontWeight.w600,

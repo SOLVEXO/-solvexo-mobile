@@ -48,13 +48,13 @@ class AnalyticsPaymentMethodsCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           CustomText(
-                            text: m.label,
+                            text: _readable(m.label),
                             color: AppColors.black2,
                             fontSize: AppFontSize.tiny,
                             fontWeight: FontWeight.w600,
                           ),
                           CustomText(
-                            text: '${CurrencyFormatter.amount(m.revenue, currency, decimals: 0)} · ${m.orderCount} orders',
+                            text: '${CurrencyFormatter.amount(m.revenue, currency, decimals: 0)} · ${m.orderCount} ${m.orderCount == 1 ? 'order' : 'orders'}',
                             color: AppColors.gray600,
                             fontSize: AppFontSize.tiny,
                             fontWeight: FontWeight.w600,
@@ -78,4 +78,10 @@ class AnalyticsPaymentMethodsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Turns a raw server key such as "manual_transfer" into "Manual transfer".
+String _readable(String raw) {
+  final t = raw.replaceAll('_', ' ').trim();
+  return t.isEmpty ? raw : t[0].toUpperCase() + t.substring(1);
 }
