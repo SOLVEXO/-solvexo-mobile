@@ -27,8 +27,17 @@ can tell a screen-only task from one that needs API work.
 | Promotions: product picker, placement preview, cancel with pro-rata refund note | s-promo-new, s-promo-detail | No. Create has placement, dates, creative, CTA only; detail has no refund note. | Promotions API exists (price preview, cancel). Refund amount not confirmed. | post-release |
 | Platform sales: either/or conflict dialog with Premium, earnings figures per campaign | s-sales | Only a note and a "In Premium" hint in the picker. | Fee estimate endpoint exists (`finance/:storeId/fee-estimate`). | post-release (screen-only) |
 | Coupons: scope, first-order only, per-customer limit, visibility | s-coupons | No. Code, type, value (max 100%), minimum, usage limit, expiry only. | Not confirmed for the extra fields. | post-release |
-| Loyalty: plan-locked card, "switches off automatically" note | s-loyalty | No plan check in the app. | Plan gate exists for other features. | post-release |
+| Loyalty: "switches off automatically" note | s-loyalty | No. (The plan-locked card on a 403 is built.) | Plan gate exists for enabling the program. | post-release |
 | Plan & billing: choose / upgrade / downgrade, buy credits, 3DS, yearly price | s-plan | Hidden while digital purchases are off (read-only status and usage). | Yes (platform-plans, add-ons, invoices). | follows the digital-purchases switch |
 | Plan expired: shown only when the plan has lapsed; not reachable from a menu | s-expired | Yes, route exists; opened by the plan check. | Yes. | built, not captured live |
+| Plan locked card: "Upgrade plan" button | s-plan, s-loyalty, s-analytics | The locked card shows the server message only. The button appears only while digital purchases are on (release config is off). | Yes (platform-plans). | follows the digital-purchases switch |
+| Plan & billing: Compare plans, Add-ons sheet, Choose / upgrade / buy credits / 3DS use the pre-Luxe style (flat blue buttons, Inter headings) | s-plan | Built, hidden in release; captured only with a local override. | Yes. | post-release (restyle when digital purchases go live) |
+| Coupons campaigns: plan-locked card | s-coupons | No. The server answers 200 (empty list) on every plan, so there is no 403 to show. | Confirmed locally: 200 on Free and Pro. | not needed |
+| Coupon percent cap 90 | s-coupons | App allows up to 100, the same as the server (`marketing.service.ts`). | The server also rejects a fixed discount above the minimum order and an expiry in the past. | matches the server |
+| Store profile: draft vs publish bar, tagline, educator profile, highlights, preview | s-store-profile | No. The app edits name, description, category, product types, logo and cover with one Save. | Not confirmed for tagline, highlights, educator profile. | post-release |
+| Store banners: link only to a store collection picker with search, drag to reorder | s-banners | Link target is a product or collection list; order is a number field. | Yes (banners API). | post-release |
+| SEO: audit, redirects | s-seo | No. The app has overview (completeness, store meta, checklist) and Product SEO (edit, bulk template, CSV). | Yes: audit and redirects are plan-gated (403). | post-release |
+| Analytics: Visits and conversion, Free to paid, Store health tabs | s-analytics | No. The app has Overview, Products, Customers and Inventory. | Not confirmed for visits / free-to-paid; store health not found. | post-release |
+| Settings: separate Store settings tabs and per-package COD | s-settings | One scrolling form; per-package COD is a separate screen. | Yes. | post-release |
 
 Everything listed here keeps its current behaviour; nothing was removed.
