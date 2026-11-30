@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_notifications/controllers/seller_notifications_controller.dart';
-import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +43,7 @@ class SellerNotificationsView extends StatelessWidget {
                 _Tile(icon: Icons.chat_bubble_outline_rounded, title: 'Customer messages', subtitle: 'New messages from buyers', obs: c.messages, onChanged: () => c.toggle(c.messages, 'messages')),
                 _Tile(icon: Icons.campaign_outlined, title: 'Followers & promotions', subtitle: 'New followers and marketing tips', obs: c.promotions, onChanged: () => c.toggle(c.promotions, 'promotions')),
                 _Tile(icon: Icons.card_giftcard_outlined, title: 'Loyalty & rewards', subtitle: 'Loyalty program activity', obs: c.loyalty, onChanged: () => c.toggle(c.loyalty, 'loyalty')),
-                _Tile(icon: Icons.workspace_premium_outlined, title: 'Plan & billing', subtitle: 'Platform plan renewal and payment reminders', obs: c.subscriptions, onChanged: () => c.toggle(c.subscriptions, 'subscriptions')),
+                _Tile(icon: Icons.workspace_premium_outlined, title: 'Plan & billing', subtitle: 'Plan renewal and payment reminders', obs: c.subscriptions, onChanged: () => c.toggle(c.subscriptions, 'subscriptions')),
               ]),
             ),
           ]),
@@ -59,9 +58,13 @@ class _Group extends StatelessWidget {
   const _Group({required this.children});
 
   @override
-  Widget build(BuildContext context) => LuxeSurface(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(children: children),
+  Widget build(BuildContext context) => Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            children[i],
+          ],
+        ],
       );
 }
 
