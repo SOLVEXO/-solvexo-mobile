@@ -274,6 +274,7 @@ class SellerHeroMoneyCard extends StatelessWidget {
               Divider(height: 1, color: Colors.white.withValues(alpha: .18)),
               const SizedBox(height: 12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < footer.length; i++)
                     Expanded(
@@ -282,7 +283,7 @@ class SellerHeroMoneyCard extends StatelessWidget {
                         children: [
                           Text(
                             footer[i].$2,
-                            maxLines: 1,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 15,

@@ -93,7 +93,7 @@ class FinanceEarningsTiles extends StatelessWidget {
           key: const Key('tileClearing'),
           label: 'Clearing',
           valueText: m(s.clearing),
-          delta: release == null ? 'Nothing clearing' : 'Earliest release ${DateFormat('d MMM').format(release)}',
+          delta: release == null ? (s.clearing > 0 ? null : 'Nothing clearing') : 'Earliest release ${DateFormat('d MMM').format(release)}',
           icon: Icons.hourglass_bottom_rounded,
         ),
         SellerStatCard(
