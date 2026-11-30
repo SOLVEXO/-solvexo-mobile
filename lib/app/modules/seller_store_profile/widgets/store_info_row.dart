@@ -1,12 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
+/// One label/value row inside a profile card (icon is a Material icon).
 class StoreInfoRow extends StatelessWidget {
-  final String icon;
+  final IconData icon;
   final String label;
   final String value;
   final Color? valueColor;
@@ -21,43 +18,38 @@ class StoreInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimen.allPadding,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.primaryColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(AppDimen.borderRadius),
+              color: Luxe.gold.withValues(alpha: .14),
+              borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
-            child: SvgIcon(
-              assetName: icon,
-              size: 18,
-              color: AppColors.primaryColor,
-            ),
+            child: Icon(icon, size: 18, color: Luxe.goldDeep),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: label,
-                  fontSize: AppFontSize.tiny,
-                  color: AppColors.grey,
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 2),
-                CustomText(
-                  text: value,
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w500,
-                  color: valueColor ?? AppColors.black,
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: valueColor ?? cs.onSurface,
+                  ),
                 ),
               ],
             ),

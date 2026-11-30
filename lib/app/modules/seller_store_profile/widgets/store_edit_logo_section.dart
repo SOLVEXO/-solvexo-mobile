@@ -1,9 +1,7 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller_store_profile/controllers/seller_store_profile_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -13,114 +11,89 @@ class StoreEditLogoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppDimen.allPadding),
-      decoration: _cardDeco(),
-      child: Row(
-        children: [
-          Obx(() {
-            final hasFile = c.logoFile.value != null;
-            final logoUrl = c.store.value?.logo ?? '';
-            final hasUrl = logoUrl.isNotEmpty;
-            return GestureDetector(
-              onTap: c.pickLogo,
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: (hasFile || hasUrl)
-                      ? Colors.transparent
-                      : AppColors.background,
-                  borderRadius: BorderRadius.circular(
-                    AppDimen.serviceCountTileRadius,
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
+      child: Obx(() {
+        final hasFile = c.logoFile.value != null;
+        final logoUrl = c.store.value?.logo ?? '';
+        final has = hasFile || logoUrl.isNotEmpty;
+        return Row(
+          children: [
+            Semantics(
+              button: true,
+              label: has ? 'Change logo' : 'Upload logo',
+              child: GestureDetector(
+                onTap: c.pickLogo,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: Luxe.gold.withValues(alpha: .08),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Luxe.gold.withValues(alpha: .6)),
                   ),
-                  border: Border.all(
-                    color: AppColors.primaryColor.withOpacity(0.5),
-                    width: 1.5,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: (hasFile || hasUrl)
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          AppDimen.serviceCountTileRadius,
-                        ),
-                        child: CommonImageView(
+                  clipBehavior: Clip.antiAlias,
+                  child: has
+                      ? CommonImageView(
                           file: hasFile ? c.logoFile.value : null,
                           url: hasFile ? null : logoUrl,
                           fit: BoxFit.cover,
                           width: 72,
                           height: 72,
+                        )
+                      : const Icon(
+                          Icons.camera_alt_outlined,
+                          size: 26,
+                          color: Luxe.goldDeep,
                         ),
-                      )
-                    : const Icon(
-                        Icons.camera_alt_outlined,
-                        size: 28,
-                        color: AppColors.primaryColor,
-                      ),
+                ),
               ),
-            );
-          }),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CustomText(
-                  text: 'Store Logo',
-                  fontSize: AppFontSize.small2,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.black,
-                ),
-                const SizedBox(height: 4),
-                const CustomText(
-                  text: 'PNG or JPG · min 200×200px',
-                  fontSize: AppFontSize.tiny,
-                  color: AppColors.grey,
-                ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: c.pickLogo,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Store logo',
+                    style: TextStyle(
+                      fontFamily: Luxe.serif,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Obx(
-                      () => CustomText(
-                        text:
-                            (c.logoFile.value != null ||
-                                (c.store.value?.logo.isNotEmpty ?? false))
-                            ? 'Change Photo'
-                            : 'Upload Photo',
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryColor,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'PNG or JPG · min 200×200px',
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: c.pickLogo,
+                    behavior: HitTestBehavior.opaque,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          has ? 'Change photo' : 'Upload photo',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Luxe.goldDeep,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
   }
 }
-
-BoxDecoration _cardDeco() => BoxDecoration(
-  color: AppColors.white,
-  borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-  boxShadow: [
-    BoxShadow(
-      color: AppColors.black.withOpacity(0.04),
-      blurRadius: 8,
-      offset: const Offset(0, 2),
-    ),
-  ],
-);
