@@ -265,7 +265,10 @@ class SellerSettingsController extends GetxController {
     await _authRepository.logout();
     StoreCurrency.code.value = '';
     if (Get.isRegistered<AuthController>()) {
-      Get.find<AuthController>().currentUser.value = null;
+      // The next login form opens in Buyer mode.
+      await Get.find<AuthController>().resetToBuyerAfterSignOut();
+    } else {
+      await AppPreferences.saveIntentRole('user');
     }
     if (Get.isRegistered<ProfileController>()) {
       Get.find<ProfileController>().user.value = null;

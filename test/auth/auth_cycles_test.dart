@@ -129,4 +129,16 @@ void main() {
     final b = AuthController.to;
     expect(identical(a, b), isTrue);
   });
+
+  test('seller sign-out path resets to Buyer mode and saves the buyer intent', () async {
+    final auth = AuthController.to;
+    auth.sellerIntent.value = true;
+    auth.sellerLoginHint.value = true;
+    await AppPreferences.saveIntentRole('seller');
+    await auth.resetToBuyerAfterSignOut();
+    expect(auth.currentUser.value, isNull);
+    expect(auth.sellerIntent.value, isFalse);
+    expect(auth.sellerLoginHint.value, isFalse);
+    expect(await AppPreferences.getIntentRole(), 'user');
+  });
 }

@@ -331,14 +331,20 @@ class AuthController extends BaseController {
     }
   }
 
-  /// Logout user
-  Future<void> logout() async {
-    // Clear user data. The next login form opens in Buyer mode (a seller
-    // chooses the Seller login again on purpose).
+  /// Clears the signed-in user and makes the next login form open in Buyer
+  /// mode. Shared by buyer and seller sign-out.
+  Future<void> resetToBuyerAfterSignOut() async {
     currentUser.value = null;
     sellerIntent.value = false;
     sellerLoginHint.value = false;
     await AppPreferences.saveIntentRole('user');
+  }
+
+  /// Logout user
+  Future<void> logout() async {
+    // Clear user data. The next login form opens in Buyer mode (a seller
+    // chooses the Seller login again on purpose).
+    await resetToBuyerAfterSignOut();
 
     await _authRepository.logout();
     // Home / Account read the permanent ProfileController: clear it so the
