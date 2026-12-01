@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/checkout/widgets/pay_buttons.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
@@ -62,7 +63,7 @@ class CheckoutView extends StatelessWidget {
             // scroll view's content area extends behind `customBottomBar`
             // rather than being resized around it — without this, the last
             // couple of summary rows render underneath the fixed bottom bar.
-            padding: EdgeInsets.only(bottom: _BottomBar.height + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.only(bottom: _BottomBar.heightFor(controller.paymentButtonCount) + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -321,7 +322,7 @@ class CheckoutView extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(shipping.charges, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                        Text(CheckoutMoney.summary(controller.shippingCost.value, controller.currency.value), style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
                         TextButton(
                           style: TextButton.styleFrom(minimumSize: const Size(44, 36), padding: EdgeInsets.zero, foregroundColor: Luxe.goldDeep),
                           onPressed: () => controller.shippingOptionsBottomSheet(size),
@@ -525,7 +526,7 @@ class _BottomBar extends StatelessWidget {
   // Vertical padding (top + bottom) below plus the buttons' fixed height —
   // kept in sync here so the scroll view above can reserve exactly this
   // much space instead of guessing.
-  static const double height = 12 + 54 + 12;
+  static double heightFor(int buttons) => PayButtons.heightFor(buttons);
 
   @override
   Widget build(BuildContext context) {
@@ -542,70 +543,43 @@ class _BottomBar extends StatelessWidget {
           border: Border(top: BorderSide(color: cs.outlineVariant)),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, -8))],
         ),
-        child: Row(
-          children: [
-            if (controller.noPaymentMethod)
-              Expanded(
-                child: Text(
-                  'No payment method is available for this order right now.'.tr,
-                  key: const Key('noPaymentMethod'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: cs.onSurfaceVariant),
-                ),
-              ),
+        child: PayButtons(
+          buttons: [
             if (controller.canPayFree)
-              Expanded(
-                child: LuxeButton(
-                  key: const Key('placeFreeOrder'),
-                  label: 'Place free order'.tr,
-                  loading: isPlacing,
-                  onPressed: busy ? null : controller.placeFreeOrder,
-                ),
+              LuxeButton(
+                key: const Key('placeFreeOrder'),
+                label: 'Place free order'.tr,
+                loading: isPlacing,
+                onPressed: busy ? null : controller.placeFreeOrder,
               ),
-            if (controller.canPayCOD) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: LuxeButton(
-                  label: 'Cash on Delivery'.tr,
-                  style: LuxeButtonStyle.ghost,
-                  loading: isPlacing,
-                  onPressed: busy ? null : controller.placeCodOrder,
-                ),
+            if (controller.canPayCOD)
+              LuxeButton(
+                label: 'Cash on Delivery'.tr,
+                style: LuxeButtonStyle.ghost,
+                loading: isPlacing,
+                onPressed: busy ? null : controller.placeCodOrder,
               ),
-            ],
-            if (controller.canPayOnline) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: LuxeButton(
-                  label: (isPaying ? 'Processing...' : 'Pay Online').tr,
-                  icon: isPaying ? null : Icons.lock_outline_rounded,
-                  loading: isPaying,
-                  onPressed: busy ? null : paymentController.payWithStripe,
-                ),
+            if (controller.canPayOnline)
+              LuxeButton(
+                label: (isPaying ? 'Processing...' : 'Pay Online').tr,
+                icon: isPaying ? null : Icons.lock_outline_rounded,
+                loading: isPaying,
+                onPressed: busy ? null : paymentController.payWithStripe,
               ),
-            ],
-            if (controller.canSplitPay) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: LuxeButton(
-                  label: 'Split Payment'.tr,
-                  style: LuxeButtonStyle.ghost,
-                  loading: isPaying,
-                  onPressed: busy ? null : () => controller.placeSplitOrder(paymentController),
-                ),
+            if (controller.canSplitPay)
+              LuxeButton(
+                label: 'Split Payment'.tr,
+                style: LuxeButtonStyle.ghost,
+                loading: isPaying,
+                onPressed: busy ? null : () => controller.placeSplitOrder(paymentController),
               ),
-            ],
-            if (controller.canPayManualBankTransfer) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: LuxeButton(
-                  label: 'Bank Transfer'.tr,
-                  icon: Icons.account_balance_outlined,
-                  style: LuxeButtonStyle.ghost,
-                  onPressed: busy ? null : controller.goToManualBankTransfer,
-                ),
+            if (controller.canPayManualBankTransfer)
+              LuxeButton(
+                label: 'Bank Transfer'.tr,
+                icon: Icons.account_balance_outlined,
+                style: LuxeButtonStyle.ghost,
+                onPressed: busy ? null : controller.goToManualBankTransfer,
               ),
-            ],
           ],
         ),
       );

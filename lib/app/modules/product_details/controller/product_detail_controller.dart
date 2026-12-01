@@ -420,7 +420,7 @@ class ProductDetailController extends GetxController {
       CustomAppSnackbar.show(
         soundPath: AppSounds.successSound,
         title: 'Added to Cart',
-        message: '${p.name} (x$productQty.value)',
+        message: '${p.name} (x${productQty.value})',
       );
       ToastUtil.showToast('${p.name} added to cart');
       debugPrint(

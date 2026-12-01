@@ -81,6 +81,9 @@ void main() {
     test('PKR charge, USD display -> Approx. \$', () {
       expect(CheckoutMoney.approxLine(8026, 'PKR', 'USD', rates), '\$29.00');
     });
+    test('a PKR zone price in a USD checkout -> the server-rate approximation (not "Rs 280" beside \$ totals)', () {
+      expect(CheckoutFx.approx(280, 'PKR', 'USD', rates), 1.01);
+    });
     test('same currency or unknown rate -> nothing', () {
       expect(CheckoutMoney.approxLine(29, 'USD', 'USD', rates), isNull);
       expect(CheckoutMoney.approxLine(29, 'USD', 'PKR', const {}), isNull);

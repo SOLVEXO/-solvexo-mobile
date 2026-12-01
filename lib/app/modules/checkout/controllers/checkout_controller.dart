@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_fx.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/utils/money.dart';
@@ -155,6 +156,9 @@ class CheckoutController extends GetxController {
   /// `'cash_on_delivery'`, so this and the other two `canPay*` getters are
   /// mutually exclusive.
   bool get canSplitPay => _allowedPaymentMethods.contains('split');
+
+  /// How many payment buttons the bottom bar shows (it stacks them from 3).
+  int get paymentButtonCount => [canPayFree, canPayCOD, canPayOnline, canSplitPay, canPayManualBankTransfer].where((e) => e).length;
 
   /// The Pakistan "pay into the platform's own bank account, upload proof"
   /// alternative — a Stripe-equivalent (works for any digital/physical mix),
@@ -348,10 +352,23 @@ class CheckoutController extends GetxController {
     );
   }
 
+  /// A zone's price (PKR) in a picker row: as-is for a PKR checkout, otherwise
+  /// an "≈" figure in the checkout's currency from the server's display rates
+  /// (the exact fee comes back from the server once the zone is chosen).
+  String shippingOptionPrice(ShippingOption item) {
+    if (currency.value.toUpperCase() == 'PKR') return item.charges;
+    final rates = Get.isRegistered<CurrencyController>() ? Get.find<CurrencyController>().rates : <String, double>{};
+    final approx = CheckoutFx.approx(item.amount, 'PKR', currency.value, rates);
+    return approx == null ? item.charges : '≈ ${Money.format(approx, currency.value)}';
+  }
+
   Future<void> selectShippingOption(ShippingOption option) async {
     // Optimistic update — close sheet and reflect selection immediately
     selectedShipping.value = option;
-    shippingCost.value = option.amount;
+    // Zone prices are PKR. Show the amount at once only when the checkout is
+    // PKR too; otherwise keep the previous figure until the server answers
+    // with the fee in the checkout's own currency.
+    if (currency.value.toUpperCase() == 'PKR') shippingCost.value = option.amount;
     Get.back();
 
     if (_checkoutId.isEmpty) return;
@@ -493,7 +510,7 @@ class CheckoutController extends GetxController {
                           ],
                         ),
                       ),
-                      Text(item.charges, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(shippingOptionPrice(item), style: const TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 );
