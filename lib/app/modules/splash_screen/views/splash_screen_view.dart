@@ -157,7 +157,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                         child: Text(
                           'Knowledge · Beautifully Delivered'.tr.toUpperCase(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Luxe.goldLight, fontSize: 11, letterSpacing: 3.6, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: Luxe.goldLight, fontSize: 12, letterSpacing: 3.6, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),

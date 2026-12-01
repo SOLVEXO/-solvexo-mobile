@@ -346,7 +346,7 @@ class MemberPriceChips extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Member price'.tr, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: cs.onSurface)),
-                      Text('For Premium members'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                      Text('For Premium members'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),

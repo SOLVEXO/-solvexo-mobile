@@ -116,7 +116,7 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
                     child: Text(
                       'COURSE OUTLINE'.tr,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 1.6,
                         fontWeight: FontWeight.w600,
                         color: Luxe.goldDeep,
@@ -660,7 +660,7 @@ class _LessonTile extends GetView<CoursePlayerController> {
                                 .tr,
                           ].where((e) => e.isNotEmpty).join(' · '),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: cs.onSurfaceVariant,
                           ),
                         ),

@@ -67,7 +67,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 40,
-              getTitlesWidget: (value, meta) => Text(CurrencyFormatter.compact(value, currency), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+              getTitlesWidget: (value, meta) => Text(CurrencyFormatter.compact(value, currency), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -80,7 +80,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
                 if (i < 0 || i >= series.length) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(_dateLabel(series[i].date), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+                  child: Text(_dateLabel(series[i].date), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 );
               },
             ),

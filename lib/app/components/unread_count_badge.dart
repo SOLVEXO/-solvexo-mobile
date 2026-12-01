@@ -44,7 +44,7 @@ class UnreadCountBadge extends StatelessWidget {
               child: CustomText(
                 text: count > 9 ? '9+' : count.toString(),
                 color: AppColors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
                 height: 1,
                 fontFamily: AppTextStyles.monoFontFamily,

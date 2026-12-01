@@ -49,7 +49,7 @@ class NotificationTile extends StatelessWidget {
                         child: Text(notification.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: unread ? FontWeight.w600 : FontWeight.w600, color: cs.onSurface)),
                       ),
                       const SizedBox(width: 8),
-                      Text(_timeAgo(notification.createdAt), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                      Text(_timeAgo(notification.createdAt), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     ]),
                     const SizedBox(height: 4),
                     Text(notification.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),

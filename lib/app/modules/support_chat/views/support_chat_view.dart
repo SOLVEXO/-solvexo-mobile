@@ -237,7 +237,7 @@ class _Bubble extends StatelessWidget {
                   Padding(padding: const EdgeInsets.only(bottom: 3), child: LuxeBadge('Edudeen team'.tr, icon: Icons.verified_rounded)),
                 Text(entry.text, style: TextStyle(fontSize: 14, height: 1.4, color: fg)),
                 const SizedBox(height: 3),
-                Text(AppFormat.date('h:mm a', entry.at), style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.6))),
+                Text(AppFormat.date('h:mm a', entry.at), style: TextStyle(fontSize: 12, color: fg.withValues(alpha: 0.6))),
               ],
             ),
           ),

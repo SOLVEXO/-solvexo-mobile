@@ -94,7 +94,7 @@ class _ProductRow extends StatelessWidget {
                     color: const Color(0xFFE39B2D).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(BaseRadius.pill),
                   ),
-                  child: Text('Low performer', style: TextStyle(color: const Color(0xFFE39B2D), fontSize: 10, fontWeight: FontWeight.w700)),
+                  child: Text('Low performer', style: TextStyle(color: const Color(0xFFE39B2D), fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
             ],
           ),

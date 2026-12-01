@@ -40,7 +40,7 @@ class MessageBubble extends StatelessWidget {
               children: [
                 Text(
                   message.createdAt != null ? AppFormat.date('h:mm a', message.createdAt!.toLocal()) : '',
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
                 if (isMine) ...[
                   const SizedBox(width: 4),

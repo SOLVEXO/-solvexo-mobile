@@ -112,7 +112,7 @@ class _Group extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-            child: Text(header.tr.toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+            child: Text(header.tr.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
           ),
           LuxeSurface(
             child: Column(

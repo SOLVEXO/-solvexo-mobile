@@ -311,7 +311,7 @@ class _ProductRow extends StatelessWidget {
               children: [
                 Text(name, overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                 if (price != null)
-                  Text(StoreCurrency.format(price), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  Text(StoreCurrency.format(price), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               ],
             ),
           ),

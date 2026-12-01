@@ -419,13 +419,13 @@ class _CertificatePreview extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   img(s('signatureImageUrl'), 22),
-                  Text(s('signatureName') ?? 'Signer name', style: const TextStyle(fontSize: 10, color: Colors.black87)),
-                  Text(s('signatureTitle') ?? 'Title', style: const TextStyle(fontSize: 9, color: Colors.black54)),
+                  Text(s('signatureName') ?? 'Signer name', style: const TextStyle(fontSize: 12, color: Colors.black87)),
+                  Text(s('signatureTitle') ?? 'Title', style: const TextStyle(fontSize: 12, color: Colors.black54)),
                 ]),
               ),
               img(s('stampImageUrl'), 36),
               Expanded(
-                child: Text(s('issuerName') ?? 'Issuer', textAlign: TextAlign.end, style: const TextStyle(fontSize: 10, color: Colors.black87)),
+                child: Text(s('issuerName') ?? 'Issuer', textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: Colors.black87)),
               ),
             ]),
           ]),

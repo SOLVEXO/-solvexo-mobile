@@ -79,7 +79,7 @@ class ConversationTile extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: Luxe.gold, borderRadius: BorderRadius.circular(11)),
-                      child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Luxe.onGold)),
+                      child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.onGold)),
                     ),
                   ],
                 ],

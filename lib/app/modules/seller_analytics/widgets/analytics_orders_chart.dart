@@ -73,7 +73,7 @@ class AnalyticsOrdersChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 32,
-              getTitlesWidget: (value, meta) => Text(value.toStringAsFixed(0), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+              getTitlesWidget: (value, meta) => Text(value.toStringAsFixed(0), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -86,7 +86,7 @@ class AnalyticsOrdersChart extends StatelessWidget {
                 if (i < 0 || i >= series.length) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(_dateLabel(series[i].date), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+                  child: Text(_dateLabel(series[i].date), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 );
               },
             ),

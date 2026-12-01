@@ -192,7 +192,7 @@ class MapPickerScreen extends StatelessWidget {
                 children: [
                   Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2)))),
                   const SizedBox(height: 14),
-                  Text('Delivery location'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                  Text('Delivery location'.tr, style: const TextStyle(fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                   const SizedBox(height: 6),
                   Obx(
                     () => controller.isLoading.value

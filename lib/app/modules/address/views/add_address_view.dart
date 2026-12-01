@@ -179,7 +179,7 @@ class AddAddressView extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Obx(() => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(title.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .6, color: Luxe.goldDeep)),
+                    Text(title.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: Luxe.goldDeep)),
                     Text(value.value, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
                   ])),
             ),

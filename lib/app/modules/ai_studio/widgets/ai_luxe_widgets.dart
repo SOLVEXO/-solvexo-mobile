@@ -108,7 +108,7 @@ class AiEyebrow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Text(
       text.toUpperCase(),
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: cs.onSurfaceVariant),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: cs.onSurfaceVariant),
     );
   }
 }

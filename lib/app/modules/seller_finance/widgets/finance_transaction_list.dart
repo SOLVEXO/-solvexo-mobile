@@ -191,7 +191,7 @@ class _TransactionCard extends StatelessWidget {
               children: [
                 Text(tx.formattedAmount, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: tx.isCredit ? const Color(0xFF17A07A) : const Color(0xFFDE4560))),
                 const SizedBox(height: 3),
-                Text(tx.formattedBalanceAfter, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                Text(tx.formattedBalanceAfter, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ],
             ),
           ],
@@ -209,6 +209,6 @@ class _TypePill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: type.bgColor, borderRadius: BorderRadius.circular(99)),
-        child: Text(type.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: type.color)),
+        child: Text(type.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: type.color)),
       );
 }

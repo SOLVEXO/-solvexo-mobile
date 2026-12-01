@@ -50,7 +50,7 @@ class AiCreditsCard extends StatelessWidget {
           Row(
             children: [
               const Expanded(
-                child: Text('AI CREDITS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: Luxe.goldLight)),
+                child: Text('AI CREDITS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: Luxe.goldLight)),
               ),
               if (level == AiUsageLevel.high) const _MeterPill('Running low', Color(0xFFF2C46B)),
               if (level == AiUsageLevel.full) const _MeterPill('All used', Color(0xFFFFA3B1)),
@@ -121,7 +121,7 @@ class _MeterPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(99), border: Border.all(color: color.withValues(alpha: .5))),
-      child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .3)),
+      child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
     );
   }
 }

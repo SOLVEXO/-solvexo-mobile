@@ -227,7 +227,7 @@ class CheckoutView extends StatelessWidget {
                             if (items[i].sellerName?.isNotEmpty == true)
                               Row(
                                 children: [
-                                  Flexible(child: Text('${'by'.tr} ${items[i].sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
+                                  Flexible(child: Text('${'by'.tr} ${items[i].sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
                                   if (items[i].sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                                 ],
                               ),
@@ -252,7 +252,7 @@ class CheckoutView extends StatelessWidget {
                           if (items[i].hasMemberDiscount)
                             Text(
                               CheckoutMoney.line(items[i], controller.currency.value, original: true),
-                              style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
+                              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
                             ),
                           Text(
                             CheckoutMoney.line(items[i], controller.currency.value),
@@ -439,7 +439,7 @@ class CheckoutView extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text('Totals are always confirmed by the server.'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                child: Text('Totals are always confirmed by the server.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ),
             ],
           ),

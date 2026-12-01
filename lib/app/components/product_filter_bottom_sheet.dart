@@ -253,7 +253,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(title.tr.toUpperCase(),
-        style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep));
+        style: const TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep));
   }
 }
 
@@ -269,7 +269,7 @@ class _PriceTag extends StatelessWidget {
     return Column(
       crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(label.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+        Text(label.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
         Text(value, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
       ],
     );

@@ -133,7 +133,7 @@ class _TrendChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 32,
-              getTitlesWidget: (value, meta) => Text(value >= 1000 ? '${(value / 1000).toStringAsFixed(0)}k' : value.toStringAsFixed(0), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+              getTitlesWidget: (value, meta) => Text(value >= 1000 ? '${(value / 1000).toStringAsFixed(0)}k' : value.toStringAsFixed(0), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -147,7 +147,7 @@ class _TrendChart extends StatelessWidget {
                 final d = DateTime.tryParse(byDate[i].date);
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(d != null ? DateFormat('M/d').format(d) : byDate[i].date, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
+                  child: Text(d != null ? DateFormat('M/d').format(d) : byDate[i].date, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 );
               },
             ),
@@ -161,7 +161,7 @@ class _TrendChart extends StatelessWidget {
               final point = byDate[s.x.toInt()];
               return LineTooltipItem(
                 '${isImpressions ? 'Impressions' : 'Clicks'}: ${isImpressions ? point.impressions : point.clicks}',
-                TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 11, fontWeight: FontWeight.w600),
+                TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 12, fontWeight: FontWeight.w600),
               );
             }).toList(),
           ),

@@ -59,7 +59,7 @@ class SellerStoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Sold by'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                    Text('Sold by'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: cs.onSurface)),
                     if (product.sellerVerified) ...[
                       const SizedBox(height: 4),
