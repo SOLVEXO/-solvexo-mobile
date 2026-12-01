@@ -50,7 +50,7 @@ class AiStudioHubView extends GetView<AiStudioHubController> {
                               ? AiToolGridCard(
                                   meta: tools[j],
                                   costCredits: credits != null && credits.toolCosts.containsKey(tools[j].toolType) ? credits.toolCosts[tools[j].toolType] : null,
-                                  onTap: () => Get.toNamed(tools[j].route),
+                                  onTap: () => controller.openTool(tools[j].route),
                                 )
                               : const SizedBox.shrink(),
                         ),
