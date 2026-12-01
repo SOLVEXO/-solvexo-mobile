@@ -1,16 +1,15 @@
-import 'package:book_store_app/config/app_config.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/repositories/platform_plans_repository.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
+import 'package:book_store_app/config/app_config.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Shown whenever a generate call comes back `402 INSUFFICIENT_AI_CREDITS`.
 /// Reuses the existing platform add-on purchase flow (`extra_ai_credits`,
-/// 500 credits/unit) — no separate AI Studio payment path.
+/// 500 credits/unit) — no separate AI Studio payment path. With digital
+/// purchases off it only tells the seller what happened.
 class InsufficientCreditsSheet extends StatefulWidget {
   final String storeId;
   final int? required;
@@ -32,10 +31,8 @@ class InsufficientCreditsSheet extends StatefulWidget {
     int? balance,
     String? message,
   }) async {
-    final result = await Get.bottomSheet<bool>(
+    final result = await showSellerSheet<bool>(
       InsufficientCreditsSheet(storeId: storeId, required: required, balance: balance, message: message),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
     );
     return result ?? false;
   }
@@ -59,48 +56,22 @@ class _InsufficientCreditsSheetState extends State<InsufficientCreditsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.lg, BaseSpacing.md, BaseSpacing.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(text: '💳', fontSize: AppFontSize.veryLarge2),
-            SizedBox(height: BaseSpacing.sm),
-            CustomText(
-              text: 'Not enough AI credits',
-              color: AppColors.black2,
-              fontSize: AppFontSize.medium,
-              fontWeight: FontWeight.w700,
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(
-              text: widget.message ??
-                  (widget.required != null && widget.balance != null
-                      ? 'This generation costs ${widget.required} credits — you have ${widget.balance}.'
-                      : 'You need more AI credits to run this generation.'),
-              color: AppColors.gray600,
-              fontSize: AppFontSize.verySmall,
-            ),
-            SizedBox(height: BaseSpacing.lg),
-            if (AppFeatures.digitalPurchases) ...[
-              PrimaryButton(
-                label: 'Buy 500 credits',
-                isLoading: _purchasing,
-                onPressed: _buy,
-              ),
-              SizedBox(height: BaseSpacing.xs),
-              GhostButton(label: 'Cancel', onPressed: () => Get.back(result: false)),
-            ] else
-              PrimaryButton(label: 'OK', onPressed: () => Get.back(result: false)),
-          ],
-        ),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    final text = aiInsufficientText(required: widget.required, balance: widget.balance, message: widget.message);
+    return SellerSheetFrame(
+      title: 'Not enough AI credits',
+      children: [
+        const Center(child: AiToolIcon(Icons.bolt_rounded, size: 56)),
+        const SizedBox(height: 14),
+        Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 20),
+        if (AppFeatures.digitalPurchases) ...[
+          LuxeButton(label: 'Buy 500 credits', loading: _purchasing, onPressed: _buy),
+          const SizedBox(height: 10),
+          LuxeButton(label: 'Cancel', style: LuxeButtonStyle.ghost, onPressed: () => Get.back(result: false)),
+        ] else
+          LuxeButton(label: 'OK', onPressed: () => Get.back(result: false)),
+      ],
     );
   }
 }

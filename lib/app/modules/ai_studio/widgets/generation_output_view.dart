@@ -1,17 +1,18 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/toast_util.dart';
+import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/money.dart';
+import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Renders a generation's `output` map — switches on `toolType` since each
 /// tool has a different, known shape. Shared by the tool generate screens
-/// (fresh result) and the generation-detail screen (historical result).
+/// (fresh result), the generation-detail screen (historical result) and the
+/// buyer's free worksheet trial.
 class GenerationOutputView extends StatelessWidget {
   final String toolType;
   final Map<String, dynamic> output;
@@ -20,20 +21,32 @@ class GenerationOutputView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    switch (toolType) {
-      case 'listing_writer':
-        return _ListingWriterOutput(output: output);
-      case 'seo_booster':
-        return _SeoBoosterOutput(output: output);
-      case 'email_campaigns':
-        return _EmailCampaignOutput(output: output);
-      case 'worksheet_builder':
-        return _WorksheetOutput(output: output);
-      case 'price_optimizer':
-        return _PriceOptimizerOutput(output: output);
-      default:
-        return const SizedBox.shrink();
+    final body = switch (toolType) {
+      'listing_writer' => _ListingWriterOutput(output: output),
+      'seo_booster' => _SeoBoosterOutput(output: output),
+      'email_campaigns' => _EmailCampaignOutput(output: output),
+      'worksheet_builder' => _WorksheetOutput(output: output),
+      'price_optimizer' => _PriceOptimizerOutput(output: output),
+      'image_enhancer' => _ImageOutput(output: output),
+      _ => const SizedBox.shrink(),
+    };
+    // The API labels output it made without an AI provider (local sample).
+    if (output['isSample'] == true) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SellerNoteCard(
+            key: const Key('aiSampleNote'),
+            text: (output['sampleNotice'] as String?) ?? 'Sample output. AI is not configured on this server.',
+            icon: Icons.science_outlined,
+            tone: LuxeTone.blue,
+          ),
+          const SizedBox(height: 12),
+          body,
+        ],
+      );
     }
+    return body;
   }
 }
 
@@ -44,45 +57,104 @@ void _copy(String label, String text) {
   ToastUtil.showToast('$label copied');
 }
 
-class _FieldCard extends StatelessWidget {
+/// One labelled block of output with a Copy action (44 px target).
+class AiOutputCard extends StatelessWidget {
+  final String label;
+  final Widget child;
+  final String? copyText;
+
+  const AiOutputCard({super.key, required this.label, required this.child, this.copyText});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: LuxeSurface(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 6, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: AiEyebrow(label)),
+                  if (copyText != null && copyText!.isNotEmpty)
+                    Semantics(
+                      button: true,
+                      label: 'Copy $label',
+                      child: GestureDetector(
+                        key: Key('copy_$label'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _copy(label, copyText!),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: 44, minWidth: 44),
+                          child: Center(child: LuxeBadge('Copy', tone: LuxeTone.muted, icon: Icons.copy_rounded)),
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 44),
+                ],
+              ),
+              Padding(padding: const EdgeInsetsDirectional.only(end: 10), child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Text(text, style: TextStyle(fontSize: 14, height: 1.6, color: cs.onSurface));
+  }
+}
+
+class _TextCard extends StatelessWidget {
+  const _TextCard({required this.label, required this.value, this.copyable = true});
   final String label;
   final String value;
   final bool copyable;
 
-  const _FieldCard({required this.label, required this.value, this.copyable = true});
+  @override
+  Widget build(BuildContext context) {
+    // A field the model left empty is not shown.
+    if (value.trim().isEmpty) return const SizedBox.shrink();
+    return AiOutputCard(label: label, copyText: copyable ? value : null, child: _Body(value));
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill(this.text, {this.verified = false, this.estimate = false});
+  final String text;
+  final bool verified;
+  final bool estimate;
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: BaseSpacing.sm),
-      padding: EdgeInsets.all(BaseSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.white2,
-        borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
+        color: verified ? Luxe.gold.withValues(alpha: .16) : cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: verified ? Luxe.gold.withValues(alpha: .5) : cs.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: CustomText(
-                  text: label,
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (copyable)
-                GestureDetector(
-                  onTap: () => _copy(label, value),
-                  child: const Icon(Icons.copy_rounded, size: 16, color: AppColors.grey),
-                ),
-            ],
-          ),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(text: value, color: AppColors.black2, fontSize: AppFontSize.small2, height: 1.4),
+          Flexible(child: Text(text, style: TextStyle(fontSize: 13, color: cs.onSurface))),
+          if (estimate) ...[
+            const SizedBox(width: 5),
+            Icon(Icons.psychology_alt_outlined, size: 14, color: cs.onSurfaceVariant),
+          ],
         ],
       ),
     );
@@ -95,23 +167,9 @@ class _LowConfidenceBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: BaseSpacing.sm),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xs),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3CD),
-        borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF8A6D3B)),
-          SizedBox(width: BaseSpacing.xs),
-          Expanded(
-            child: CustomText(text: text, color: const Color(0xFF8A6D3B), fontSize: AppFontSize.tiny),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SellerNoteCard(text: text, icon: Icons.info_outline_rounded, tone: LuxeTone.warn),
     );
   }
 }
@@ -128,9 +186,14 @@ class _ListingWriterOutput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _FieldCard(label: 'Title', value: (output['title'] ?? '').toString()),
-        _FieldCard(label: 'Description', value: (output['description'] ?? '').toString()),
-        if (tags.isNotEmpty) _TagWrap(tags: tags),
+        _TextCard(label: 'Title', value: (output['title'] ?? '').toString()),
+        _TextCard(label: 'Description', value: (output['description'] ?? '').toString()),
+        if (tags.isNotEmpty)
+          AiOutputCard(
+            label: 'Tags',
+            copyText: tags.join(', '),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in tags) _Pill(t)]),
+          ),
       ],
     );
   }
@@ -144,59 +207,47 @@ class _SeoBoosterOutput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final tags = (output['optimizedTags'] as List? ?? []).cast<Map>();
     final lowConfidence = output['lowConfidence'] == true;
+    final names = tags.map((t) => (t['tag'] ?? '').toString()).where((t) => t.isNotEmpty).toList();
+    final hasEstimate = tags.any((t) => t['isVerifiedData'] != true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (lowConfidence) const _LowConfidenceBanner(text: 'No keyword research data was available — tags are general best-practice suggestions.'),
-        _FieldCard(label: 'Optimized Title', value: (output['optimizedTitle'] ?? '').toString()),
-        if (tags.isNotEmpty) ...[
-          CustomText(
-            text: 'Optimized Tags',
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w600,
-          ),
-          SizedBox(height: BaseSpacing.xs),
-          Wrap(
-            spacing: BaseSpacing.xs,
-            runSpacing: BaseSpacing.xs,
-            children: tags.map((t) {
-              final tag = (t['tag'] ?? '').toString();
-              final verified = t['isVerifiedData'] == true;
-              return Container(
-                padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 5),
-                decoration: BoxDecoration(
-                  color: verified ? AppColors.primaryColor.withOpacity(0.12) : AppColors.white2,
-                  borderRadius: BorderRadius.circular(BaseSpacing.sm),
-                  border: Border.all(
-                    color: verified ? AppColors.primaryColor.withOpacity(0.4) : AppColors.lightGrey2,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+        _TextCard(label: 'Optimized title', value: (output['optimizedTitle'] ?? '').toString()),
+        if (tags.isNotEmpty)
+          AiOutputCard(
+            label: 'Optimized tags',
+            copyText: names.join(', '),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    CustomText(text: tag, color: AppColors.black2, fontSize: AppFontSize.tiny),
-                    if (!verified) ...[
-                      SizedBox(width: 4),
-                      const Icon(Icons.psychology_alt_outlined, size: 11, color: AppColors.grey),
-                    ],
+                    for (final t in tags) _Pill((t['tag'] ?? '').toString(), verified: t['isVerifiedData'] == true, estimate: t['isVerifiedData'] != true),
                   ],
                 ),
-              );
-            }).toList(),
+                if (hasEstimate) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(Icons.psychology_alt_outlined, size: 14, color: cs.onSurfaceVariant),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text('AI estimate, not verified search-volume data', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
-          SizedBox(height: BaseSpacing.xs),
-          CustomText(
-            text: '🧠 = LLM estimate, not verified search-volume data',
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-          ),
-          SizedBox(height: BaseSpacing.sm),
-        ],
         if ((output['rankingNotes'] as String?)?.isNotEmpty == true)
-          _FieldCard(label: 'Ranking Notes', value: output['rankingNotes'].toString(), copyable: false),
+          _TextCard(label: 'Ranking notes', value: output['rankingNotes'].toString(), copyable: false),
       ],
     );
   }
@@ -213,9 +264,9 @@ class _EmailCampaignOutput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _FieldCard(label: 'Subject', value: (output['subject'] ?? '').toString()),
-        _FieldCard(label: 'Preview Text', value: (output['previewText'] ?? '').toString()),
-        _FieldCard(label: 'Body', value: (output['body'] ?? '').toString()),
+        _TextCard(label: 'Subject', value: (output['subject'] ?? '').toString()),
+        _TextCard(label: 'Preview text', value: (output['previewText'] ?? '').toString()),
+        _TextCard(label: 'Body', value: (output['body'] ?? '').toString()),
       ],
     );
   }
@@ -229,17 +280,17 @@ class _WorksheetOutput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final sections = (output['sections'] as List? ?? []).cast<Map>();
+    final title = (output['title'] ?? '').toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
-          text: (output['title'] ?? '').toString(),
-          color: AppColors.black2,
-          fontSize: AppFontSize.medium,
-          fontWeight: FontWeight.w700,
-        ),
-        SizedBox(height: BaseSpacing.sm),
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(title, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          ),
         for (int i = 0; i < sections.length; i++) _WorksheetSection(index: i + 1, section: sections[i]),
       ],
     );
@@ -253,33 +304,28 @@ class _WorksheetSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final questions = (section['questions'] as List? ?? []).cast<Map>();
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: BaseSpacing.sm),
-      padding: EdgeInsets.all(BaseSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.white2,
-        borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomText(
-            text: 'Section $index',
-            color: AppColors.primaryColor,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w700,
+    final instructions = (section['instructions'] ?? '').toString();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: LuxeSurface(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AiEyebrow('Section $index'),
+              if (instructions.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(instructions, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
+              ],
+              const SizedBox(height: 10),
+              for (int q = 0; q < questions.length; q++) _WorksheetQuestion(index: q + 1, question: questions[q]),
+            ],
           ),
-          SizedBox(height: BaseSpacing.xxs),
-          CustomText(
-            text: (section['instructions'] ?? '').toString(),
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-          ),
-          SizedBox(height: BaseSpacing.xs),
-          for (int q = 0; q < questions.length; q++) _WorksheetQuestion(index: q + 1, question: questions[q]),
-        ],
+        ),
       ),
     );
   }
@@ -292,38 +338,27 @@ class _WorksheetQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final choices = (question['choices'] as List? ?? []).map((e) => e.toString()).toList();
     final answer = question['answer']?.toString();
     return Padding(
-      padding: EdgeInsets.only(bottom: BaseSpacing.xs),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: '$index. ${(question['prompt'] ?? '').toString()}',
-            color: AppColors.black2,
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w600,
-          ),
+          Text('$index. ${(question['prompt'] ?? '').toString()}', style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: cs.onSurface)),
           if (choices.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: 12, top: 2),
+              padding: const EdgeInsetsDirectional.only(start: 14, top: 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: choices
-                    .map((c) => CustomText(text: '• $c', color: AppColors.gray600, fontSize: AppFontSize.tiny))
-                    .toList(),
+                children: [for (final c in choices) Text('• $c', style: TextStyle(fontSize: 13, height: 1.5, color: cs.onSurfaceVariant))],
               ),
             ),
           if (answer != null && answer.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: 12, top: 2),
-              child: CustomText(
-                text: 'Answer: $answer',
-                color: AppColors.secondryColor,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w600,
-              ),
+              padding: const EdgeInsetsDirectional.only(start: 14, top: 4),
+              child: Text('Answer: $answer', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF17A07A))),
             ),
         ],
       ),
@@ -339,6 +374,7 @@ class _PriceOptimizerOutput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final suggested = output['suggestedPrice'];
     final min = output['suggestedPriceMin'];
     final max = output['suggestedPriceMax'];
@@ -357,84 +393,66 @@ class _PriceOptimizerOutput extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (lowConfidence) const _LowConfidenceBanner(),
-        if (suggested != null) ...[
-          Center(
-            child: Column(
-              children: [
-                CustomText(
-                  text: money(suggested),
-                  color: AppColors.primaryColor,
-                  fontSize: AppFontSize.veryLarge3,
-                  fontWeight: FontWeight.w800,
+        if (suggested != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: LuxeSurface(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AiEyebrow('Suggested price'),
+                    const SizedBox(height: 8),
+                    Text(money(suggested), key: const Key('aiSuggestedPrice'), style: TextStyle(fontFamily: Luxe.serif, fontSize: 36, height: 1.1, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    if (min != null && max != null) ...[
+                      const SizedBox(height: 8),
+                      Text('Range: ${money(min)} – ${money(max)}', style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+                    ],
+                  ],
                 ),
-                if (min != null && max != null)
-                  CustomText(
-                    text: 'Range: ${money(min)} – ${money(max)}',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                  ),
-              ],
+              ),
             ),
           ),
-          SizedBox(height: BaseSpacing.sm),
-        ],
-        CustomText(
-          text: 'Based on $sampleSize comparable listing${sampleSize == 1 ? '' : 's'} on this marketplace',
-          color: AppColors.gray600,
-          fontSize: AppFontSize.tiny,
-        ),
-        SizedBox(height: BaseSpacing.sm),
+        if (sampleSize != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Based on $sampleSize comparable listing${sampleSize == 1 ? '' : 's'} on this marketplace',
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            ),
+          ),
         if ((output['explanation'] as String?)?.isNotEmpty == true)
-          _FieldCard(label: 'Explanation', value: output['explanation'].toString(), copyable: false),
+          _TextCard(label: 'Why', value: output['explanation'].toString(), copyable: false),
         if (externalNote != null && externalNote.isNotEmpty)
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(BaseSpacing.sm),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              border: Border.all(color: AppColors.lightGrey2),
-              borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
-            ),
-            child: CustomText(
-              text: externalNote,
-              color: AppColors.gray600,
-              fontSize: AppFontSize.tiny,
-              fontStyle: FontStyle.italic,
-            ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SellerNoteCard(text: externalNote, icon: Icons.public_rounded, tone: LuxeTone.blue),
           ),
       ],
     );
   }
 }
 
-// ── shared tag wrap (Listing Writer) ─────────────────────────────────────────
+// ── Image Enhancer ───────────────────────────────────────────────────────────
 
-class _TagWrap extends StatelessWidget {
-  final List<String> tags;
-  const _TagWrap({required this.tags});
+class _ImageOutput extends StatelessWidget {
+  final Map<String, dynamic> output;
+  const _ImageOutput({required this.output});
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: BaseSpacing.xs,
-      runSpacing: BaseSpacing.xs,
-      children: tags
-          .map(
-            (t) => Container(
-              padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppColors.white2,
-                borderRadius: BorderRadius.circular(BaseSpacing.sm),
-              ),
-              child: CustomText(
-                text: t,
-                color: AppColors.black2,
-                fontSize: AppFontSize.tiny,
-                fontFamily: AppTextStyles.monoFontFamily,
-              ),
-            ),
-          )
-          .toList(),
+    final note = output['note'] as String?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AiBeforeAfter(beforeUrl: output['originalImageUrl'] as String?, afterUrl: output['enhancedImageUrl'] as String?),
+        if (note != null && note.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SellerNoteCard(text: note, icon: Icons.info_outline_rounded),
+        ],
+      ],
     );
   }
 }

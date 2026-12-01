@@ -16,6 +16,9 @@ class AiStudioHubController extends GetxController {
   final RxBool isBuyingCredits = false.obs;
   final Rx<AiCreditsOverviewModel?> credits = Rx<AiCreditsOverviewModel?>(null);
 
+  /// True when the credits call failed (the hub shows an error card + Retry).
+  final RxBool loadFailed = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -26,6 +29,7 @@ class AiStudioHubController extends GetxController {
     storeId = await AppPreferences.getStoreId() ?? '';
     if (storeId.isEmpty) {
       debugPrint('⚠️ AiStudioHubController: no storeId in prefs');
+      loadFailed.value = true;
       isLoading.value = false;
       return;
     }
@@ -36,6 +40,7 @@ class AiStudioHubController extends GetxController {
   Future<void> refresh() async {
     isLoading.value = true;
     credits.value = await _repo.getCredits(storeId);
+    loadFailed.value = credits.value == null;
     isLoading.value = false;
   }
 

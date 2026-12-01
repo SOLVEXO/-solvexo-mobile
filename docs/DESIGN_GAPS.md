@@ -47,5 +47,17 @@ can tell a screen-only task from one that needs API work.
 | Seller notifications list | s-notifs | The bell opens the shared notifications list (the buyer screen). There is no separate seller list. | Yes (notifications API). | post-release |
 | Course builder: certificate signature drawing | s-course | Upload only (signature, stamp, watermark images). No drawing pad. | Images must be uploaded through Edudeen. | post-release |
 | Activity log: per-category colours | s-activity | All categories use the theme colour; security alerts use the error colour. | n/a | by design |
+| AI Studio: per-card "Use" next to each output card | ai-detail, ai-listing, ai-seo | One "Use This" per generation (marks it accepted, optionally applies it to the product). Copy is per card. | `accept` takes `edits` for text, not per field. | post-release |
+| AI Studio: Regenerate on the generation detail | ai-detail | Only on the tool screens (right after generating). | Yes: every generate route takes `regenerateFromId`. | post-release (screen-only) |
+| AI Studio: product card with cover at the top of Listing / Price / SEO | ai-listing, ai-price, ai-seo | A product picker by name (optional on Listing, needed on Price / SEO from a product). | n/a | post-release |
+| AI Studio: price range bar with "You: Rs X" marker | ai-price | Suggested price, range and sample size as numbers. The answer carries no current price and the device does not work out money. | Not in the answer. | post-release (needs API) |
+| AI Studio: Worksheet class / subject pickers, difficulty, preview, PDF, "Save as draft product" | ai-worksheet | Free-text subject, grade, topics, question count, answer key switch. No difficulty, PDF or draft product. | The DTO has no difficulty; no file endpoint found. | post-release (needs API) |
+| AI Studio: SEO meta title and meta description | ai-seo | Optimized title, tags and ranking notes (what the API returns). | The API returns title, tags, notes. | post-release (needs API) |
+| AI Studio: Email audience chips, Edit, "Send to N people" | ai-email | Draft only: goal, tone, featured products. | No send endpoint in `ai-studio`. | post-release (needs API) |
+| AI Studio: Image enhancer runs in the background and notifies when ready | ai-image | The app polls every 2 s while the screen is open. If the seller leaves, the result is saved in History when it finishes; there is no notification. | The API sends none. | post-release (needs API) |
+| AI Studio: next reset date on the credits card | ai-hub | "Last reset 1 Dec" (the server sends `lastResetAt` only). | No next-reset field. | post-release (needs API) |
+| AI Studio: History status filter (done / failed / running) | ai-history | Tool filter chips only. | `generations` has no status filter. | post-release (needs API) |
+| AI Studio: plan-locked and AI-off known up front | ai-hub | Reactive: the tool screen shows the locked / AI-off card after the server answers 403. Asking first would add an API call. SEO Booster is not plan-gated by the API's generate route, so SEO shows no locked card in practice. | Entitlements summary and the AI feature map exist. | post-release |
+| AI Studio: the hub credits are not refreshed when you come back from a tool | ai-hub | Shown from the load when the hub opened (pull to refresh updates). Fixing it adds an API call on return. | n/a | post-release (behaviour change) |
 
 Everything listed here keeps its current behaviour; nothing was removed.

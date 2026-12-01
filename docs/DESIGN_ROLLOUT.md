@@ -85,14 +85,14 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 ## AI Studio (English only)
 | HTML id | Flutter module | Status |
 |---|---|---|
-| ai-hub | `ai_studio` hub (`AiStudioHubView`) | TODO |
-| ai-history, ai-detail | `AiStudioHistoryView`, `AiGenerationDetailView` | TODO |
-| ai-listing | `ListingWriterView` | TODO |
-| ai-price | `PriceOptimizerView` | TODO |
-| ai-worksheet | `WorksheetBuilderView` | TODO |
-| ai-seo | `SeoBoosterView` | TODO |
-| ai-email | `EmailCampaignView` | TODO |
-| ai-image | `ImageEnhancerView` | TODO |
+| ai-hub | `ai_studio` hub (`AiStudioHubView`) | DONE (session 10: EN 1.0/1.3; credits card from the server with amber meter at 80% and red at 100% checked live, tool tiles with server costs, history icon, error card + Retry live, loading skeleton; Buy more credits hidden while digital purchases are off; no next-reset date, the server sends only the last reset) |
+| ai-history, ai-detail | `AiStudioHistoryView`, `AiGenerationDetailView` | DONE (session 10: EN 1.0/1.3; tool filter chips, Done / Failed / Running, paging, empty (filtered), error + Retry, loading; detail with input rows, output cards with Copy, Use This, image before/after (was blank); no Regenerate on the detail and no status filter: see DESIGN_GAPS) |
+| ai-listing | `ListingWriterView` | DONE (session 10: form, skeleton, result, error + Retry, AI off, insufficient credits checked live against the local API + mock provider) |
+| ai-price | `PriceOptimizerView` | DONE (session 10: advisory note, server figures only, no range bar: see DESIGN_GAPS) |
+| ai-worksheet | `WorksheetBuilderView` | DONE (session 10: same form and behaviour; the buyer trial shares the output cards and was not otherwise changed) |
+| ai-seo | `SeoBoosterView` | DONE (session 10: plan-locked card in code and tests; the API has no plan check on SEO generate, so it cannot be triggered live: see DESIGN_GAPS) |
+| ai-email | `EmailCampaignView` | DONE (session 10: plan-locked card checked live on the free-plan seller; draft only, no audience or send: see DESIGN_GAPS) |
+| ai-image | `ImageEnhancerView` | DONE (session 10: photo drop zone, before/after, running / done / failed; the live enhance is refused locally because upload URLs are 127.0.0.1, so running and done were checked on seeded History; no notification when ready: see DESIGN_GAPS) |
 
 ## Shared / buyer rows added with the 88-screen prototype
 | HTML id | Flutter module | Status |

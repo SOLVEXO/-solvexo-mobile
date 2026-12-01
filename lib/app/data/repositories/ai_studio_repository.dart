@@ -37,7 +37,7 @@ class AiStudioRepository {
     }
   }
 
-  Future<({List<AiGenerationModel> items, int total})> getGenerations(
+  Future<({List<AiGenerationModel> items, int total, bool failed})> getGenerations(
     String storeId, {
     String? toolType,
     String? sessionId,
@@ -62,15 +62,16 @@ class AiStudioRepository {
               .map((e) => AiGenerationModel.fromJson(e as Map<String, dynamic>))
               .toList(),
           total: (data['total'] as num?)?.toInt() ?? 0,
+          failed: false,
         );
       }
-      return (items: <AiGenerationModel>[], total: 0);
+      return (items: <AiGenerationModel>[], total: 0, failed: true);
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
-      return (items: <AiGenerationModel>[], total: 0);
+      return (items: <AiGenerationModel>[], total: 0, failed: true);
     } catch (e) {
       debugPrint('❌ getGenerations error: $e');
-      return (items: <AiGenerationModel>[], total: 0);
+      return (items: <AiGenerationModel>[], total: 0, failed: true);
     }
   }
 
@@ -303,13 +304,38 @@ class AiStudioRepository {
       }
 
       final retryable = status == 503 || innerData?['retryable'] == true;
-      // Insufficient-credits already has its own dedicated UI — everything
-      // else still shows the generic toast so failures are never silent.
-      DioExceptionHandler.handleDioException(e);
-      return AiGenerateOutcome(retryable: retryable, message: message);
+      // The two 403s have their own cards on the tool screens (AI switched
+      // off by Edudeen / feature not in the plan).
+      if (status == 403 && errorCode == 'AI_FEATURE_DISABLED') {
+        return AiGenerateOutcome(aiDisabled: true, message: message);
+      }
+      if (status == 403 && (message ?? '').toLowerCase().contains('not included in your current')) {
+        return AiGenerateOutcome(planLocked: true, message: message);
+      }
+
+      // Every other failure is shown on the tool screen as an error card with
+      // Retry, so no toast here.
+      DioExceptionHandler.handleDioException(e, showToast: false);
+      return AiGenerateOutcome(
+        retryable: retryable,
+        message: message ?? _fallbackMessage(e),
+      );
     } catch (e) {
       debugPrint('❌ AI Studio generate error: $e');
       return const AiGenerateOutcome(message: 'Something went wrong. Please try again.');
+    }
+  }
+
+  static String _fallbackMessage(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.sendTimeout:
+        return 'The request timed out. Please try again.';
+      case DioExceptionType.connectionError:
+        return 'No connection. Check your internet and try again.';
+      default:
+        return 'Something went wrong. Please try again.';
     }
   }
 }

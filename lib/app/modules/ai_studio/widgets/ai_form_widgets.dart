@@ -1,46 +1,20 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 
-/// "Accepted" pill shown in place of the "Use This" button once a generation
-/// has been accepted — shared by every tool's result section.
-class AiAcceptedBadge extends StatelessWidget {
-  const AiAcceptedBadge({super.key});
+// Form controls shared by the AI Studio tool screens (Luxe styling).
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.secondryColor.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.check_circle, color: AppColors.secondryColor, size: 18),
-          SizedBox(width: BaseSpacing.xxs),
-          CustomText(text: 'Accepted', color: AppColors.secondryColor, fontWeight: FontWeight.w600, fontSize: AppFontSize.verySmall),
-        ],
-      ),
-    );
-  }
-}
-
-/// A field label above any form control — consistent spacing/typography
-/// across every AI Studio tool form.
+/// A field label above any form control.
 class AiFieldLabel extends StatelessWidget {
   final String text;
   const AiFieldLabel(this.text, {super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.only(bottom: BaseSpacing.xs),
-      child: CustomText(text: text, color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface)),
     );
   }
 }
@@ -64,35 +38,19 @@ class ChoiceChipGroup<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: BaseSpacing.xs,
-      runSpacing: BaseSpacing.xs,
-      children: options.map((option) {
-        final isSelected = option == selected;
-        return GestureDetector(
-          onTap: () => onSelected(option),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xs),
-            decoration: BoxDecoration(
-              color: isSelected ? AppColors.primaryColor : AppColors.white,
-              borderRadius: BorderRadius.circular(BaseSpacing.lg),
-              border: Border.all(color: isSelected ? AppColors.primaryColor : AppColors.lightGrey2),
-            ),
-            child: CustomText(
-              text: labelBuilder(option),
-              color: isSelected ? AppColors.white : AppColors.black2,
-              fontSize: AppFontSize.verySmall,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
-      }).toList(),
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final option in options)
+          LuxeChip(label: labelBuilder(option), selected: option == selected, onTap: () => onSelected(option)),
+      ],
     );
   }
 }
 
-/// Tappable "picker" field that looks like a text field but opens a bottom
-/// sheet ([SimplePickerSheet]) — used for the optional product/category
-/// pickers on the AI Studio tool forms.
+/// Tappable "picker" field that opens a bottom sheet ([SimplePickerSheet]) —
+/// used for the optional product/category pickers on the tool forms. A chosen
+/// value can be cleared when [onClear] is given.
 class AiPickerTile extends StatelessWidget {
   final String placeholder;
   final String? value;
@@ -103,36 +61,21 @@ class AiPickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(BaseSpacing.lg),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md, vertical: BaseSpacing.sm + 2),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseSpacing.lg),
-          border: Border.all(color: AppColors.primaryColor.withOpacity(0.55)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: CustomText(
-                text: value ?? placeholder,
-                color: value != null ? AppColors.black2 : AppColors.grey,
-                fontSize: AppFontSize.verySmall,
-              ),
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(child: SellerPickerField(text: value ?? '', placeholder: placeholder, onTap: onTap)),
+        if (value != null && onClear != null)
+          Semantics(
+            button: true,
+            label: 'Clear selection',
+            child: GestureDetector(
+              onTap: onClear,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(width: 44, height: 44, child: Icon(Icons.close_rounded, size: 20, color: cs.onSurfaceVariant)),
             ),
-            if (value != null && onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: const Icon(Icons.close_rounded, size: 18, color: AppColors.grey),
-              )
-            else
-              const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.grey),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }
