@@ -13,9 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
-Widget _host(Widget c, {double scale = 1.0}) => GetMaterialApp(
+Widget _host(Widget c, {double scale = 1.0, double width = 390}) => GetMaterialApp(
       home: MediaQuery(
-        data: MediaQueryData(size: const Size(390, 844), textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(size: Size(width, 844), textScaler: TextScaler.linear(scale)),
         child: Scaffold(body: SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(16), child: c))),
       ),
     );
@@ -304,10 +304,10 @@ void main() {
       'image_enhancer': {'originalImageUrl': null, 'enhancedImageUrl': null, 'note': 'Enhanced.'},
     };
 
-    for (final scale in [1.0, 1.3]) {
+    for (final (width, scale) in [for (final w in [390.0, 360.0]) for (final sc in [1.0, 1.3]) (w, sc)]) {
       for (final e in outputs.entries) {
-        testWidgets('${e.key} renders without overflow (scale $scale)', (t) async {
-          await t.pumpWidget(_host(GenerationOutputView(toolType: e.key, output: e.value), scale: scale));
+        testWidgets('${e.key} renders without overflow (${width.toInt()} px, scale $scale)', (t) async {
+          await t.pumpWidget(_host(GenerationOutputView(toolType: e.key, output: e.value), scale: scale, width: width));
           expect(t.takeException(), isNull);
           expect(find.byType(GenerationOutputView), findsOneWidget);
         });
