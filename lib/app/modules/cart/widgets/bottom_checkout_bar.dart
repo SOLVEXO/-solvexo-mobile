@@ -51,7 +51,7 @@ class BottomCheckoutBar extends StatelessWidget {
                       Text(
                         // Server total: already in its display currency, shown as-is.
                         // Estimate: unit prices in their own currency, converted for display.
-                        _subtotal.isServer
+                        (_subtotal.isServer || _subtotal.currency != null)
                             ? Money.format(_subtotal.amount, _subtotal.currency)
                             : currencyController.format(_subtotal.amount, controller.selectedCurrency),
                         style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface),

@@ -1,7 +1,9 @@
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/cart/controllers/cart_controller.dart';
 import 'package:book_store_app/app/modules/cart/models/cart_response_model.dart';
+import 'package:book_store_app/app/modules/cart/utils/cart_subtotal.dart';
 import 'package:book_store_app/app/modules/cart/widgets/inc_dicr_quantity_widget.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -81,7 +83,8 @@ class CartItemWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Obx(() => Text(
-                      currencyController.format(item.actualPrice, item.currency),
+                      CartSubtotal.lineText(item, controller.backendCart.value?.displayCurrency, Money.format) ??
+                          currencyController.format(item.actualPrice, item.currency),
                       style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface),
                     )),
                 const SizedBox(height: 8),

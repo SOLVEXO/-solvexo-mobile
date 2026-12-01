@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/modules/checkout/utils/checkout_fx.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/app/components/shimmer/trip_shimmer.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -83,6 +85,10 @@ class CheckoutController extends GetxController {
   /// create-checkout response.
   final RxString currency = 'PKR'.obs;
 
+  /// The rates the server froze on this checkout (for display conversion of
+  /// lines priced in another currency).
+  List<FxRate> fx = const [];
+
   // Allowed payment methods from the create-checkout API response
   final RxList<String> _allowedPaymentMethods = <String>[].obs;
 
@@ -159,7 +165,7 @@ class CheckoutController extends GetxController {
   /// The amount collected in cash by the courier on delivery — the physical
   /// portion of a split-pay order plus shipping (digital items are always
   /// prepaid online, never COD).
-  double get codAmountDue => physicalSubtotal.value + shippingCost.value;
+  double get codAmountDue => inCheckoutCurrency(physicalSubtotal.value) + shippingCost.value;
 
   /// True when every item is digital — drives hiding the address/shipping
   /// sections (backend already excludes shipping for digital-only checkouts).
@@ -182,6 +188,7 @@ class CheckoutController extends GetxController {
       _checkoutId = response.checkout.id;
       _checkoutZoneId = response.checkout.shippingZoneId;
       currency.value = response.checkout.currency;
+      fx = response.checkout.fxSnapshots;
       orderItems.assignAll(
         response.checkout.items.map((e) => e.toCheckoutItem()).toList(),
       );
@@ -311,7 +318,7 @@ class CheckoutController extends GetxController {
           Text('Your cart has both digital and physical items'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Text(
-            "${'You\'ll pay'.tr} ${Money.format(digitalSubtotal.value, currency.value)} ${'now online for the digital items.'.tr} "
+            "${'You\'ll pay'.tr} ${Money.format(inCheckoutCurrency(digitalSubtotal.value), currency.value)} ${'now online for the digital items.'.tr} "
             "${Money.format(codAmountDue, currency.value)} ${'will be collected in cash when your physical order is delivered.'.tr}",
             style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant),
           ),
@@ -545,8 +552,13 @@ class CheckoutController extends GetxController {
     return totalDiscount;
   }
 
-  double get subtotal =>
-      orderItems.fold(0, (sum, e) => sum + e.price * e.quantity);
+  /// Sum of the lines in the checkout's currency (a line priced in another
+  /// currency is expressed with the server's frozen rates).
+  double get subtotal => orderItems.fold(0, (sum, e) => sum + CheckoutFx.convert(e.price * e.quantity, e.currency, currency.value, fx));
+
+  /// Split-payment amounts arrive in the lines' own currency; shown in the
+  /// checkout's currency like everything else on the screen.
+  double inCheckoutCurrency(double amount) => CheckoutFx.convert(amount, CheckoutMoney.sharedLineCurrency(orderItems), currency.value, fx);
 
   double get total {
     final calculatedTotal = subtotal + shippingCost.value - discount;

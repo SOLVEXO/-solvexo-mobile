@@ -190,6 +190,7 @@ class AppTranslations extends Translations {
     'Sub Total': 'ذیلی کل',
     'Calculated at checkout': 'چیک آؤٹ پر طے ہوگا',
     'Totals are always confirmed by the server.': 'کل رقم ہمیشہ سرور سے تصدیق ہوتی ہے۔',
+    'Approx. @s in your currency': 'تقریباً @s آپ کی کرنسی میں',
     'All': 'سب',
     'Checkout': 'چیک آؤٹ',
     'Creating checkout…': 'چیک آؤٹ بن رہا ہے…',

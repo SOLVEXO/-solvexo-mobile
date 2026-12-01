@@ -1,0 +1,86 @@
+{
+ "message": "Unified cart fetched successfully",
+ "data": {
+  "displayCurrency": "USD",
+  "conversionAvailable": true,
+  "items": [
+   {
+    "productId": "p",
+    "productVariantId": "vFr",
+    "name": "Fractions Worksheet (paid)",
+    "sellerName": "Edudeen Test Store",
+    "sellerVerified": true,
+    "image": [],
+    "options": [],
+    "currency": "USD",
+    "type": "digital",
+    "deliveryFormat": "download",
+    "unitPrice": 5,
+    "quantity": 1,
+    "itemTotal": 5,
+    "onCampaign": false,
+    "holidayBlocked": false,
+    "holidayText": null,
+    "storeId": "s",
+    "store": {
+     "storeId": "s",
+     "name": "Edudeen Test Store",
+     "slug": "edudeen-test-store",
+     "logo": null,
+     "isActive": true,
+     "holiday": null
+    },
+    "displayUnitPrice": 5,
+    "displayItemTotal": 5
+   },
+   {
+    "productId": "p",
+    "productVariantId": "vGe",
+    "name": "Geometry Set (physical)",
+    "sellerName": "Edudeen Test Store",
+    "sellerVerified": true,
+    "image": [],
+    "options": [
+     {
+      "name": "Colour",
+      "value": "Blue"
+     }
+    ],
+    "currency": "USD",
+    "type": "physical",
+    "deliveryFormat": "download",
+    "unitPrice": 12,
+    "quantity": 2,
+    "itemTotal": 24,
+    "onCampaign": false,
+    "holidayBlocked": false,
+    "holidayText": null,
+    "storeId": "s",
+    "store": {
+     "storeId": "s",
+     "name": "Edudeen Test Store",
+     "slug": "edudeen-test-store",
+     "logo": null,
+     "isActive": true,
+     "holiday": null
+    },
+    "displayUnitPrice": 12,
+    "displayItemTotal": 24
+   }
+  ],
+  "stores": [
+   {
+    "storeId": "s",
+    "name": "Edudeen Test Store",
+    "slug": "edudeen-test-store",
+    "logo": null,
+    "isActive": true,
+    "holiday": null,
+    "totalItems": 3,
+    "subtotal": 29
+   }
+  ],
+  "totalItems": 3,
+  "grandTotal": 29
+ }
+}

@@ -121,6 +121,10 @@ class CartItem {
   // time — checkout re-derives the authoritative currency server-side.
   final String? currency;
 
+  /// Server-converted unit price in the cart's `displayCurrency` (unified
+  /// cart only). Shown as-is: the device never converts a cart line.
+  final double? displayPrice;
+
   // UI only
   bool isSelected;
 
@@ -136,6 +140,7 @@ class CartItem {
     this.productType = 'physical',
     this.options = const [],
     this.currency,
+    this.displayPrice,
     this.isSelected = true,
     this.storeId,
   });
@@ -182,6 +187,7 @@ class CartItem {
             .map((o) => VariantOption.fromJson(o as Map<String, dynamic>))
             .toList(),
         currency: json['currency'] as String?,
+        displayPrice: (json['displayUnitPrice'] as num?)?.toDouble(),
         isSelected: true,
         storeId: (json['storeId'] ?? (json['store'] is Map ? json['store']['storeId'] : null)) as String?,
       );
@@ -253,6 +259,7 @@ class CartItem {
     String? productType,
     List<VariantOption>? options,
     String? currency,
+    double? displayPrice,
     bool? isSelected,
     String? storeId,
   }) => CartItem(
@@ -267,6 +274,7 @@ class CartItem {
     productType: productType ?? this.productType,
     options: options ?? this.options,
     currency: currency ?? this.currency,
+    displayPrice: displayPrice ?? this.displayPrice,
     isSelected: isSelected ?? this.isSelected,
     storeId: storeId ?? this.storeId,
   );

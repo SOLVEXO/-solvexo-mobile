@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
@@ -251,11 +252,11 @@ class CheckoutView extends StatelessWidget {
                         children: [
                           if (items[i].hasMemberDiscount)
                             Text(
-                              CheckoutMoney.line(items[i], controller.currency.value, original: true),
+                              CheckoutMoney.line(items[i], controller.currency.value, original: true, fx: controller.fx),
                               style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
                             ),
                           Text(
-                            CheckoutMoney.line(items[i], controller.currency.value),
+                            CheckoutMoney.line(items[i], controller.currency.value, fx: controller.fx),
                             style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface),
                           ),
                         ],
@@ -408,14 +409,15 @@ class CheckoutView extends StatelessWidget {
                 _summaryRow("Discount (${controller.appliedCouponCode.value})", controller.couponDiscountUSD.value, negative: true),
               Divider(color: cs.outlineVariant),
               _summaryRow("Total", controller.total, bold: true),
+              _approxLine(),
               // Mixed cart — "Split Payment" charges only the digital items
               // online now and collects the physical items in cash on delivery.
               // These two amounts are in the lines' own currency; shown only when
               // every line shares one (otherwise the currency would be a guess).
               if (controller.canSplitPay && CheckoutMoney.sharedLineCurrency(controller.orderItems) != null) ...[
                 const SizedBox(height: 4),
-                _summaryRow("If Split Payment — Online now", controller.digitalSubtotal.value, currency: CheckoutMoney.sharedLineCurrency(controller.orderItems)),
-                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue, currency: CheckoutMoney.sharedLineCurrency(controller.orderItems)),
+                _summaryRow("If Split Payment — Online now", controller.inCheckoutCurrency(controller.digitalSubtotal.value)),
+                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue),
               ],
               // Member savings are already baked into the item prices above —
               // a "you saved" note, not another deduction.
@@ -449,6 +451,23 @@ class CheckoutView extends StatelessWidget {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /// "Approx. Rs X in your currency" when the buyer's display currency is not
+  /// the currency this order is charged in. Display rates are the server's.
+  Widget _approxLine() {
+    return Builder(builder: (context) {
+      final cs = Theme.of(context).colorScheme;
+      final display = Get.isRegistered<CurrencyController>() ? Get.find<CurrencyController>() : null;
+      final text = display == null
+          ? null
+          : CheckoutMoney.approxLine(controller.total, controller.currency.value, display.selectedCurrency.value, display.rates);
+      if (text == null) return const SizedBox.shrink();
+      return Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Text('Approx. @s in your currency'.trParams({'s': text}), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+      );
+    });
+  }
 
   Widget _section({required String title, required Widget child}) {
     return Builder(builder: (context) {

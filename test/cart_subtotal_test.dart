@@ -39,7 +39,10 @@ void main() {
     final zero = CartResponseModel(userId: 'u', items: c.items, totalItems: 3, totalPrice: 0, displayCurrency: 'USD');
     final r = CartSubtotal.resolve(server: zero, screenItems: c.items.map((e) => e.copyWith(isSelected: true)).toList(), estimated: 960);
     expect(r.isServer, isFalse);
-    expect(r.amount, 960);
+    // The estimate now sums the server's display-currency line prices, so it
+    // is in the same currency as the lines on screen (not the device sum 960).
+    expect(r.currency, 'USD');
+    expect(r.amount, closeTo(3.48, 0.01));
   });
 
   test('guest / no server cart -> estimated', () {

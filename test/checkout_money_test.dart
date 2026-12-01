@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/app/modules/checkout/models/checkout_item_model.dart';
 import 'package:book_store_app/app/modules/checkout/models/create_checkout_response.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_fx.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +25,7 @@ void main() {
     expect(Money.format(12.5, 'USD'), '\$12.50');
   });
 
-  test('real checkout: the line shows in ITS currency, the summary in the checkout currency', () {
+  test('real checkout: one currency on the screen (the PKR line is shown in the USD checkout currency)', () {
     final data = _fixture();
     final checkout = data['checkout'] as Map<String, dynamic>;
     final item = CheckoutItem.fromJson(Map<String, dynamic>.from((checkout['items'] as List).first as Map));
@@ -32,7 +33,8 @@ void main() {
 
     expect(currency, 'USD');
     expect(item.currency, 'PKR');
-    expect(CheckoutMoney.line(item, currency), 'Rs 320'); // not "$320.00"
+    final fx = FxRate.parseList(checkout['fxSnapshots']);
+    expect(CheckoutMoney.line(item, currency, fx: fx), '\$1.16'); // the server's own subtotal, not "Rs 320" beside a "\$" total
     expect(CheckoutMoney.summary((data['summary'] as Map)['totalAmount'] as num, currency), startsWith('\$'));
     expect(CheckoutMoney.sharedLineCurrency([item]), 'PKR');
   });
@@ -42,7 +44,8 @@ void main() {
     final item = r.checkout.items.first.toCheckoutItem();
     expect(r.checkout.currency, 'USD');
     expect(item.currency, 'PKR');
-    expect(CheckoutMoney.line(item, r.checkout.currency), 'Rs 320');
+    expect(CheckoutMoney.line(item, r.checkout.currency, fx: r.checkout.fxSnapshots), '\$1.16');
+    expect(r.checkout.fxSnapshots, isNotEmpty);
   });
 
   test('line falls back to the checkout currency when the server sends none', () {

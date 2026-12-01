@@ -36,24 +36,28 @@ class CurrencyController extends GetxController {
 
   Future<void> _loadInitialCurrency() async {
     final cached = await AppPreferences.getDisplayCurrency();
-    if (cached != null && cached.isNotEmpty) {
-      selectedCurrency.value = cached;
-      return;
-    }
+    if (cached != null && cached.isNotEmpty) selectedCurrency.value = cached;
 
-    // No local choice yet (e.g. first run after login on a new device) —
-    // fall back to whatever the buyer already picked on Edit Profile.
+    // A signed-in buyer's account currency is what the server prices the cart
+    // and checkout in, so it wins over a stale local choice (e.g. the guest
+    // default from before login).
     if (await AppPreferences.isLoggedIn()) {
       final token = await AppPreferences.getAccessTokenAsync();
       final preference = token == null
           ? null
           : (await _authRepository.getUserProfile(token: token))
               ?.currencyPreference;
-      if (preference != null && preference.isNotEmpty) {
-        selectedCurrency.value = preference;
-        await AppPreferences.saveDisplayCurrency(preference);
-      }
+      await adoptAccountCurrency(preference);
     }
+  }
+
+  /// Makes the display currency follow the account's saved currency
+  /// (display only: nothing is written back to the server).
+  Future<void> adoptAccountCurrency(String? preference) async {
+    if (preference == null || !supportedCurrencies.contains(preference)) return;
+    if (preference == selectedCurrency.value) return;
+    selectedCurrency.value = preference;
+    await AppPreferences.saveDisplayCurrency(preference);
   }
 
   Future<void> _loadRates() async {

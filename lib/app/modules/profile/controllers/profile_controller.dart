@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/services/device_camera.dart';
@@ -330,6 +331,9 @@ class ProfileController extends GetxController {
       if (userData != null) {
         user.value = userData;
         _updateControllers();
+        if (Get.isRegistered<CurrencyController>()) {
+          Get.find<CurrencyController>().adoptAccountCurrency(userData.currencyPreference);
+        }
         debugPrint('Profile loaded successfully: ${userData.name}');
       } else {
         debugPrint('Failed to load profile - userData is null');
