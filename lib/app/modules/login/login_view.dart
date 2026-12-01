@@ -10,12 +10,41 @@ import 'package:get/get.dart';
 
 /// Login form (dark Luxe). Embedded in `AuthTabsView`, which owns the scroll
 /// view, so this is a plain column.
-class LoginView extends StatelessWidget {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
   @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  // The form's controllers belong to this screen: created here, disposed with it.
+  late final TextEditingController _email;
+  late final TextEditingController _password;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final AuthController authController = AuthController.to;
+
+  @override
+  void initState() {
+    super.initState();
+    _email = TextEditingController();
+    _password = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    authController.login(email: _email.text, password: _password.text);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final authController = Get.find<AuthController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,7 +52,7 @@ class LoginView extends StatelessWidget {
             ? const Padding(padding: EdgeInsets.only(bottom: 12), child: LuxeBadge('Seller login', tone: LuxeTone.gold, icon: Icons.storefront_outlined, dark: true))
             : const SizedBox.shrink()),
         Form(
-          key: authController.loginFormKey,
+          key: _formKey,
           child: Column(
             children: [
               LuxeRise(
@@ -31,7 +60,7 @@ class LoginView extends StatelessWidget {
                 child: LuxeField(
                   dark: true,
                   label: 'Phone or email'.tr,
-                  controller: authController.loginEmailController,
+                  controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username],
@@ -45,7 +74,7 @@ class LoginView extends StatelessWidget {
                   () => LuxeField(
                     dark: true,
                     label: 'Password'.tr,
-                    controller: authController.loginPasswordController,
+                    controller: _password,
                     obscure: !authController.isPasswordVisible.value,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
@@ -81,7 +110,7 @@ class LoginView extends StatelessWidget {
               label: (authController.isLoading.value ? 'Signing In…' : 'Log in').tr,
               trailing: Icons.chevron_right_rounded,
               loading: authController.isLoading.value,
-              onPressed: authController.isLoading.value ? null : authController.login,
+              onPressed: authController.isLoading.value ? null : _submit,
             ),
           ),
         ),

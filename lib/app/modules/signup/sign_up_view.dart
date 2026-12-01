@@ -13,12 +13,46 @@ import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class SignUpView extends StatelessWidget {
+class SignUpView extends StatefulWidget {
   const SignUpView({super.key});
 
   @override
+  State<SignUpView> createState() => _SignUpViewState();
+}
+
+class _SignUpViewState extends State<SignUpView> {
+  // The form's controllers belong to this screen: created here, disposed with it.
+  late final TextEditingController _first, _last, _email, _phone, _address, _password, _confirm;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final AuthController c = AuthController.to;
+
+  @override
+  void initState() {
+    super.initState();
+    _first = TextEditingController();
+    _last = TextEditingController();
+    _email = TextEditingController();
+    _phone = TextEditingController();
+    _address = TextEditingController();
+    _password = TextEditingController();
+    _confirm = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    for (final t in [_first, _last, _email, _phone, _address, _password, _confirm]) {
+      t.dispose();
+    }
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    c.register(firstName: _first.text, lastName: _last.text, email: _email.text, password: _password.text, phone: _phone.text, address: _address.text);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = Get.find<AuthController>();
     Widget eye(RxBool visible, VoidCallback toggle) => IconButton(
           tooltip: (visible.value ? 'Hide password' : 'Show password').tr,
           onPressed: toggle,
@@ -26,7 +60,7 @@ class SignUpView extends StatelessWidget {
         );
 
     return Form(
-      key: c.registerFormKey,
+      key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,7 +78,7 @@ class SignUpView extends StatelessWidget {
                       LuxeField(
                         dark: true,
                         label: 'First name'.tr,
-                        controller: c.registerFirstNameController,
+                        controller: _first,
                         textInputAction: TextInputAction.next,
                         validator: c.validateName,
                       ),
@@ -52,7 +86,7 @@ class SignUpView extends StatelessWidget {
                       LuxeField(
                         dark: true,
                         label: 'Last name'.tr,
-                        controller: c.registerLastNameController,
+                        controller: _last,
                         textInputAction: TextInputAction.next,
                         validator: c.validateName,
                       ),
@@ -70,7 +104,7 @@ class SignUpView extends StatelessWidget {
                 LuxeField(
                   dark: true,
                   label: 'Email address'.tr,
-                  controller: c.registerEmailController,
+                  controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   validator: c.validateEmail,
@@ -79,7 +113,7 @@ class SignUpView extends StatelessWidget {
                 LuxeField(
                   dark: true,
                   label: 'Mobile number'.tr,
-                  controller: c.registerPhoneController,
+                  controller: _phone,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
                   validator: c.validatePhone,
@@ -88,7 +122,7 @@ class SignUpView extends StatelessWidget {
                 LuxeField(
                   dark: true,
                   label: 'Address'.tr,
-                  controller: c.registerAddressController,
+                  controller: _address,
                   keyboardType: TextInputType.streetAddress,
                   textInputAction: TextInputAction.next,
                 ),
@@ -97,7 +131,7 @@ class SignUpView extends StatelessWidget {
                   () => LuxeField(
                     dark: true,
                     label: 'Password'.tr,
-                    controller: c.registerPasswordController,
+                    controller: _password,
                     obscure: !c.isPasswordVisible.value,
                     textInputAction: TextInputAction.next,
                     validator: c.validateNewPassword,
@@ -109,10 +143,10 @@ class SignUpView extends StatelessWidget {
                   () => LuxeField(
                     dark: true,
                     label: 'Confirm password'.tr,
-                    controller: c.registerConfirmPasswordController,
+                    controller: _confirm,
                     obscure: !c.isConfirmPasswordVisible.value,
                     textInputAction: TextInputAction.done,
-                    validator: c.validateConfirmPassword,
+                    validator: (v) => c.validateConfirmPassword(v, _password.text),
                     suffix: eye(c.isConfirmPasswordVisible, c.toggleConfirmPasswordVisibility),
                   ),
                 ),
@@ -127,7 +161,7 @@ class SignUpView extends StatelessWidget {
                 label: (c.isLoading.value ? 'Creating Account…' : 'Create Account').tr,
                 trailing: Icons.chevron_right_rounded,
                 loading: c.isLoading.value,
-                onPressed: c.isLoading.value ? null : c.register,
+                onPressed: c.isLoading.value ? null : _submit,
               ),
             ),
           ),

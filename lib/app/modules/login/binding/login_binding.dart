@@ -6,6 +6,6 @@ class LoginBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<AuthTabsController>(() => AuthTabsController());
-    Get.lazyPut<AuthController>(() => AuthController());
+    AuthController.to;
   }
 }

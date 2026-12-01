@@ -242,7 +242,7 @@ class ProfileController extends GetxController {
   }
 
   final AuthRepository _authRepository = AuthRepository();
-  final AuthController _authController = Get.put(AuthController());
+  final AuthController _authController = AuthController.to;
   final UploadRepository _uploadRepository = UploadRepository();
 
   // Loading states

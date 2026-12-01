@@ -343,7 +343,7 @@ class SellerSettingsController extends GetxController {
                         if (result.ok) {
                           Get.back();
                           ToastUtil.showToast('Account deleted successfully');
-                          await Get.find<AuthController>().logout();
+                          await AuthController.to.logout();
                         } else {
                           error.value = result.message ?? 'Failed to delete account';
                         }

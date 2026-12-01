@@ -24,7 +24,7 @@ class SellerStoresView extends StatelessWidget {
       rightButtonName: 'Logout',
       onLeftButtonTap: () => Get.back(),
       onRightButtonTap: () async {
-        await Get.put(AuthController()).logout();
+        await AuthController.to.logout();
       },
     );
   }
