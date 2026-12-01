@@ -3,6 +3,8 @@ import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_order_detail_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
+import 'package:book_store_app/app/modules/seller_orders/models/seller_order_extras.dart';
+import 'package:book_store_app/app/modules/seller_orders/widgets/order_detail_widgets.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_filter_bar.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_badge.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_picker_sheet.dart';
@@ -101,17 +103,23 @@ class SellerOrderDetailView extends StatelessWidget {
                   ],
                 ),
                 gap,
-                _InfoCard(
-                  title: 'Order Info',
+                if (order.tracking != null) ...[
+                  DetailCard(icon: Icons.local_shipping_outlined, title: 'Courier & tracking', child: TrackingBlock(tracking: order.tracking!)),
+                  gap,
+                ],
+                DetailCard(icon: Icons.timeline_rounded, title: 'Status', child: OrderTimeline(steps: buildTimeline(order))),
+                gap,
+                DetailCard(
                   icon: Icons.receipt_long_outlined,
-                  rows: [
-                    _Row('Order #', order.orderNumber),
-                    _Row('Date', order.date),
-                  ],
+                  title: 'Order Info',
+                  child: Column(children: [
+                    CopyRow(label: 'Order #', value: order.orderNumber, copyLabel: 'Order number'),
+                    _RowWidget(row: _Row('Date', order.date)),
+                  ]),
                 ),
                 if (order.canMarkPaid) ...[
                   const SizedBox(height: 20),
-                  _DetailMarkAsPaidButton(orderId: order.id),
+                  _DetailMarkAsPaidButton(order: order),
                 ],
                 if (order.canUpdateStatus) ...[
                   gap,
@@ -155,14 +163,14 @@ class _ItemsCard extends StatelessWidget {
         children: [
           _CardTitle(icon: Icons.inventory_2_outlined, title: 'Items (${order.items.length})'),
           const SizedBox(height: 12),
-          ...order.items.map((item) => _ItemRow(item: item)),
+          ...order.items.map((item) => _ItemRow(item: item, order: order)),
           Divider(height: 1, color: cs.outlineVariant),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Total', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
-              Text(StoreCurrency.format(order.amount), style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface)),
+              Text(order.money(order.amount), style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
         ],
@@ -193,7 +201,8 @@ class _CardTitle extends StatelessWidget {
 
 class _ItemRow extends StatelessWidget {
   final SellerOrderItem item;
-  const _ItemRow({required this.item});
+  final SellerOrder order;
+  const _ItemRow({required this.item, required this.order});
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +228,7 @@ class _ItemRow extends StatelessWidget {
             children: [
               Text('x${item.quantity}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               const SizedBox(height: 2),
-              Text(StoreCurrency.format(item.totalPrice), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+              Text(order.money(item.totalPrice), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
         ],
@@ -258,17 +267,17 @@ class _DetailUpdateStatusButton extends StatelessWidget {
 // ── Detail Mark as Paid button ────────────────────────────────────────────────
 
 class _DetailMarkAsPaidButton extends StatelessWidget {
-  final String orderId;
-  const _DetailMarkAsPaidButton({required this.orderId});
+  final SellerOrder order;
+  const _DetailMarkAsPaidButton({required this.order});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<SellerOrdersController>();
     return Obx(() {
-      if (controller.isPlatformFulfilled(orderId)) {
+      if (controller.isPlatformFulfilled(order.id)) {
         return const SizedBox.shrink();
       }
-      final isLoading = controller.isMarkingPaid(orderId);
+      final isLoading = controller.isMarkingPaid(order.id);
       return LuxeButton(
         label: 'Mark as Paid',
         icon: Icons.payments_outlined,
@@ -277,7 +286,7 @@ class _DetailMarkAsPaidButton extends StatelessWidget {
         onPressed: isLoading
             ? null
             : () async {
-                final success = await controller.markOrderPaid(orderId);
+                final success = await controller.confirmAndMarkPaid(order);
                 if (success) Get.back();
               },
       );

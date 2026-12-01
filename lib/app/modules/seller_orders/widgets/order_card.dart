@@ -133,7 +133,7 @@ class _MarkAsPaidButton extends StatelessWidget {
         icon: Icons.payments_outlined,
         height: 44,
         loading: isLoading,
-        onPressed: isLoading ? null : () => controller.markOrderPaid(order.id),
+        onPressed: isLoading ? null : () => controller.confirmAndMarkPaid(order),
       );
     });
   }

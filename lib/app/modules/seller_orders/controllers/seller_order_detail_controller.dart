@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/data/repositories/seller_orders_repository.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SellerOrderDetailController extends GetxController {
@@ -14,39 +13,31 @@ class SellerOrderDetailController extends GetxController {
   void onInit() {
     super.onInit();
     order = (Get.arguments as SellerOrder).obs;
+    loadDetail();
   }
 
-  /// Full network refresh — fetches first 50 orders and finds this one by ID.
-  Future<void> refreshOrder() async {
-    isLoading.value = true;
-    try {
-      final storeId = await AppPreferences.getStoreId();
-      if (storeId == null || storeId.isEmpty) return;
+  /// True when the detail call failed (the list row's data stays on screen).
+  final RxBool detailFailed = false.obs;
 
-      final result = await _repo.fetchSellerOrders(
-        storeId: storeId,
-        page: 1,
-        limit: 50,
-      );
-
-      final updated = result.orders
-          .map((json) => SellerOrder.fromApiJson(json))
-          .cast<SellerOrder?>()
-          .firstWhere(
-            (o) => o?.id == order.value.id,
-            orElse: () => null,
-          );
-
-      if (updated != null) {
-        order.value = updated;
-        // Also keep the list view in sync
-        _syncToListController(updated);
-      }
-    } catch (e) {
-      debugPrint('❌ refreshOrder error: $e');
-    } finally {
-      isLoading.value = false;
+  /// Reads this one order from the single-order endpoint (real quantities,
+  /// gift note, courier, dates). Keeps the list row on screen meanwhile.
+  Future<void> loadDetail() async {
+    final storeId = await AppPreferences.getStoreId();
+    if (storeId == null || storeId.isEmpty) return;
+    final json = await _repo.fetchSellerOrderDetail(storeId: storeId, orderId: order.value.id);
+    if (json == null) {
+      detailFailed.value = true;
+      return;
     }
+    detailFailed.value = false;
+    final updated = SellerOrder.fromDetailJson(json, order.value);
+    order.value = updated;
+    _syncToListController(updated);
+  }
+
+  /// Pull to refresh: re-reads this order from the single-order endpoint.
+  Future<void> refreshOrder() async {
+    await loadDetail();
   }
 
   /// Cheap sync — reads the updated order from the already-loaded list controller

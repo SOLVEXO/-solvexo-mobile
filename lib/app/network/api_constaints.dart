@@ -367,6 +367,8 @@ class ApiConstants {
       "$apiPrefix/inventory/stock-history/$storeId/$productId";
   static String sellerOrders(String storeId) =>
       "$apiPrefix/orders/seller-orders/$storeId";
+  static String sellerOrderDetail(String storeId, String orderId) =>
+      "$apiPrefix/orders/seller-orders/$storeId/$orderId";
   static String sellerFreeClaims(String storeId) =>
       "$apiPrefix/orders/seller-free-claims/$storeId";
   static String markOrderPaid(String orderId) =>
