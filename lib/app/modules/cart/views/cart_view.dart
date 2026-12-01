@@ -19,7 +19,12 @@ import 'package:get/get.dart';
 import '../controllers/cart_controller.dart';
 
 class CartView extends BaseView<CartController> {
-  const CartView({super.key});
+  const CartView({super.key, this.inTab = false});
+
+  /// True when embedded as the bottom-nav tab (the floating dock sits on top
+  /// of it); a Cart pushed as its own route has no dock. Decided by the caller,
+  /// not guessed from the navigator stack.
+  final bool inTab;
 
   // `CartView` is embedded directly as a bottom-nav tab, not only reached
   // via `Routes.cartView`'s `CartBinding` — self-registering keeps it
@@ -198,7 +203,7 @@ class CartView extends BaseView<CartController> {
               ),
               BottomCheckoutBar(),
               // Clear the floating dock only when Cart is the tab (a pushed Cart has none).
-              SizedBox(height: Navigator.canPop(context) ? 0 : AppNavBar.contentBottomInset),
+              SizedBox(height: inTab ? AppNavBar.contentBottomInset : 0),
             ],
           ),
         );

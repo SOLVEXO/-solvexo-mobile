@@ -26,7 +26,7 @@ class BottomNavController extends GetxController {
   List<Widget> screens = [
     HomeView(),
     SearchView(),
-    CartView(),
+    const CartView(inTab: true),
     const LibraryView(),
     ProfileView(),
   ];
