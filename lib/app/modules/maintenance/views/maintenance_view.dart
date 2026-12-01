@@ -110,7 +110,7 @@ class MaintenanceGate extends StatelessWidget {
       return Column(
         children: [
           Material(
-            color: Theme.of(context).colorScheme.tertiaryContainer,
+            color: Color.alphaBlend(Luxe.gold.withValues(alpha: .18), Theme.of(context).colorScheme.surface),
             child: SafeArea(
               bottom: false,
               child: Padding(
@@ -120,7 +120,7 @@ class MaintenanceGate extends StatelessWidget {
                   children: [
                     Icon(Icons.info_outline_rounded,
                         size: 18,
-                        color: Theme.of(context).colorScheme.onTertiaryContainer),
+                        color: Luxe.goldDeep),
                     const SizedBox(width: BaseSpacing.sm),
                     Expanded(
                       child: Text(
@@ -128,9 +128,7 @@ class MaintenanceGate extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onTertiaryContainer,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                       ),
                     ),
