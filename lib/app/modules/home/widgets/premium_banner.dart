@@ -40,7 +40,7 @@ class _PremiumBannerState extends State<PremiumBanner> {
 
   Future<void> _load() async {
     try {
-      if (!await AppPreferences.isLoggedIn()) {
+      if (!await AppPreferences.isBuyerSession()) {
         if (mounted && _member) setState(() => _member = false);
         return;
       }

@@ -47,7 +47,7 @@ class _ForYourChildRailState extends State<ForYourChildRail> {
 
   Future<void> _load() async {
     try {
-      if (!await AppPreferences.isLoggedIn()) {
+      if (!await AppPreferences.isBuyerSession()) {
         if (mounted && _kids.isNotEmpty) setState(() => _kids = const []);
         return;
       }

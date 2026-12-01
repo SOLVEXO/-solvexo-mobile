@@ -37,7 +37,7 @@ class _ContactUsViewState extends State<ContactUsView> {
   // Real data only: the priority note is shown to members and nobody else.
   Future<void> _loadPremium() async {
     try {
-      if (!await AppPreferences.isLoggedIn()) return;
+      if (!await AppPreferences.isBuyerSession()) return;
       final status = await PremiumRepository().me();
       if (mounted) setState(() => _premium = status.isPremium);
     } catch (_) {}

@@ -40,7 +40,7 @@ class _ContinueLearningCardState extends State<ContinueLearningCard> {
 
   Future<void> _load() async {
     try {
-      if (!await AppPreferences.isLoggedIn()) {
+      if (!await AppPreferences.isBuyerSession()) {
         if (mounted && _course != null) setState(() => _course = null);
         return;
       }
