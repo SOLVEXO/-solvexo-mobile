@@ -373,7 +373,7 @@ class _TrackingField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.outlineVariant, fontSize: 12, fontWeight: FontWeight.w500)),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500)),
         const SizedBox(height: 5),
         TextField(
           controller: controller,
@@ -388,7 +388,7 @@ class _TrackingField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyle(
               fontSize: 13,
-              color: Theme.of(context).colorScheme.outlineVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,

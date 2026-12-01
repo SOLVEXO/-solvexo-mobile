@@ -44,7 +44,7 @@ class InventoryTab extends StatelessWidget {
                       Icon(
                         Icons.inventory_2_outlined,
                         size: 44,
-                        color: Theme.of(context).colorScheme.outlineVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       SizedBox(height: BaseSpacing.sm),
                       Text('Nothing to flag right now', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400)),

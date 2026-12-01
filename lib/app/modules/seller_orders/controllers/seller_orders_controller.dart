@@ -266,6 +266,7 @@ class SellerOrder {
       !isPaid &&
       effectiveCodCollector == 'seller' &&
       status != OrderStatus.completed &&
+      status != OrderStatus.cancelled &&
       status != OrderStatus.refunded;
 
   bool get isPartiallyPaid => paymentStatus == 'partially_paid';
@@ -281,6 +282,7 @@ class SellerOrder {
   bool get canUpdateStatus =>
       isPhysical &&
       status != OrderStatus.completed &&
+      status != OrderStatus.cancelled &&
       status != OrderStatus.refunded;
 
   SellerOrder copyWith({bool? isPaid, OrderStatus? status}) => SellerOrder(
