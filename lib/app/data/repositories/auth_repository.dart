@@ -28,7 +28,9 @@ class OtpVerifyResult {
 }
 
 class AuthRepository {
-  final BaseClient _baseClient = BaseClient();
+  AuthRepository({BaseClient? client}) : _baseClient = client ?? BaseClient();
+
+  final BaseClient _baseClient;
 
   // ─────────────────────────────────────────
   // SOCIAL LOGIN
