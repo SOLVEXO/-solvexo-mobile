@@ -101,7 +101,7 @@ class GetNotified extends StatelessWidget {
         spacing: 15,
         children: [
           SvgIcon(assetName: assetName),
-          CustomText(text: text, fontSize: AppFontSize.small),
+          Expanded(child: CustomText(text: text, fontSize: AppFontSize.small)),
         ],
       ),
     );
