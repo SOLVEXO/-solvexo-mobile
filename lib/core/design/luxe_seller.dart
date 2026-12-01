@@ -140,7 +140,7 @@ class SellerStatCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: deltaColor,
                           ),
@@ -297,7 +297,7 @@ class SellerHeroMoneyCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: Luxe.mutedOnDark,
                             ),
                           ),
@@ -425,7 +425,7 @@ class SellerOrderCard extends StatelessWidget {
                     Text(
                       date!,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -439,7 +439,7 @@ class SellerOrderCard extends StatelessWidget {
                     Text(
                       note!,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -1532,12 +1532,12 @@ class SellerAreaChartCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     startLabel ?? '',
-                    style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
                 ),
                 Text(
                   endLabel ?? '',
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
               ],
             ),

@@ -259,7 +259,7 @@ class HomeView extends BaseView<HomeController> {
 
                       // Lets the last card scroll fully clear of the floating
                       // nav bar instead of resting permanently tucked behind it.
-                      SizedBox(height: AppNavBar.contentBottomInset),
+                      SizedBox(height: AppNavBar.bottomInset(context)),
                     ],
                   ),
                 ],

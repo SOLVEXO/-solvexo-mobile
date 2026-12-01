@@ -10,11 +10,18 @@ class SellerMainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Obx(() => controller.screens[controller.selectedIndex.value]),
-      bottomNavigationBar: const SellerBottomNav(),
-    );
+    // Back on any tab but Dashboard goes to Dashboard first; Back on Dashboard leaves.
+    return Obx(() => PopScope(
+          canPop: controller.selectedIndex.value == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) controller.changeTab(0);
+          },
+          child: Scaffold(
+            extendBody: true,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            body: controller.screens[controller.selectedIndex.value],
+            bottomNavigationBar: const SellerBottomNav(),
+          ),
+        ));
   }
 }

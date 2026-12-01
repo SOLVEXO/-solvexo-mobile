@@ -19,12 +19,16 @@ const List<List<Color>> _coverPalettes = [
 /// is flat. With no image it paints a gradient cover with the [title] in the
 /// display serif, so a product without a photo still looks intentional.
 class LuxeProductCover extends StatelessWidget {
-  const LuxeProductCover({super.key, required this.title, this.imageUrl, this.style, this.radius = 16});
+  const LuxeProductCover({super.key, required this.title, this.imageUrl, this.style, this.radius = 16, this.endInset = 0});
 
   final String title;
   final String? imageUrl;
   final String? style;
   final double radius;
+
+  /// Space kept free at the end of the cover for something laid on top of it
+  /// (the add-to-cart button), so the title is never clipped under it.
+  final double endInset;
 
   bool get _book => style == 'book';
 
@@ -51,7 +55,7 @@ class LuxeProductCover extends StatelessWidget {
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: palette),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsetsDirectional.fromSTEB(12, 12, 12 + endInset, 12),
                 child: Align(
                   alignment: AlignmentDirectional.bottomStart,
                   child: Text(
@@ -171,7 +175,7 @@ class LuxeProductCard extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Positioned.fill(child: LuxeProductCover(title: title, imageUrl: imageUrl, style: coverStyle)),
+                    Positioned.fill(child: LuxeProductCover(title: title, imageUrl: imageUrl, style: coverStyle, endInset: onAddToCart != null ? 40 : 0)),
                     if (badge != null)
                       PositionedDirectional(
                         top: 8,
@@ -179,7 +183,7 @@ class LuxeProductCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
-                          child: Text(badge!, style: const TextStyle(color: Luxe.onGold, fontSize: 11, fontWeight: FontWeight.w600)),
+                          child: Text(badge!, style: const TextStyle(color: Luxe.onGold, fontSize: 12, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     if (heart != null) PositionedDirectional(top: 4, end: 4, child: heart!),
@@ -221,7 +225,7 @@ class LuxeProductCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Flexible(child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
+                    Flexible(child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
                     if (verified) ...[const SizedBox(width: 3), Icon(Icons.verified_rounded, size: 12, color: Luxe.royal)],
                   ],
                 ),
@@ -233,7 +237,7 @@ class LuxeProductCard extends StatelessWidget {
                 children: [
                   Text(priceText, style: TextStyle(fontFamily: Luxe.serif, fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   if (compareAtText != null)
-                    Text(compareAtText!, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
+                    Text(compareAtText!, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
                 ],
               ),
               if (ratingCount >= 1) ...[
@@ -242,7 +246,7 @@ class LuxeProductCard extends StatelessWidget {
                   children: [
                     const Icon(Icons.star_rounded, size: 13, color: Luxe.gold),
                     const SizedBox(width: 2),
-                    Text(rating.toStringAsFixed(1), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    Text(rating.toStringAsFixed(1), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ],
@@ -435,7 +439,7 @@ class LuxeStepper extends StatelessWidget {
                 Text(steps[i],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, fontWeight: i == current ? FontWeight.w600 : FontWeight.w600, color: i == current ? cs.onSurface : cs.onSurfaceVariant)),
+                    style: TextStyle(fontSize: 12, fontWeight: i == current ? FontWeight.w600 : FontWeight.w600, color: i == current ? cs.onSurface : cs.onSurfaceVariant)),
               ],
             ),
           ),

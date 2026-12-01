@@ -64,6 +64,8 @@ class SearchView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // A little air under the status bar (edge-to-edge on Android).
+              const SizedBox(height: 8),
               Obx(
                 () => AppSearchField(
                   controller: c.textController,
@@ -164,7 +166,7 @@ class SearchView extends StatelessWidget {
                       padding: EdgeInsets.only(top: BaseSpacing.sm),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('TRENDING'.tr,
-                            style: const TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                            style: const TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                         const SizedBox(height: 8),
                         Wrap(spacing: 8, runSpacing: 8, children: [
                           for (final q in c.popularSearches)
@@ -208,7 +210,7 @@ class SearchView extends StatelessWidget {
               // Main Content Area
               Obx(() {
                 if (c.showResults.value) {
-                  return Expanded(child: _resultsBody());
+                  return Expanded(child: _resultsBody(context));
                 } else if (c.searchText.value.isEmpty) {
                   return _lastSeenList(w);
                 } else if (c.showSuggestions.value) {
@@ -224,11 +226,11 @@ class SearchView extends StatelessWidget {
   }
 
   /// Results body — branches on the Products/Stores tab.
-  Widget _resultsBody() {
+  Widget _resultsBody(BuildContext context) {
     return Obx(() {
       if (c.searchTab.value == 1) {
         return ListView.builder(
-          padding: EdgeInsets.only(bottom: AppNavBar.contentBottomInset),
+          padding: EdgeInsets.only(bottom: AppNavBar.bottomInset(context)),
           itemCount: c.storeResults.length,
           itemBuilder: (_, i) => Padding(
             padding: EdgeInsets.only(bottom: BaseSpacing.sm),
@@ -245,7 +247,7 @@ class SearchView extends StatelessWidget {
               ),
             )
           : ListView.builder(
-              padding: EdgeInsets.only(bottom: AppNavBar.contentBottomInset),
+              padding: EdgeInsets.only(bottom: AppNavBar.bottomInset(context)),
               itemCount: c.filteredProducts.length,
               itemBuilder: (_, i) {
                 final prod = c.filteredProducts[i];

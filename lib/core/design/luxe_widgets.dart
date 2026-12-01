@@ -318,7 +318,10 @@ class LuxeNightBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(gradient: Luxe.nightBackdrop),
+      // expand: the backdrop fills the screen even when the content is short
+      // (it used to stop where the content ended).
       child: Stack(
+        fit: StackFit.expand,
         children: [
           if (glows) ...[
             Positioned(
@@ -380,7 +383,7 @@ class LuxeBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
-          Text(label, style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .3)),
+          Text(label, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .3)),
         ],
       ),
     );
@@ -639,7 +642,7 @@ class _DockTile extends StatelessWidget {
           child: Text(
             item.label,
             maxLines: 1,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
       ],

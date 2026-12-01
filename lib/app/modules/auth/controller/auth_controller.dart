@@ -333,8 +333,12 @@ class AuthController extends BaseController {
 
   /// Logout user
   Future<void> logout() async {
-    // Clear user data
+    // Clear user data. The next login form opens in Buyer mode (a seller
+    // chooses the Seller login again on purpose).
     currentUser.value = null;
+    sellerIntent.value = false;
+    sellerLoginHint.value = false;
+    await AppPreferences.saveIntentRole('user');
 
     await _authRepository.logout();
     // Home / Account read the permanent ProfileController: clear it so the

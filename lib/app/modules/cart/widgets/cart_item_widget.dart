@@ -65,7 +65,7 @@ class CartItemWidget extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Flexible(child: Text('${'by'.tr} ${item.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
+                      Flexible(child: Text('${'by'.tr} ${item.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
                       if (item.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                     ],
                   ),

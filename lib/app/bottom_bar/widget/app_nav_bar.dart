@@ -10,9 +10,16 @@ import 'package:get/get.dart';
 class AppNavBar extends StatelessWidget {
   AppNavBar({super.key});
 
-  /// Space screens leave at the end of scrolling content so the last item
-  /// is never hidden behind the floating dock (dock 74 + margins + a gap).
+  /// Fallback (device without a system inset): dock 74 + margins + a gap.
   static const double contentBottomInset = 110;
+
+  /// Space a scrolling tab screen leaves at its end so the last item is never
+  /// hidden behind the floating dock: the dock (74 + 10 padding + a 16 gap)
+  /// plus the real bottom safe area (gesture bar or 3-button navigation).
+  static double bottomInset(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    return 100 + (safe < 10 ? 10 : safe);
+  }
 
   final BottomNavController controller = Get.put(BottomNavController());
 

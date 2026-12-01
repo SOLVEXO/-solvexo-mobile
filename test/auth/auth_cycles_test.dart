@@ -114,6 +114,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 900));
       expect(find.byKey(const Key('goLogin')), findsOneWidget, reason: 'cycle $cycle back to guest');
       expect(await AppPreferences.isLoggedIn(), isFalse, reason: 'cycle $cycle signed out');
+      expect(AuthController.to.sellerIntent.value, isFalse, reason: 'cycle $cycle login form is back in Buyer mode');
+      expect(await AppPreferences.getIntentRole(), 'user');
 
       expect(t.takeException(), isNull, reason: 'cycle $cycle');
     }

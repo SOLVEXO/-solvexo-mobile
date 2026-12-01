@@ -112,7 +112,7 @@ class CurrencySelector extends StatelessWidget {
                   CustomText(
                     text: display.name,
                     color: Get.theme.colorScheme.onSurfaceVariant,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w400,
                   ),
               ],

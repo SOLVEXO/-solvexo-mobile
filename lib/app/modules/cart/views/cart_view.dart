@@ -165,7 +165,7 @@ class CartView extends BaseView<CartController> {
                           padding: const EdgeInsets.only(top: 12, bottom: 8),
                           child: Row(
                             children: [
-                              Text('SOLD BY'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                              Text('SOLD BY'.tr, style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
@@ -203,7 +203,7 @@ class CartView extends BaseView<CartController> {
               ),
               BottomCheckoutBar(),
               // Clear the floating dock only when Cart is the tab (a pushed Cart has none).
-              SizedBox(height: inTab ? AppNavBar.contentBottomInset : 0),
+              SizedBox(height: inTab ? AppNavBar.bottomInset(context) : 0),
             ],
           ),
         );

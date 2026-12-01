@@ -124,7 +124,7 @@ class _CampaignCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
-                child: Text('MEGA SALE'.tr, style: const TextStyle(color: Luxe.onGold, fontSize: 11, letterSpacing: .8, fontWeight: FontWeight.w600)),
+                child: Text('MEGA SALE'.tr, style: const TextStyle(color: Luxe.onGold, fontSize: 12, letterSpacing: .8, fontWeight: FontWeight.w600)),
               ),
               const Spacer(),
               if (campaign.endDate != null) _CampaignCountdown(endDate: campaign.endDate!),

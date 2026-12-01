@@ -109,6 +109,9 @@ class AppSearchField extends StatelessWidget {
                             duration: BaseMotion.normal,
                             switchInCurve: BaseMotion.standard,
                             switchOutCurve: BaseMotion.standard,
+                            // Only the new hint is drawn: the default layout kept the
+                            // old one on screen while it faded, so two hints overlapped.
+                            layoutBuilder: (current, previous) => Align(alignment: AlignmentDirectional.centerStart, child: current ?? const SizedBox.shrink()),
                             transitionBuilder: (child, animation) =>
                                 FadeTransition(
                                   opacity: animation,

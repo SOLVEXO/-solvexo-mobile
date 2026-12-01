@@ -65,7 +65,7 @@ class ProfileView extends BaseView<ProfileController> {
                     child: SettingsSectionWidget(section: s),
                   ),
                 ),
-                SizedBox(height: AppNavBar.contentBottomInset),
+                SizedBox(height: AppNavBar.bottomInset(context)),
               ],
             ),
           ),

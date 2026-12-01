@@ -55,7 +55,7 @@ class OrderItems extends StatelessWidget {
                     Text(it.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     if (it.sellerName?.isNotEmpty == true)
                       Row(children: [
-                        Flexible(child: Text('${'by'.tr} ${it.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant))),
+                        Flexible(child: Text('${'by'.tr} ${it.sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
                         if (it.sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
                       ]),
                     const SizedBox(height: 4),

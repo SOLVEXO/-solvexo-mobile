@@ -246,7 +246,7 @@ class _PaymentStatusChip extends StatelessWidget {
             CustomText(
               text: _paymentLabel(order.paymentType),
               color: Get.theme.colorScheme.onSurfaceVariant,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w400,
             ),
           ],
@@ -301,7 +301,7 @@ class _StoreSection extends StatelessWidget {
                   child: CustomText(
                     text: _sellerInitial,
                     color: Get.theme.colorScheme.onSurface,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -332,7 +332,7 @@ class _StoreSection extends StatelessWidget {
                 child: CustomText(
                   text: store.status[0].toUpperCase() + store.status.substring(1),
                   color: _storeStatusColor,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -419,7 +419,7 @@ class _OrderItemRow extends StatelessWidget {
                     child: CustomText(
                       text: '×${item.quantity}',
                       color: Get.theme.colorScheme.surface,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

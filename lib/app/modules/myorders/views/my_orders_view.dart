@@ -180,7 +180,7 @@ class MyOrdersView extends StatelessWidget {
                       20,
                       BaseSpacing.sm,
                       20,
-                      AppNavBar.contentBottomInset,
+                      AppNavBar.bottomInset(context),
                     ),
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: ClampingScrollPhysics(),

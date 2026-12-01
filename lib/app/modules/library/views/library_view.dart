@@ -162,8 +162,8 @@ class _FilesTab extends StatelessWidget {
         onRefresh: c.loadFiles,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
-              BaseSpacing.md, AppNavBar.contentBottomInset),
+          padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
+              BaseSpacing.md, AppNavBar.bottomInset(context)),
           children: [
             Row(
               children: [
@@ -224,7 +224,7 @@ class _FileCard extends StatelessWidget {
                     Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 3),
                     Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                    Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                    Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),
@@ -328,8 +328,8 @@ class _CoursesTab extends StatelessWidget {
         onRefresh: c.loadCourses,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
-              BaseSpacing.md, AppNavBar.contentBottomInset),
+          padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
+              BaseSpacing.md, AppNavBar.bottomInset(context)),
           children: [
             if (resume != null) ...[
               _ResumeCard(course: resume),
@@ -368,7 +368,7 @@ class _ResumeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('CONTINUE LEARNING'.tr, style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+                  Text('CONTINUE LEARNING'.tr, style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
                   const SizedBox(height: 6),
                   Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white)),
                   const SizedBox(height: 14),

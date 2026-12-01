@@ -69,7 +69,7 @@ class BottomCheckoutBar extends StatelessWidget {
                   const SizedBox(height: 2),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text('Final total confirmed at checkout.'.tr, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                    child: Text('Final total confirmed at checkout.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ),
                   const SizedBox(height: 12),
                   Row(
