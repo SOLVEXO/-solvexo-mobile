@@ -56,7 +56,9 @@ class SellerPlanExpiredView extends GetView<SellerPlanExpiredController> {
                     onPressed: controller.switching.value ? null : controller.switchOrCreateBuyer,
                   ),
                   const SizedBox(height: 12),
-                  Center(child: LuxeButton(label: 'Continue to dashboard (view only)', style: LuxeButtonStyle.ghost, expand: false, height: 48, onPressed: controller.continueToDashboard)),
+                  LuxeButton(key: const Key('continueViewOnly'), label: 'Continue to dashboard', style: LuxeButtonStyle.ghost, height: 48, onPressed: controller.continueToDashboard),
+                  const SizedBox(height: 6),
+                  Center(child: Text('View only', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant))),
                 ],
               );
           }

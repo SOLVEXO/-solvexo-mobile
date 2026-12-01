@@ -1,10 +1,7 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/messaging/conversation_model.dart';
 import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -83,20 +80,9 @@ class _MessageCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: CustomText(
-                          text: name,
-                          fontSize: AppFontSize.small2,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.black,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.bold)),
                       ),
-                      CustomText(
-                        text: _relativeTime(conversation.updatedAt),
-                        fontSize: AppFontSize.tiny,
-                        color: AppColors.grey,
-                      ),
+                      Text(_relativeTime(conversation.updatedAt), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
                       if (unread) ...[
                         const SizedBox(width: 6),
                         Container(
@@ -111,15 +97,8 @@ class _MessageCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  CustomText(
-                    text:
-                        conversation.lastMessage?.previewText ??
-                        'Start the conversation',
-                    fontSize: AppFontSize.verySmall,
-                    color: AppColors.grey,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
+                  Text(conversation.lastMessage?.previewText ??
+                        'Start the conversation', overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
                 ],
               ),
             ),
@@ -166,12 +145,7 @@ class _Avatar extends StatelessWidget {
               height: 44,
               color: Luxe.gold.withValues(alpha: .16),
               alignment: Alignment.center,
-              child: CustomText(
-                text: initials,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.bold,
-                color: Luxe.goldDeep,
-              ),
+              child: Text(initials, style: TextStyle(color: Luxe.goldDeep, fontSize: 14, fontWeight: FontWeight.bold)),
             ),
     );
   }

@@ -1,10 +1,8 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller_analytics/controllers/seller_analytics_controller.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -46,15 +44,10 @@ class InventoryTab extends StatelessWidget {
                       Icon(
                         Icons.inventory_2_outlined,
                         size: 44,
-                        color: AppColors.lightGrey,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                       ),
                       SizedBox(height: BaseSpacing.sm),
-                      CustomText(
-                        text: 'Nothing to flag right now',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      Text('Nothing to flag right now', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400)),
                     ],
                   ),
                 ),
@@ -64,7 +57,7 @@ class InventoryTab extends StatelessWidget {
                 _SectionCard(
                   title: 'Reorder Suggestions',
                   icon: Icons.shopping_cart_checkout_rounded,
-                  iconColor: AppColors.orange,
+                  iconColor: const Color(0xFFE39B2D),
                   items: data.reorderSuggestions
                       .map(
                         (e) => _Row(
@@ -81,7 +74,7 @@ class InventoryTab extends StatelessWidget {
                 _SectionCard(
                   title: 'Out of Stock',
                   icon: Icons.remove_shopping_cart_outlined,
-                  iconColor: AppColors.red,
+                  iconColor: Theme.of(context).colorScheme.error,
                   items: data.outOfStock
                       .map(
                         (e) => _Row(
@@ -97,7 +90,7 @@ class InventoryTab extends StatelessWidget {
                 _SectionCard(
                   title: 'Fast Moving',
                   icon: Icons.trending_up_rounded,
-                  iconColor: AppColors.greenSuccess,
+                  iconColor: const Color(0xFF17A07A),
                   items: data.fastMoving
                       .map(
                         (e) => _Row(
@@ -114,7 +107,7 @@ class InventoryTab extends StatelessWidget {
                 _SectionCard(
                   title: 'Slow Moving',
                   icon: Icons.trending_down_rounded,
-                  iconColor: AppColors.gray600,
+                  iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
                   items: data.slowMoving
                       .map(
                         (e) => _Row(
@@ -143,25 +136,20 @@ class _NoteBanner extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(BaseSpacing.sm + 2),
       decoration: BoxDecoration(
-        color: AppColors.primaryColor.withOpacity(0.06),
+        color: Luxe.brand.withOpacity(0.06),
         borderRadius: BorderRadius.circular(BaseRadius.md),
-        border: Border.all(color: AppColors.primaryColor.withOpacity(0.2)),
+        border: Border.all(color: Luxe.brand.withOpacity(0.2)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.info_outline_rounded,
             size: 16,
-            color: AppColors.primaryColor,
+            color: Luxe.brand,
           ),
           SizedBox(width: BaseSpacing.xs),
           Expanded(
-            child: CustomText(
-              text: text,
-              color: AppColors.primaryColor,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
+            child: Text(text, style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -190,19 +178,9 @@ class _SectionCard extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: iconColor),
               SizedBox(width: BaseSpacing.xs),
-              CustomText(
-                text: title,
-                color: AppColors.black2,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.w700,
-              ),
+              Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w700)),
               const Spacer(),
-              CustomText(
-                text: '${items.length}',
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w600,
-              ),
+              Text('${items.length}', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ),
           SizedBox(height: BaseSpacing.xs),
@@ -225,21 +203,9 @@ class _Row extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: CustomText(
-              text: name,
-              color: AppColors.black2,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w400,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w400)),
           ),
-          CustomText(
-            text: trailing,
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w600,
-          ),
+          Text(trailing, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
         ],
       ),
     );

@@ -1,5 +1,5 @@
+import 'package:get/get.dart';
 import 'package:book_store_app/app/components/skeleton.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -38,7 +38,7 @@ class AnalyticsShimmer extends StatelessWidget {
     return Container(
       height: height,
       padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(BaseRadius.lg)),
+      decoration: BoxDecoration(color: Get.theme.colorScheme.surface, borderRadius: BorderRadius.circular(BaseRadius.lg)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,

@@ -1,15 +1,14 @@
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/loyalty/reward_model.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/controllers/seller_loyalty_controller.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_animations.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -26,36 +25,7 @@ class LoyaltyRewardsTab extends StatelessWidget {
           if (controller.isLoadingRewards.value) return const LoyaltyShimmer();
 
           if (controller.rewards.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.all(BaseSpacing.xxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.card_giftcard_outlined,
-                      size: 48,
-                      color: AppColors.lightGrey,
-                    ),
-                    SizedBox(height: BaseSpacing.sm),
-                    CustomText(
-                      text: 'No rewards yet',
-                      color: AppColors.black2,
-                      fontSize: AppFontSize.extraSmall,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    SizedBox(height: BaseSpacing.xxs),
-                    CustomText(
-                      text: 'Add a reward buyers can redeem their points for.',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
+            return const EmptyMessage(icon: Icons.card_giftcard_outlined, title: 'No rewards yet', body: 'Add a reward buyers can redeem their points for.');
           }
 
           return CustomRefreshWrapper(
@@ -91,14 +61,9 @@ class LoyaltyRewardsTab extends StatelessWidget {
           child: FloatingActionButton.extended(
             heroTag: 'add_reward_fab',
             onPressed: () => _RewardFormSheet.show(context, controller),
-            backgroundColor: AppColors.primaryColor,
-            icon: const Icon(Icons.add_rounded, color: AppColors.white),
-            label: CustomText(
-              text: 'New Reward',
-              color: AppColors.white,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w700,
-            ),
+            backgroundColor: Luxe.brand,
+            icon: Icon(Icons.add_rounded, color: Theme.of(context).colorScheme.surface),
+            label: Text('New Reward', style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 12, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -111,7 +76,7 @@ class LoyaltyRewardsTab extends StatelessWidget {
       title: 'Delete "${reward.name}"?',
       message: 'Buyers will no longer be able to redeem this reward.',
       confirmLabel: 'Delete',
-      confirmColor: AppColors.red,
+      confirmColor: Theme.of(context).colorScheme.error,
       onConfirm: () => controller.deleteReward(reward),
     );
   }
@@ -136,7 +101,7 @@ class _RewardCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(BaseSpacing.sm + 2),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BaseRadius.lg),
           boxShadow: BaseShadows.forLevel(BaseElevation.level1),
         ),
@@ -146,7 +111,7 @@ class _RewardCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.accentColor.withOpacity(0.1),
+                color: Luxe.gold.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(BaseRadius.md),
               ),
               alignment: Alignment.center,
@@ -154,7 +119,7 @@ class _RewardCard extends StatelessWidget {
                 reward.isFixedDiscount
                     ? Icons.local_offer_outlined
                     : Icons.card_giftcard_outlined,
-                color: AppColors.accentColor,
+                color: Luxe.gold,
                 size: 20,
               ),
             ),
@@ -163,29 +128,18 @@ class _RewardCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomText(
-                    text: reward.name,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  CustomText(
-                    text:
-                        '${reward.pointsCost} points'
+                  Text(reward.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w700)),
+                  Text('${reward.pointsCost} points'
                         '${reward.stockLimit != null ? ' · ${reward.redeemedCount}/${reward.stockLimit} redeemed' : ''}'
-                        '${reward.isOutOfStock ? ' · Out of stock' : ''}',
-                    color: reward.isOutOfStock
-                        ? AppColors.red
-                        : AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
+                        '${reward.isOutOfStock ? ' · Out of stock' : ''}', style: TextStyle(color: reward.isOutOfStock
+                        ? Theme.of(context).colorScheme.error
+                        : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
             Switch(
               value: reward.isActive,
-              activeColor: AppColors.primaryColor,
+              activeColor: Luxe.brand,
               onChanged: (_) => onToggleActive(),
             ),
             IconButton(
@@ -193,7 +147,7 @@ class _RewardCard extends StatelessWidget {
               icon: Icon(
                 Icons.delete_outline_rounded,
                 size: 18,
-                color: AppColors.red,
+                color: Theme.of(context).colorScheme.error,
               ),
               onPressed: onDelete,
             ),
@@ -308,8 +262,8 @@ class _RewardFormSheetState extends State<_RewardFormSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SafeArea(
@@ -332,35 +286,30 @@ class _RewardFormSheetState extends State<_RewardFormSheet> {
                       height: 4,
                       margin: EdgeInsets.only(bottom: BaseSpacing.md),
                       decoration: BoxDecoration(
-                        color: AppColors.lightGrey2,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                  CustomText(
-                    text: _isEdit ? 'Edit Reward' : 'Create Reward',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  Text(_isEdit ? 'Edit Reward' : 'Create Reward', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.bold)),
                   SizedBox(height: BaseSpacing.md),
-                  CustomTextField(
+                  LuxeField(
                     label: 'Reward Name',
                     controller: _nameCtrl,
-                    isborder: true,
+                    
                   ),
                   SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
+                  LuxeField(
                     label: 'Description (optional)',
                     controller: _descCtrl,
-                    isborder: true,
+                    
                     maxLines: 2,
                   ),
                   SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
+                  LuxeField(
                     label: 'Points Cost',
                     controller: _pointsCtrl,
-                    isborder: true,
+                    
                     keyboardType: TextInputType.number,
                   ),
                   SizedBox(height: BaseSpacing.sm),
@@ -375,26 +324,26 @@ class _RewardFormSheetState extends State<_RewardFormSheet> {
                   ),
                   SizedBox(height: BaseSpacing.sm),
                   if (_type == 'fixed_discount')
-                    CustomTextField(
+                    LuxeField(
                       label: 'Discount Value (${StoreCurrency.symbol})',
                       controller: _discountCtrl,
-                      isborder: true,
+                      
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                     )
                   else
-                    CustomTextField(
+                    LuxeField(
                       label: 'Product ID',
-                      hintText: 'ID of the free product',
+                      
                       controller: _productIdCtrl,
-                      isborder: true,
+                      
                     ),
                   SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
+                  LuxeField(
                     label: 'Stock Limit (optional)',
                     controller: _stockCtrl,
-                    isborder: true,
+                    
                     keyboardType: TextInputType.number,
                   ),
                   SizedBox(height: BaseSpacing.lg),
@@ -408,26 +357,21 @@ class _RewardFormSheetState extends State<_RewardFormSheet> {
                         constraints: const BoxConstraints(minHeight: 50),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
+                          color: Luxe.brand,
                           borderRadius: BorderRadius.circular(BaseRadius.md),
                         ),
                         child: widget.controller.isSavingReward.value
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppColors.white,
+                                  color: Theme.of(context).colorScheme.surface,
                                 ),
                               )
-                            : CustomText(
-                                text: _isEdit
+                            : Text(_isEdit
                                     ? 'Save Changes'
-                                    : 'Create Reward',
-                                color: AppColors.white,
-                                fontSize: AppFontSize.small,
-                                fontWeight: FontWeight.w700,
-                              ),
+                                    : 'Create Reward', style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 16, fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
@@ -449,15 +393,10 @@ class _RewardFormSheetState extends State<_RewardFormSheet> {
         padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs + 2),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryColor : AppColors.background,
+          color: selected ? Luxe.brand : Theme.of(context).scaffoldBackgroundColor,
           borderRadius: BorderRadius.circular(BaseRadius.md),
         ),
-        child: CustomText(
-          text: label,
-          color: selected ? AppColors.white : AppColors.gray600,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
-        ),
+        child: Text(label, style: TextStyle(color: selected ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
       ),
     );
   }

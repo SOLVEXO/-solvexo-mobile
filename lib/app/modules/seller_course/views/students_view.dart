@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/data/repositories/seller_students_repository.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_course/controllers/students_controller.dart';
@@ -17,8 +18,8 @@ class StudentsView extends GetView<StudentsController> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Students', style: TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600, color: cs.onSurface)),
+      appBar: CustomAppBarTwo(
+        title: 'Students',
         actions: [
           Obx(() => IconButton(
                 key: const Key('exportStudents'),

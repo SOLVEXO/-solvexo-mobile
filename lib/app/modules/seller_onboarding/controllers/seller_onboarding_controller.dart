@@ -1,3 +1,4 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'dart:io';
 
 import 'package:book_store_app/app/components/app_image_picker.dart';
@@ -7,7 +8,6 @@ import 'package:book_store_app/app/data/repositories/seller_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
 import 'package:book_store_app/app/modules/category/models/category_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart' show SellerSheetFrame;
@@ -121,10 +121,10 @@ const kWhatYouSell = [
     tools: [
       ActivatedTool(
         'Inventory Manager',
-        AppColors.darkGreen,
-        AppColors.greenContainerInnerColor,
+        Color(0xFF17A07A),
+        Color(0xFF17A07A),
       ),
-      ActivatedTool('Shipping Manager', AppColors.iosBlue, AppColors.lightBlue),
+      ActivatedTool('Shipping Manager', Luxe.royal, Luxe.royal),
     ],
   ),
   WhatYouSellData(
@@ -135,8 +135,8 @@ const kWhatYouSell = [
     tools: [
       ActivatedTool(
         'Digital Delivery',
-        AppColors.purpleColor,
-        AppColors.lightPurple,
+        Luxe.royal,
+        Luxe.royal,
       ),
     ],
   ),

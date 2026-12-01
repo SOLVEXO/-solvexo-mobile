@@ -1,11 +1,10 @@
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/analytics/product_performance_model.dart';
 import 'package:book_store_app/app/modules/seller_analytics/controllers/seller_analytics_controller.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
@@ -23,28 +22,7 @@ class ProductsTab extends StatelessWidget {
       }
 
       if (controller.products.isEmpty) {
-        return Center(
-          child: Padding(
-            padding: EdgeInsets.all(BaseSpacing.xxl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.inventory_2_outlined,
-                  size: 48,
-                  color: AppColors.lightGrey,
-                ),
-                SizedBox(height: BaseSpacing.sm),
-                CustomText(
-                  text: 'No products yet',
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.extraSmall,
-                  fontWeight: FontWeight.w600,
-                ),
-              ],
-            ),
-          ),
-        );
+        return EmptyMessage(icon: Icons.inventory_2_outlined, title: 'No products yet');
       }
 
       return CustomRefreshWrapper(
@@ -76,12 +54,7 @@ class ProductsTab extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : CustomText(
-                          text: 'Load More',
-                          color: AppColors.primaryColor,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      : Text('Load More', style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               );
             }
@@ -109,14 +82,7 @@ class _ProductRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CustomText(
-                  text: product.name,
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w700,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(product.name, overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w700)),
               ),
               if (product.isLowPerformer)
                 Container(
@@ -125,15 +91,10 @@ class _ProductRow extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.orange.withOpacity(0.1),
+                    color: const Color(0xFFE39B2D).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(BaseRadius.pill),
                   ),
-                  child: CustomText(
-                    text: 'Low performer',
-                    color: AppColors.orange,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  child: Text('Low performer', style: TextStyle(color: const Color(0xFFE39B2D), fontSize: 10, fontWeight: FontWeight.w700)),
                 ),
             ],
           ),
@@ -162,13 +123,7 @@ class _ProductRow extends StatelessWidget {
           ),
           if (product.refundRatePercent > 0) ...[
             SizedBox(height: BaseSpacing.xxs),
-            CustomText(
-              text:
-                  '${product.refundRatePercent.toStringAsFixed(1)}% refund rate',
-              color: AppColors.red,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
+            Text('${product.refundRatePercent.toStringAsFixed(1)}% refund rate', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
         ],
       ),
@@ -186,14 +141,9 @@ class _Stat extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: AppColors.gray600),
+        Icon(icon, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
         SizedBox(width: BaseSpacing.xxs / 2),
-        CustomText(
-          text: label,
-          color: AppColors.gray600,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
-        ),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
       ],
     );
   }

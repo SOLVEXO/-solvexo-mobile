@@ -1,3 +1,4 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/data/repositories/auth_repository.dart';
 import 'package:book_store_app/utils/password_rules.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
@@ -41,11 +42,11 @@ class SellerPasswordSecurityController extends GetxController {
 
   Color get strengthColor {
     switch (strengthLabel) {
-      case 'Weak': return const Color(0xFFEC3B3B);
-      case 'Fair': return const Color(0xFFFF9500);
-      case 'Good': return const Color(0xFF007AFF);
-      case 'Strong': return const Color(0xFF34C759);
-      default: return const Color(0xFFE8E8E8);
+      case 'Weak': return const Color(0xFFDE4560);
+      case 'Fair': return const Color(0xFFE39B2D);
+      case 'Good': return Luxe.royal;
+      case 'Strong': return const Color(0xFF17A07A);
+      default: return const Color(0xFFE9E3D3);
     }
   }
 

@@ -1,7 +1,5 @@
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_analytics_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +7,7 @@ import 'package:intl/intl.dart';
 
 /// The seller-analytics blue used for the "Clicks" series — same hue as the
 /// `products` activity-log category (`activity_log_tile.dart`), reused here
-/// for a second series alongside `AppColors.primaryColor`. Validated against
+/// for a second series alongside `Luxe.brand`. Validated against
 /// the app's white card surface with `dataviz`'s
 /// `scripts/validate_palette.js` ("#d97757,#2563EB" — all checks pass,
 /// worst-case CVD ΔE 27.0).
@@ -76,7 +74,7 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: const [
-        _LegendItem(color: AppColors.primaryColor, label: 'Impressions'),
+        _LegendItem(color: Luxe.brand, label: 'Impressions'),
         SizedBox(width: 14),
         _LegendItem(color: _kClicksSeriesColor, label: 'Clicks'),
       ],
@@ -96,7 +94,7 @@ class _LegendItem extends StatelessWidget {
       children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
-        CustomText(text: label, fontSize: AppFontSize.tiny, color: AppColors.gray600, fontWeight: FontWeight.w600),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -125,7 +123,7 @@ class _TrendChart extends StatelessWidget {
           show: true,
           drawVerticalLine: false,
           horizontalInterval: ceilingY / 4,
-          getDrawingHorizontalLine: (_) => FlLine(color: AppColors.lightGrey2, strokeWidth: 1),
+          getDrawingHorizontalLine: (_) => FlLine(color: Theme.of(context).colorScheme.outlineVariant, strokeWidth: 1),
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
@@ -135,12 +133,7 @@ class _TrendChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 32,
-              getTitlesWidget: (value, meta) => CustomText(
-                text: value >= 1000 ? '${(value / 1000).toStringAsFixed(0)}k' : value.toStringAsFixed(0),
-                color: AppColors.gray600,
-                fontWeight: FontWeight.w600,
-                fontSize: 9.5,
-              ),
+              getTitlesWidget: (value, meta) => Text(value >= 1000 ? '${(value / 1000).toStringAsFixed(0)}k' : value.toStringAsFixed(0), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -154,12 +147,7 @@ class _TrendChart extends StatelessWidget {
                 final d = DateTime.tryParse(byDate[i].date);
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: CustomText(
-                    text: d != null ? DateFormat('M/d').format(d) : byDate[i].date,
-                    color: AppColors.gray600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 9.5,
-                  ),
+                  child: Text(d != null ? DateFormat('M/d').format(d) : byDate[i].date, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9.5, fontWeight: FontWeight.w600)),
                 );
               },
             ),
@@ -167,13 +155,13 @@ class _TrendChart extends StatelessWidget {
         ),
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => AppColors.black2,
+            getTooltipColor: (_) => Theme.of(context).colorScheme.onSurface,
             getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
               final isImpressions = s.barIndex == 0;
               final point = byDate[s.x.toInt()];
               return LineTooltipItem(
                 '${isImpressions ? 'Impressions' : 'Clicks'}: ${isImpressions ? point.impressions : point.clicks}',
-                const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 11, fontWeight: FontWeight.w600),
               );
             }).toList(),
           ),
@@ -183,7 +171,7 @@ class _TrendChart extends StatelessWidget {
             spots: impressionSpots,
             isCurved: true,
             curveSmoothness: 0.25,
-            color: AppColors.primaryColor,
+            color: Luxe.brand,
             barWidth: 2.5,
             dotData: const FlDotData(show: false),
             belowBarData: BarAreaData(show: false),

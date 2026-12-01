@@ -1,8 +1,5 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -17,10 +14,10 @@ const _kPickableStatuses = [
 ];
 
 Color _statusColor(OrderStatus s) => switch (s) {
-      OrderStatus.completed => AppColors.greenSuccess,
-      OrderStatus.processing => AppColors.iosBlue,
-      OrderStatus.shipped => const Color(0xFF5856D6),
-      _ => AppColors.iosOrange,
+      OrderStatus.completed => const Color(0xFF17A07A),
+      OrderStatus.processing => Luxe.royal,
+      OrderStatus.shipped => const Color(0xFF1F5A9C),
+      _ => const Color(0xFFE39B2D),
     };
 
 String _statusLabel(OrderStatus s) => switch (s) {
@@ -284,7 +281,7 @@ class _TrackingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF5856D6).withOpacity(0.04),
+      color: const Color(0xFF1F5A9C).withOpacity(0.04),
       padding: const EdgeInsets.fromLTRB(
         AppDimen.allPadding,
         14,
@@ -297,29 +294,18 @@ class _TrackingSection extends StatelessWidget {
           Row(
             children: [
               const Icon(Icons.local_shipping_outlined,
-                  size: 15, color: Color(0xFF5856D6)),
+                  size: 15, color: Color(0xFF1F5A9C)),
               const SizedBox(width: 6),
-              const CustomText(
-                text: 'Tracking Details',
-                fontFamily: AppTextStyles.headingFontFamily,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF5856D6),
-              ),
+              const Text('Tracking Details', style: TextStyle(color: Color(0xFF1F5A9C), fontSize: 13, fontWeight: FontWeight.w700, fontFamily: AppTextStyles.headingFontFamily)),
               const Spacer(),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
+                  color: const Color(0xFFDE4560).withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const CustomText(
-                  text: 'Required',
-                  fontSize: AppFontSize.tiny,
-                  color: Colors.red,
-                  fontWeight: FontWeight.w600,
-                ),
+                child: const Text('Required', style: TextStyle(color: Color(0xFFDE4560), fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -353,13 +339,9 @@ class _TrackingSection extends StatelessWidget {
             Row(
               children: [
                 const Icon(Icons.error_outline,
-                    size: 13, color: Colors.red),
+                    size: 13, color: Color(0xFFDE4560)),
                 const SizedBox(width: 5),
-                CustomText(
-                  text: error!,
-                  fontSize: AppFontSize.tiny,
-                  color: Colors.red,
-                ),
+                Text(error!, style: TextStyle(color: const Color(0xFFDE4560), fontSize: 12)),
               ],
             ),
           ],
@@ -391,46 +373,41 @@ class _TrackingField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
-          text: label,
-          fontSize: AppFontSize.tiny,
-          color: AppColors.lightGrey5,
-          fontWeight: FontWeight.w500,
-        ),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.outlineVariant, fontSize: 12, fontWeight: FontWeight.w500)),
         const SizedBox(height: 5),
         TextField(
           controller: controller,
           enabled: enabled,
           keyboardType: keyboardType,
           onChanged: (_) => onChanged(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.black2,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               fontSize: 13,
-              color: AppColors.lightGrey5,
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
             filled: true,
-            fillColor: AppColors.white,
+            fillColor: Theme.of(context).colorScheme.surface,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide:
-                  const BorderSide(color: AppColors.lightGrey2, width: 1),
+                  BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide:
-                  const BorderSide(color: AppColors.lightGrey2, width: 1),
+                  BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide: const BorderSide(
-                  color: Color(0xFF5856D6), width: 1.5),
+                  color: Color(0xFF1F5A9C), width: 1.5),
             ),
           ),
         ),

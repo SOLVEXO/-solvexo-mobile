@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/services/device_camera.dart';
 import 'dart:io';
 
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/common_models/user_model.dart';
 import 'package:book_store_app/app/data/repositories/auth_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
@@ -115,14 +114,14 @@ class SellerEditProfileController extends GetxController {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: Get.theme.colorScheme.outlineVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const CustomText(text: 'Choose from Gallery'),
+              title: const Text('Choose from Gallery', style: TextStyle(fontSize: 14)),
               onTap: () async {
                 Get.back();
                 final f = await _uploadRepo.pickImage(source: ImageSource.gallery);
@@ -132,7 +131,7 @@ class SellerEditProfileController extends GetxController {
             if (DeviceCamera.available)
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded),
-                title: const CustomText(text: 'Take Photo'),
+                title: const Text('Take Photo', style: TextStyle(fontSize: 14)),
                 onTap: () async {
                   Get.back();
                   final f = await _uploadRepo.pickImage(source: ImageSource.camera);
@@ -141,8 +140,8 @@ class SellerEditProfileController extends GetxController {
               ),
             if (user.value?.profileImage != null || selectedImage.value != null)
               ListTile(
-                leading: const Icon(Icons.delete_rounded, color: Colors.red),
-                title: const CustomText(text: 'Remove Photo', color: Colors.red),
+                leading: const Icon(Icons.delete_rounded, color: Color(0xFFDE4560)),
+                title: const Text('Remove Photo', style: TextStyle(color: Color(0xFFDE4560), fontSize: 14)),
                 onTap: () {
                   Get.back();
                   selectedImage.value = null;

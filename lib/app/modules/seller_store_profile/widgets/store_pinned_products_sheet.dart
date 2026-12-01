@@ -1,10 +1,8 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/repositories/seller_product_repository.dart';
 import 'package:book_store_app/app/modules/seller_store_profile/controllers/seller_store_profile_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -124,8 +122,8 @@ class _StorePinnedProductsSheetState extends State<StorePinnedProductsSheet> {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
@@ -138,7 +136,7 @@ class _StorePinnedProductsSheetState extends State<StorePinnedProductsSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.lightGrey2,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -153,19 +151,9 @@ class _StorePinnedProductsSheetState extends State<StorePinnedProductsSheet> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: CustomText(
-                          text: 'Pinned Products',
-                          color: AppColors.black2,
-                          fontSize: AppFontSize.small2,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        child: Text('Pinned Products', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.bold)),
                       ),
-                      CustomText(
-                        text: '${_selected.length} selected',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      Text('${_selected.length} selected', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -179,28 +167,19 @@ class _StorePinnedProductsSheetState extends State<StorePinnedProductsSheet> {
                     ),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: CustomText(
-                        text: 'Showing your first 100 products.',
-                        color: AppColors.lightGrey7,
-                        fontSize: AppFontSize.tiny,
-                      ),
+                      child: Text('Showing your first 100 products.', style: TextStyle(color: Theme.of(context).colorScheme.surfaceContainerHighest, fontSize: 12)),
                     ),
                   ),
                 Expanded(
                   child: _isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.primaryColor,
+                            color: Luxe.brand,
                           ),
                         )
                       : ordered.isEmpty
                       ? Center(
-                          child: CustomText(
-                            text: 'No products yet.',
-                            color: AppColors.gray600,
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          child: Text('No products yet.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                         )
                       : ListView.separated(
                           controller: scrollController,
@@ -252,24 +231,19 @@ class _StorePinnedProductsSheetState extends State<StorePinnedProductsSheet> {
                       constraints: const BoxConstraints(minHeight: 50),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryColor,
+                        color: Luxe.brand,
                         borderRadius: BorderRadius.circular(BaseRadius.md),
                       ),
                       child: _isSaving
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: AppColors.white,
+                                color: Theme.of(context).colorScheme.surface,
                               ),
                             )
-                          : CustomText(
-                              text: 'Save',
-                              color: AppColors.white,
-                              fontSize: AppFontSize.small,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          : Text('Save', style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ),
@@ -310,8 +284,8 @@ class _ProductRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isSelected
-            ? AppColors.primaryColor.withOpacity(0.06)
-            : AppColors.background,
+            ? Luxe.brand.withOpacity(0.06)
+            : Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(BaseRadius.md),
       ),
       child: Row(
@@ -319,7 +293,7 @@ class _ProductRow extends StatelessWidget {
           Checkbox(
             value: isSelected,
             onChanged: (_) => onToggle(),
-            activeColor: AppColors.primaryColor,
+            activeColor: Luxe.brand,
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(BaseRadius.sm),
@@ -335,21 +309,9 @@ class _ProductRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: name,
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(name, overflow: TextOverflow.ellipsis, maxLines: 1, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                 if (price != null)
-                  CustomText(
-                    text: StoreCurrency.format(price),
-                    color: AppColors.gray600,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  Text(StoreCurrency.format(price), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10.5, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -360,8 +322,8 @@ class _ProductRow extends StatelessWidget {
                 Icons.keyboard_arrow_up_rounded,
                 size: 22,
                 color: onMoveUp != null
-                    ? AppColors.black2
-                    : AppColors.lightGrey7,
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.surfaceContainerHighest,
               ),
             ),
             GestureDetector(
@@ -370,8 +332,8 @@ class _ProductRow extends StatelessWidget {
                 Icons.keyboard_arrow_down_rounded,
                 size: 22,
                 color: onMoveDown != null
-                    ? AppColors.black2
-                    : AppColors.lightGrey7,
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.surfaceContainerHighest,
               ),
             ),
           ],

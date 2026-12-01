@@ -58,6 +58,8 @@ can tell a screen-only task from one that needs API work.
 | AI Studio: next reset date on the credits card | ai-hub | "Last reset 1 Dec" (the server sends `lastResetAt` only). | No next-reset field. | post-release (needs API) |
 | AI Studio: History status filter (done / failed / running) | ai-history | Tool filter chips only. | `generations` has no status filter. | post-release (needs API) |
 | AI Studio: plan-locked and AI-off known up front | ai-hub | Reactive: the tool screen shows the locked / AI-off card after the server answers 403. Asking first would add an API call. SEO Booster is not plan-gated by the API's generate route, so SEO shows no locked card in practice. | Entitlements summary and the AI feature map exist. | post-release |
-| AI Studio: the hub credits are not refreshed when you come back from a tool | ai-hub | Shown from the load when the hub opened (pull to refresh updates). Fixing it adds an API call on return. | n/a | post-release (behaviour change) |
 
+| After a seller signs in the app also calls buyer-only endpoints (`children`, `courses/mine`, `premium/me`) and gets 403 | s-dash | Yes: three 403s in the log right after seller login (nothing is shown to the seller). | Correct on the server (buyer-only). | post-release (app behaviour, left as is by the "no API change" rule) |
+| Promotions analytics chart keeps its palette-validated blue | s-promo-detail | Yes. | n/a | by design |
+| AI Studio: SEO Booster cannot be plan-locked live | ai-seo | Built and tested; the API has no plan check on SEO generate. | Missing gate on `seo-booster/generate`. | needs API |
 Everything listed here keeps its current behaviour; nothing was removed.

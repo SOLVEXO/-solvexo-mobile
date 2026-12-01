@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/data/repositories/seller_course_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
@@ -29,8 +30,8 @@ class CourseBuilderView extends GetView<CourseBuilderController> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(
-              title: Text(controller.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            appBar: CustomAppBarTwo(
+              title: controller.title,
               actions: [
                 IconButton(
                   key: const Key('openStudents'),

@@ -1,16 +1,12 @@
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/platform_plans/platform_addon_model.dart';
 import 'package:book_store_app/app/data/models/platform_plans/platform_entitlements_model.dart';
 import 'package:book_store_app/app/data/models/platform_plans/platform_invoice_model.dart';
 import 'package:book_store_app/app/data/models/platform_plans/platform_plan_model.dart';
 import 'package:book_store_app/app/data/models/platform_plans/platform_subscription_model.dart';
 import 'package:book_store_app/app/modules/seller_platform_plans/controllers/seller_platform_plans_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
@@ -171,22 +167,17 @@ class MyPlanCard extends StatelessWidget {
       context,
       title: 'Cancel Plan?',
       confirmLabel: 'Cancel Plan',
-      confirmColor: AppColors.red,
+      confirmColor: Theme.of(context).colorScheme.error,
       contentBuilder: (_) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text:
-                'Your store moves to the free plan at the end of the current billing period — you keep full access until then.',
-            fontSize: AppFontSize.tiny,
-            color: AppColors.grey,
-          ),
+          Text('Your store moves to the free plan at the end of the current billing period — you keep full access until then.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
           SizedBox(height: BaseSpacing.xs),
-          CustomTextField(
+          LuxeField(
             controller: reasonCtrl,
-            hintText: 'Reason (optional)',
-            isborder: true,
+            label: 'Reason (optional)',
+            
             maxLength: 500,
           ),
         ],

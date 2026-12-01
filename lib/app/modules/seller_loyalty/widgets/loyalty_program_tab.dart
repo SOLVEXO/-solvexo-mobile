@@ -1,12 +1,8 @@
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/loyalty/loyalty_program_model.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/controllers/seller_loyalty_controller.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
@@ -80,14 +76,9 @@ class _LoyaltyProgramTabState extends State<LoyaltyProgramTab> {
               activeTrackColor: Luxe.brand,
               onChanged: c.isSavingProgram.value ? null : c.toggleEnabled,
             ),
-            child: CustomText(
-              text: program.isEnabled
+            child: Text(program.isEnabled
                   ? 'Buyers can earn and redeem points at your store.'
-                  : 'Enable to let buyers start earning points on purchases.',
-              color: AppColors.gray600,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
+                  : 'Enable to let buyers start earning points on purchases.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
           ),
           SizedBox(height: BaseSpacing.md),
           _SectionCard(
@@ -223,23 +214,23 @@ class _TiersEditor extends StatelessWidget {
       contentBuilder: (_) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomTextField(
-            hintText: 'Tier name (e.g. Gold)',
+          LuxeField(
+            label: 'Tier name (e.g. Gold)',
             controller: nameCtrl,
-            isborder: true,
+            
           ),
           SizedBox(height: BaseSpacing.sm),
-          CustomTextField(
-            hintText: 'Minimum lifetime points',
+          LuxeField(
+            label: 'Minimum lifetime points',
             controller: minPointsCtrl,
-            isborder: true,
+            
             keyboardType: TextInputType.number,
           ),
           SizedBox(height: BaseSpacing.sm),
-          CustomTextField(
-            hintText: 'Benefits, comma separated',
+          LuxeField(
+            label: 'Benefits, comma separated',
             controller: benefitsCtrl,
-            isborder: true,
+            
           ),
         ],
       ),
@@ -284,13 +275,7 @@ class _TiersEditor extends StatelessWidget {
           if (tiers.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: BaseSpacing.sm),
-              child: CustomText(
-                text:
-                    'No tiers configured yet. Add one to reward your most loyal buyers.',
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w600,
-              ),
+              child: Text('No tiers configured yet. Add one to reward your most loyal buyers.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ...tiers.asMap().entries.map((entry) {
             final i = entry.key;
@@ -302,7 +287,7 @@ class _TiersEditor extends StatelessWidget {
                 vertical: BaseSpacing.xs + 2,
               ),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(BaseRadius.md),
               ),
               child: Row(
@@ -311,25 +296,10 @@ class _TiersEditor extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CustomText(
-                          text: t.name,
-                          color: AppColors.black2,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        CustomText(
-                          text: '${t.minPoints}+ lifetime points',
-                          color: AppColors.gray600,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        Text(t.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w700)),
+                        Text('${t.minPoints}+ lifetime points', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                         if (t.benefits.isNotEmpty)
-                          CustomText(
-                            text: t.benefits.join(' · '),
-                            color: AppColors.gray600,
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          Text(t.benefits.join(' · '), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
@@ -338,7 +308,7 @@ class _TiersEditor extends StatelessWidget {
                     icon: Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: AppColors.primaryColor,
+                      color: Luxe.brand,
                     ),
                     onPressed: () =>
                         _openTierSheet(context, existing: t, index: i),
@@ -348,7 +318,7 @@ class _TiersEditor extends StatelessWidget {
                     icon: Icon(
                       Icons.delete_outline_rounded,
                       size: 18,
-                      color: AppColors.red,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                     onPressed: () => _deleteTier(i),
                   ),
@@ -364,15 +334,10 @@ class _TiersEditor extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: BaseSpacing.sm),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.primaryColor, width: 1.5),
+                border: Border.all(color: Luxe.brand, width: 1.5),
                 borderRadius: BorderRadius.circular(BaseRadius.md),
               ),
-              child: CustomText(
-                text: '+ Add Tier',
-                color: AppColors.primaryColor,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w700,
-              ),
+              child: Text('+ Add Tier', style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.w700)),
             ),
           ),
         ],

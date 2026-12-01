@@ -94,6 +94,21 @@ Status: **DONE** = in this branch; **TODO** = restyle with the Luxe widgets.
 | ai-email | `EmailCampaignView` | DONE (session 10: plan-locked card checked live on the free-plan seller; draft only, no audience or send: see DESIGN_GAPS) |
 | ai-image | `ImageEnhancerView` | DONE (session 10: photo drop zone, before/after, running / done / failed; the live enhance is refused locally because upload URLs are 127.0.0.1, so running and done were checked on seeded History; no notification when ready: see DESIGN_GAPS) |
 
+## Final seller sweep (session 11)
+Every seller row above is DONE or listed in `DESIGN_GAPS.md`. The sweep opened all 38 seller routes
+(dashboard to AI Studio, each tool) on the iOS simulator at text 1.0, text 1.3 and a forced 360 pt width
+and read the debug log for overflow (none). Also checked live: store picker with two stores, plan-expired screen,
+seller-scope maintenance banner + error/Retry, switch to buyer and back, course video upload (progress, cancel,
+network failure, retry), payout sheets at 1.3, a successful password change (new tokens stored, session stays,
+old password refused), AI image enhance running then done.
+
+Seller code is now Luxe only: no `AppColors`, `CustomText`, `CustomTextField`, raw `AppBar` or `AppFontSize`
+left (guarded by `test/seller/seller_sweep_rules_test.dart`); old loyalty / analytics / store-profile text and colours
+use theme colours; loyalty sheets use `LuxeField`; the course builder and students screens use the Luxe app bar;
+the maintenance banner is gold, not lilac. Removed as unreachable (no import, route or test):
+`product_status_badge.dart`, `product_type_badge.dart`, `store_profile_shimmer.dart`.
+360 pt was forced with a local-only `DEV_FORCE_WIDTH` define (not committed), because no simulator is 360 pt wide.
+
 ## Shared / buyer rows added with the 88-screen prototype
 | HTML id | Flutter module | Status |
 |---|---|---|

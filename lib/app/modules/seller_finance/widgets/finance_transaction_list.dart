@@ -29,9 +29,9 @@ extension _TransactionTypeVisuals on FinanceTransactionType {
       case FinanceTransactionType.sale:
         return const Color(0xFF16A34A);
       case FinanceTransactionType.payout:
-        return const Color(0xFF2563EB);
+        return const Color(0xFF1F5A9C);
       case FinanceTransactionType.fee:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFE39B2D);
       case FinanceTransactionType.refund:
         return const Color(0xFFDC2626);
       case FinanceTransactionType.adjustment:
@@ -42,15 +42,15 @@ extension _TransactionTypeVisuals on FinanceTransactionType {
   Color get bgColor {
     switch (this) {
       case FinanceTransactionType.sale:
-        return const Color(0xFFDCFCE7);
+        return const Color(0x2117A07A);
       case FinanceTransactionType.payout:
         return const Color(0xFFDBEAFE);
       case FinanceTransactionType.fee:
-        return const Color(0xFFFEF3C7);
+        return const Color(0x29E39B2D);
       case FinanceTransactionType.refund:
-        return const Color(0xFFFEE2E2);
+        return const Color(0x1FDE4560);
       case FinanceTransactionType.adjustment:
-        return const Color(0xFFF3E8FF);
+        return const Color(0x241F5A9C);
     }
   }
 }
