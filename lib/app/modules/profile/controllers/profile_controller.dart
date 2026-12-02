@@ -332,7 +332,7 @@ class ProfileController extends GetxController {
         user.value = userData;
         _updateControllers();
         if (Get.isRegistered<CurrencyController>()) {
-          Get.find<CurrencyController>().adoptAccountCurrency(userData.currencyPreference);
+          Get.find<CurrencyController>().adoptAccount(userData.displayCurrency, userData.currencyPreference);
         }
         debugPrint('Profile loaded successfully: ${userData.name}');
       } else {

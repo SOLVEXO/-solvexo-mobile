@@ -437,6 +437,7 @@ class AuthRepository {
     String? profileImage,
     String? address,
     String? currencyPreference,
+    String? displayCurrency,
   }) async {
     try {
       final Map<String, dynamic> data = {};
@@ -447,6 +448,8 @@ class AuthRepository {
       if (profileImage != null) data['profileImage'] = profileImage;
       if (address != null) data['address'] = address;
       if (currencyPreference != null) data['currencyPreference'] = currencyPreference;
+      // Display-only currency (the menu next to the notification icon): never charged.
+      if (displayCurrency != null) data['displayCurrency'] = displayCurrency;
 
       final response = await _baseClient.put(
         ApiConstants.updateUserProfile,

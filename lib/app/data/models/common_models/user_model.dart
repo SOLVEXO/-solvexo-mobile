@@ -11,7 +11,8 @@ class UserModel {
   final String? googleId;
   final String? facebookId;
   final String? appleId;
-  final String? currencyPreference; // 'PKR' | 'USD' | null (not yet chosen)
+  final String? currencyPreference; // CHARGE currency 'PKR' | 'USD' | null (not yet chosen)
+  final String? displayCurrency; // DISPLAY-ONLY currency (never charged)
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -29,6 +30,7 @@ class UserModel {
     this.facebookId,
     this.appleId,
     this.currencyPreference,
+    this.displayCurrency,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -48,6 +50,7 @@ class UserModel {
       facebookId: json['facebookId'] as String?,
       appleId: json['appleId'] as String?,
       currencyPreference: json['currencyPreference'] as String?,
+      displayCurrency: json['displayCurrency'] as String?,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
@@ -91,6 +94,7 @@ class UserModel {
     String? facebookId,
     String? appleId,
     String? currencyPreference,
+    String? displayCurrency,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -108,6 +112,7 @@ class UserModel {
       facebookId: facebookId ?? this.facebookId,
       appleId: appleId ?? this.appleId,
       currencyPreference: currencyPreference ?? this.currencyPreference,
+      displayCurrency: displayCurrency ?? this.displayCurrency,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

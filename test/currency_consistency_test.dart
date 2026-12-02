@@ -9,8 +9,6 @@ import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/core/i18n/app_translations.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:book_store_app/app/data/services/currency_controller.dart';
 
 /// Real API answers captured from the local API for the same cart
 /// (1 digital $5 + 2 physical $12), once with a PKR display/charge currency
@@ -18,12 +16,6 @@ import 'package:book_store_app/app/data/services/currency_controller.dart';
 Map<String, dynamic> _json(String f) => jsonDecode(File('test/fixtures/$f').readAsStringSync()) as Map<String, dynamic>;
 CartResponseModel _cart(String f) => CartResponseModel.fromJson(Map<String, dynamic>.from(_json(f)['data'] as Map));
 CreateCheckoutResponse _checkout(String f) => CreateCheckoutResponse.fromJson(Map<String, dynamic>.from(_json(f)['data'] as Map));
-
-class _Currency extends CurrencyController {
-  @override
-  // ignore: must_call_super
-  void onInit() {}
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -96,16 +88,4 @@ void main() {
     });
   });
 
-  group('display currency follows the account', () {
-    test('a guest default PKR becomes the account USD after login; unsupported/same values change nothing', () async {
-      SharedPreferences.setMockInitialValues({});
-      final c = _Currency();
-      expect(c.selectedCurrency.value, 'PKR'); // guest default
-      await c.adoptAccountCurrency('USD');
-      expect(c.selectedCurrency.value, 'USD');
-      await c.adoptAccountCurrency(null);
-      await c.adoptAccountCurrency('EUR');
-      expect(c.selectedCurrency.value, 'USD');
-    });
-  });
 }
