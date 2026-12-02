@@ -358,6 +358,17 @@ class _PackageRow extends StatelessWidget {
                   _how(),
                   style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
+                // Cash on delivery, not collected yet: what the rider will ask for,
+                // in the order's own currency (the server's total, formatted only).
+                if (order.paymentType == 'cash_on_delivery' && order.paymentStatus != 'paid')
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '${'Pay'.tr} ${order.formattedTotal} ${'on delivery'.tr}',
+                      key: Key('codDue_$index'),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface),
+                    ),
+                  ),
               ],
             ),
           ),

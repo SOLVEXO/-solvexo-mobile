@@ -82,4 +82,12 @@ void main() {
     expect(find.textContaining('in cash'), findsOneWidget);
     expect(find.text('Track order'), findsNothing);
   });
+
+  testWidgets('unpaid cash-on-delivery package says what to pay on delivery (server total, order currency)', (tester) async {
+    await _open(tester, const PaymentSuccessArgs(checkoutId: 'chk1', orderIds: ['a', 'b']), _Orders(_fixtureOrders()));
+    expect(find.byKey(const Key('codDue_1')), findsOneWidget);
+    expect(find.text('Pay Rs 1,140 on delivery'), findsOneWidget);
+    // The free, already-paid package has none.
+    expect(find.byKey(const Key('codDue_2')), findsNothing);
+  });
 }
