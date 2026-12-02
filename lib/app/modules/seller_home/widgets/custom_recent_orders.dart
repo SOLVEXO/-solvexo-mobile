@@ -1,5 +1,4 @@
 import 'package:book_store_app/app/components/skeleton.dart';
-import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_badge.dart';
@@ -50,7 +49,7 @@ class _OrderCard extends StatelessWidget {
       statusTone: tone,
       title: _itemsSummary,
       meta: order.customerName,
-      amountText: StoreCurrency.format(order.amount),
+      amountText: order.money(order.amount),
       date: order.date,
       onTap: () => Get.toNamed(Routes.sellerOrderDetail, arguments: order),
     );

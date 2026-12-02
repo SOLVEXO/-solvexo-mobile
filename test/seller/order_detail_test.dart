@@ -169,4 +169,12 @@ void main() {
     }
     expect(find.byKey(const Key('openTracking')), findsOneWidget);
   });
+
+  test('a list row of a PKR order in a USD store shows rupees, not dollars (the real list answer)', () {
+    final pkr = SellerOrder.fromApiJson({'orderId': 'o1', 'orderNumber': 'ORD-1', 'customer': {'name': 'B'}, 'amount': 6642, 'currency': 'PKR', 'status': 'pending'});
+    expect(pkr.currency, 'PKR');
+    expect(pkr.money(pkr.amount), 'Rs 6,642');
+    final usd = SellerOrder.fromApiJson({'orderId': 'o2', 'orderNumber': 'ORD-2', 'customer': {'name': 'B'}, 'amount': 12, 'currency': 'USD', 'status': 'pending'});
+    expect(usd.money(usd.amount), '\$12.00');
+  });
 }

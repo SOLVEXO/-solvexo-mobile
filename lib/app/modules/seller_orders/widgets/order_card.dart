@@ -3,7 +3,6 @@ import 'package:book_store_app/app/modules/seller_orders/widgets/order_filter_ba
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_badge.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/order_status_picker_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +48,7 @@ class OrderCard extends StatelessWidget {
       statusTone: statusTone,
       title: title,
       meta: '${order.customerName}${order.primaryType.isEmpty ? '' : ' · ${order.primaryType}'}',
-      amountText: StoreCurrency.format(order.amount),
+      amountText: order.money(order.amount),
       date: order.date,
       onTap: _openDetail,
       badges: [

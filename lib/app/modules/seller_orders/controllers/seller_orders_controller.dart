@@ -430,6 +430,9 @@ class SellerOrder {
       cancelReason: _str(json['cancelReason'] ?? json['cancellationReason']),
       giftNote: _str(json['giftMessage'] ?? json['giftNote']),
       buyerPhone: _str(customer['phone'] ?? rawAddress?['phone'] ?? json['buyerPhone']),
+      // The list row carries the order's own currency too (a PKR order in a
+      // USD store); amounts are in it, never in the store's currency.
+      currency: _str(json['currency']),
       createdAt: _date(json['date']),
     );
   }

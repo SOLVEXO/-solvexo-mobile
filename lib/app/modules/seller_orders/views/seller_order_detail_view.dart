@@ -1,6 +1,5 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_order_detail_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
 import 'package:book_store_app/app/modules/seller_orders/models/seller_order_extras.dart';
@@ -319,7 +318,7 @@ class _StatusCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(order.date, style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
             const SizedBox(height: 12),
-            Text(StoreCurrency.format(order.amount), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+            Text(order.money(order.amount), style: const TextStyle(fontFamily: Luxe.serif, fontSize: 26, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
           ],
         ),
       ),
