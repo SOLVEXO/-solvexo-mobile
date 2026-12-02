@@ -11,6 +11,13 @@ nice to have.
 
 ## Money and orders
 
+**P0 (found session 16, app side fixed; the server still has a related risk)**
+
+| # | Endpoint | Finding | What the app does today | Priority |
+|---|---|---|---|---|
+| B0 | `PUT /api/users/profile` | The profile has two fields: `currencyPreference` (PKR/USD) is the **charge** currency, used by `create-checkout` and the default of `cart/unified`; `displayCurrency` (any ISO code) is **display only** ("Charging never reads these"). The server is correct. The **app** used to write `currencyPreference` when the buyer picked a currency in the display menu, so changing the menu changed what checkout charged (verified: PKR buyer picks USD -> `create-checkout` answered `currency: USD`). Fixed in the app: the menu now writes only `displayCurrency`. | Fixed (session 16). | P0, resolved in app |
+| B0a | `POST /api/checkout/create-checkout`, `GET /api/cart/unified` | Residual risk: when `currencyPreference` is `null` the server falls back to **PKR** (`resolveCheckoutCurrency`). Docs 2.2 say the charge currency is `chargeCurrencyFor` (PKR -> PKR, else USD), derived from the buyer's country. There is no `chargeCurrencyFor` in the API code, so a non-Pakistan buyer with no saved preference is charged in PKR (card is offered only for USD). Also any client can still send `currencyPreference` in the `create-checkout` body, which overrides the account (the app never does). | The app never sends it. The server should set `currencyPreference` at signup from the detected country, and ignore a body value that differs from the account, or restrict it. | P0 (server) |
+
 | # | Endpoint | Missing field or check | What the app does today | Priority |
 |---|---|---|---|---|
 | B1 | `POST /api/checkout/create-checkout` | Each `items[].price` / `totalPrice` is in the **seller's own currency** (`items[].currency`), while `subtotal`, `shippingFee` and `totalAmount` are in the **checkout currency**. The answer has no per-line amount in the checkout currency, and `summary.digitalSubtotal` / `physicalSubtotal` are in the line currency too. | The app expresses each line in the checkout currency using `checkout.fxSnapshots[]` (the rates the server froze on that checkout, same rounding as the API). The charged amounts are never recomputed. Risk: if the server rounds differently, a line can differ by 1 unit from the server's own subtotal. | High |
