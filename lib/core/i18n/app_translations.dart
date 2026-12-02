@@ -34,6 +34,8 @@ class AppTranslations extends Translations {
     'Account': 'اکاؤنٹ',
 
     // Common states
+    "We can't open this page": 'ہم یہ صفحہ نہیں کھول سکتے',
+    'The information needed for this page is missing. Go back and open it again.': 'اس صفحے کے لیے درکار معلومات موجود نہیں۔ واپس جا کر دوبارہ کھولیں۔',
     'Try again': 'دوبارہ کوشش کریں',
     'Retry': 'دوبارہ کوشش کریں',
     'Something went wrong. Please try again.':

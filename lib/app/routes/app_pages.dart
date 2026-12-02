@@ -34,6 +34,11 @@ import '../modules/edit_profile/bindings/edit_profile_binding.dart';
 import '../modules/edit_profile/views/edit_profile_view.dart';
 import '../modules/forget_password/bindings/forget_password_binding.dart';
 import '../modules/forget_password/views/forget_password_view.dart';
+import '../components/route_args_guard.dart';
+import '../modules/seller_products/controllers/seller_products_controller.dart' show SellerProduct;
+import '../modules/seller_orders/controllers/seller_orders_controller.dart' show SellerOrder;
+import '../modules/help_center/models/faq_model.dart';
+import '../modules/myorders/models/my_order_model.dart' show OrderModel;
 import '../modules/help_center/bindings/faq_binding.dart';
 import '../modules/help_center/views/faq_detail_view.dart';
 import '../modules/help_center/views/faq_list_view.dart';
@@ -216,8 +221,10 @@ class AppPages {
     ),
     GetPage(
       name: Routes.sellerOrderDetail,
-      page: () => const SellerOrderDetailView(),
-      binding: SellerOrderDetailBinding(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<SellerOrder>(), child: () => const SellerOrderDetailView()),
+      binding: BindingsBuilder(() {
+        if (hasRouteArgs<SellerOrder>()) SellerOrderDetailBinding().dependencies();
+      }),
     ),
     GetPage(
       name: Routes.sellerReturns,
@@ -231,8 +238,10 @@ class AppPages {
     ),
     GetPage(
       name: Routes.editSellerProduct,
-      page: () => EditSellerProductView(),
-      binding: EditSellerProductBinding(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<SellerProduct>(), child: () => EditSellerProductView()),
+      binding: BindingsBuilder(() {
+        if (hasRouteArgs<SellerProduct>()) EditSellerProductBinding().dependencies();
+      }),
     ),
     GetPage(
       name: Routes.sellerProducts,
@@ -376,8 +385,10 @@ class AppPages {
     ),
     GetPage(
       name: Routes.aiStudioGenerationDetail,
-      page: () => const AiGenerationDetailView(),
-      binding: AiGenerationDetailBinding(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<String>(test: (v) => v.isNotEmpty), child: () => const AiGenerationDetailView()),
+      binding: BindingsBuilder(() {
+        if (hasRouteArgs<String>(test: (v) => v.isNotEmpty)) AiGenerationDetailBinding().dependencies();
+      }),
     ),
     GetPage(
       name: Routes.aiStudioListingWriter,
@@ -564,7 +575,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.refundRequestView,
-      page: () => RefundRequestView(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<OrderModel>(), child: () => RefundRequestView()),
       binding: RefundRequestBinding(),
     ),
     GetPage(
@@ -579,7 +590,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.faqDetailView,
-      page: () => FAQDetailView(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<FaqModel>(), child: () => FAQDetailView()),
       binding: FaqBinding(),
     ),
     GetPage(
@@ -604,7 +615,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.newPasswordView,
-      page: () => const NewPasswordView(),
+      page: () => RouteArgsGuard(valid: () => hasRouteArgs<Map>(test: (m) => m['email'] != null && m['otp'] != null), child: () => const NewPasswordView()),
       binding: NewPasswordBinding(),
     ),
     // GetPage(
