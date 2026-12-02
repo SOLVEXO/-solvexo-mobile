@@ -88,9 +88,8 @@ class CartItemWidget extends StatelessWidget {
                       style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface),
                     )),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: IncDicrQuantityWidget(item: item))),
+                LayoutBuilder(builder: (context, c) {
+                  final actions = [
                     IconButton(
                       tooltip: 'Move to Wishlist'.tr,
                       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -103,8 +102,15 @@ class CartItemWidget extends StatelessWidget {
                       onPressed: _remove,
                       icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFDE4560)),
                     ),
-                  ],
-                ),
+                  ];
+                  final stepper = IncDicrQuantityWidget(item: item);
+                  // Stepper (~118) + two 44 pt actions: on a narrow card the
+                  // actions drop under the stepper instead of overflowing.
+                  if (c.maxWidth < 118 + 88 + 8) {
+                    return Wrap(spacing: 4, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [stepper, ...actions]);
+                  }
+                  return Row(children: [Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: stepper)), ...actions]);
+                }),
               ],
             ),
           ),
