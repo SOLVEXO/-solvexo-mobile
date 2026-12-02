@@ -54,3 +54,4 @@ config/*.json
 
 key.properties
 design_shots/
+*.bundle

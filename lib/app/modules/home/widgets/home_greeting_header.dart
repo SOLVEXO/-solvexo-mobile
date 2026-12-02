@@ -52,14 +52,21 @@ class HomeGreetingHeader extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: Luxe.goldGradient,
+                      color: Luxe.ivory,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: Luxe.shadowGold,
                     ),
                     alignment: Alignment.center,
                     child: named
-                        ? Text(name.characters.first.toUpperCase(),
-                            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: Luxe.onGold))
+                        ? Text(
+                            name.characters.first.toUpperCase(),
+                            style: const TextStyle(
+                              fontFamily: Luxe.serif,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: Luxe.onGold,
+                            ),
+                          )
                         : const EdudeenLogo(size: 28),
                   ),
                   const SizedBox(width: 12),
@@ -67,20 +74,45 @@ class HomeGreetingHeader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_timeGreeting.tr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                        Text(
+                          _timeGreeting.tr,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                         Text(
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface),
+                          style: TextStyle(
+                            fontFamily: Luxe.serif,
+                            fontSize: 20,
+                            height: 1.15,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurface,
+                          ),
                         ),
                         if (address != null && address.isNotEmpty)
                           Row(
                             children: [
-                              Icon(Icons.location_on_outlined, size: 13, color: cs.onSurfaceVariant),
+                              Icon(
+                                Icons.location_on_outlined,
+                                size: 13,
+                                color: cs.onSurfaceVariant,
+                              ),
                               const SizedBox(width: 2),
                               Expanded(
-                                child: Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                                child: Text(
+                                  address,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -96,12 +128,22 @@ class HomeGreetingHeader extends StatelessWidget {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () => Get.toNamed(Routes.messagesView),
-            child: Obx(() => IconBadge(icon: AppIcons.messageIcon, count: messagingBadge.unreadCount.value)),
+            child: Obx(
+              () => IconBadge(
+                icon: AppIcons.messageIcon,
+                count: messagingBadge.unreadCount.value,
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () => Get.toNamed(Routes.notifications),
-            child: Obx(() => IconBadge(icon: AppIcons.notificationIcon, count: notificationsBadge.unreadCount.value)),
+            child: Obx(
+              () => IconBadge(
+                icon: AppIcons.notificationIcon,
+                count: notificationsBadge.unreadCount.value,
+              ),
+            ),
           ),
         ],
       ),
