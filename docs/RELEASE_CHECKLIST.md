@@ -69,7 +69,7 @@ No build was uploaded and no store setting was changed.
       place **one real Cash on Delivery order** and cancel it.
 - [ ] Urdu: switch language, check Home, Cart, Checkout, Account (right to left).
 - [ ] Large text (Settings > Font size > largest) on Home, Cart, Checkout, seller Orders.
-- [ ] Back button and the Android 14 back gesture; rotate off (portrait only).
+- [ ] Back button and the Android 14 back gesture; rotate the phone on Home and Checkout (no broken layout).
 - [ ] Push: register token, send a test notification, tap it (opens the right page).
 - [ ] Deep link `https://edudeen.com/product/<real slug>` opens the app (after hosting).
 - [ ] Camera and photo picker for a review or product photo; location "Pick on map".
