@@ -223,40 +223,51 @@ class CartView extends BaseView<CartController> {
   }
 
   Widget _selectAllRow() {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
-      child: Row(
-        children: [
-          Obx(
-            () => SizedBox(
-              width: 44,
-              height: 44,
-              child: Checkbox(
-                activeColor: Luxe.gold,
-                checkColor: Luxe.onGold,
-                value: controller.selectAll.value,
-                onChanged: (v) => controller.toggleSelectAll(v!),
-              ),
+    final selectAll = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Obx(
+          () => SizedBox(
+            width: 44,
+            height: 44,
+            child: Checkbox(
+              activeColor: Luxe.gold,
+              checkColor: Luxe.onGold,
+              value: controller.selectAll.value,
+              onChanged: (v) => controller.toggleSelectAll(v!),
             ),
           ),
-          Text('Select All'.tr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const Spacer(),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
-            onPressed: () => controller.showWishListConformation(onRightButtonTap: () => controller.moveSelectedToWishlist()),
-            child: Text('Move to Wishlist'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: const Color(0xFFDE4560)),
-            onPressed: () {
-              controller.showDeleteConfirmation(
-                onLeftButtonTap: () => controller.showWishListConformation(),
-                onRightButtonTap: () => controller.clearCart(),
-              );
-            },
-            child: Text('Delete'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ),
-        ],
+        ),
+        Text('Select All'.tr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
+          onPressed: () => controller.showWishListConformation(onRightButtonTap: () => controller.moveSelectedToWishlist()),
+          child: Text('Move to Wishlist'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: const Color(0xFFDE4560)),
+          onPressed: () {
+            controller.showDeleteConfirmation(
+              onLeftButtonTap: () => controller.showWishListConformation(),
+              onRightButtonTap: () => controller.clearCart(),
+            );
+          },
+          child: Text('Delete'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        ),
+      ],
+    );
+    // One row when it fits; at large text sizes / Urdu the actions wrap under.
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [selectAll, actions],
       ),
     );
   }
