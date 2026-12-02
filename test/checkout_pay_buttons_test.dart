@@ -30,7 +30,7 @@ void main() {
           final w = t.getSize(find.text(l)).width;
           expect(w, greaterThan(40));
         }
-        if (n >= 3) {
+        if (PayButtons.stacks(n, scale, 360)) {
           // Stacked: every button as wide as the bar.
           final widths = {for (final f in find.byType(LuxeButton).evaluate()) t.getSize(find.byWidget(f.widget)).width};
           expect(widths.length, 1);
@@ -43,6 +43,12 @@ void main() {
   testWidgets('no button -> the no-payment-method note', (t) async {
     await t.pumpWidget(_host(const []));
     expect(find.byKey(const Key('noPaymentMethod')), findsOneWidget);
+  });
+
+  test('two buttons stack at large text, one row at normal text', () {
+    expect(PayButtons.stacks(2, 1.0, 402), isFalse);
+    expect(PayButtons.stacks(2, 1.3, 402), isTrue);
+    expect(PayButtons.stacks(1, 1.3, 360), isFalse);
   });
 
   test('bar height grows with the stack', () {

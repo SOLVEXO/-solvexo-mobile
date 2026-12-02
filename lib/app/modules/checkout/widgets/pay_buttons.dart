@@ -9,7 +9,9 @@ class PayButtons extends StatelessWidget {
   final List<Widget> buttons;
 
   /// Height the bottom bar needs (vertical padding included).
-  static double heightFor(int count) => 12 + 12 + (count <= 2 ? 54 : count * 54 + (count - 1) * 8);
+  static bool stacks(int count, double textScale, double width) => count >= 3 || (count == 2 && (textScale > 1.1 || width < 340));
+
+  static double heightFor(int count, {double textScale = 1.0, double width = 400}) => 12 + 12 + (!stacks(count, textScale, width) ? 54 : count * 54 + (count - 1) * 8);
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,8 @@ class PayButtons extends StatelessWidget {
         style: TextStyle(color: cs.onSurfaceVariant),
       );
     }
-    if (buttons.length <= 2) {
+    final mq = MediaQuery.of(context);
+    if (!stacks(buttons.length, mq.textScaler.scale(1), mq.size.width)) {
       return Row(children: [
         for (var i = 0; i < buttons.length; i++) ...[
           if (i > 0) const SizedBox(width: 8),

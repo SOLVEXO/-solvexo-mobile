@@ -63,7 +63,7 @@ class CheckoutView extends StatelessWidget {
             // scroll view's content area extends behind `customBottomBar`
             // rather than being resized around it — without this, the last
             // couple of summary rows render underneath the fixed bottom bar.
-            padding: EdgeInsets.only(bottom: _BottomBar.heightFor(controller.paymentButtonCount) + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.only(bottom: _BottomBar.heightFor(controller.paymentButtonCount, context) + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -526,7 +526,10 @@ class _BottomBar extends StatelessWidget {
   // Vertical padding (top + bottom) below plus the buttons' fixed height —
   // kept in sync here so the scroll view above can reserve exactly this
   // much space instead of guessing.
-  static double heightFor(int buttons) => PayButtons.heightFor(buttons);
+  static double heightFor(int buttons, BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return PayButtons.heightFor(buttons, textScale: mq.textScaler.scale(1), width: mq.size.width);
+  }
 
   @override
   Widget build(BuildContext context) {
