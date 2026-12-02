@@ -497,6 +497,12 @@ class LuxeSegmented extends StatelessWidget {
 
 // ───────────────────────────── Floating dock ─────────────────────────────
 
+/// The text scaler for dock labels: the user's scale, never above [max].
+TextScaler dockLabelScaler(TextScaler user, {double max = 1.15}) {
+  final f = user.scale(1);
+  return TextScaler.linear(f > max ? max : f);
+}
+
 class LuxeDockItem {
   const LuxeDockItem({this.icon, this.activeIcon, this.svgAsset, this.activeSvgAsset, required this.label, this.badge = 0})
       : assert(icon != null || svgAsset != null, 'Provide an IconData or an SVG asset');
@@ -636,12 +642,14 @@ class _DockTile extends StatelessWidget {
       children: [
         icon,
         const SizedBox(height: 3),
-        // Scales down instead of clipping a long label at large text sizes.
+        // Dock labels grow with the text size only up to x1.15 (the tab bar has a
+        // fixed width); the full label stays in the Semantics node above.
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             item.label,
             maxLines: 1,
+            textScaler: dockLabelScaler(MediaQuery.textScalerOf(context)),
             style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ),
