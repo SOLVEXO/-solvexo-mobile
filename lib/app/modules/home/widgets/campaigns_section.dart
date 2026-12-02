@@ -1,14 +1,11 @@
 import 'dart:async';
 
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/marketing/public_campaign_model.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
-import 'package:book_store_app/app/modules/home/widgets/home_section_header.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/app/routes/app_pages.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -70,23 +67,21 @@ class _CampaignsSectionState extends State<CampaignsSection> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: BaseSpacing.sm),
-          const HomeSectionHeader(title: 'Deals & Campaigns'),
-          SizedBox(height: BaseSpacing.xs),
+          const SizedBox(height: 4),
           SizedBox(
-            height: 110,
+            height: 200,
             child: PageView.builder(
               controller: _pageController,
               onPageChanged: (i) => _pageIndex.value = i,
               itemCount: campaigns.length,
               itemBuilder: (_, i) => Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
                 child: _CampaignCard(campaign: campaigns[i]),
               ),
             ),
           ),
           if (showIndicator) ...[
-            SizedBox(height: BaseSpacing.xs),
+            const SizedBox(height: 8),
             Center(
               child: Obx(
                 () => SmoothIndicator(
@@ -96,8 +91,8 @@ class _CampaignsSectionState extends State<CampaignsSection> {
                     dotHeight: 6,
                     dotWidth: 6,
                     spacing: 6,
-                    activeDotColor: AppColors.primaryColor,
-                    dotColor: AppColors.shimmerBase,
+                    activeDotColor: Luxe.gold,
+                    dotColor: Theme.of(context).colorScheme.outlineVariant,
                   ),
                   size: Size(Get.width * 0.18, 20),
                 ),
@@ -118,98 +113,58 @@ class _CampaignCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final discountLabel = campaign.discountLabel;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(BaseRadius.lg),
-      child: Stack(
-        fit: StackFit.expand,
+    return LuxeHeroCard(
+      backgroundImage: campaign.bannerImage,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CommonImageView(
-            url: campaign.bannerImage,
-            width: double.infinity,
-            height: double.infinity,
-            fit: BoxFit.cover,
-          ),
-          // Bottom scrim so name/countdown stay legible over any image.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.transparent, Colors.black87],
-                stops: [0, 0.45, 1],
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(99)),
+                child: Text('MEGA SALE'.tr, style: const TextStyle(color: Luxe.onGold, fontSize: 12, letterSpacing: .8, fontWeight: FontWeight.w600)),
               ),
-            ),
+              const Spacer(),
+              if (campaign.endDate != null) _CampaignCountdown(endDate: campaign.endDate!),
+            ],
           ),
-          if (discountLabel != null)
-            Positioned(
-              top: BaseSpacing.sm,
-              left: BaseSpacing.sm,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs + 2, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
-                  borderRadius: BorderRadius.circular(BaseRadius.sm),
-                ),
-                child: CustomText(
-                  text: discountLabel,
-                  color: AppColors.white,
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          Positioned(
-            left: BaseSpacing.sm,
-            right: BaseSpacing.sm,
-            bottom: BaseSpacing.sm,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CustomText(
-                  text: campaign.name,
-                  color: AppColors.white,
-                  fontSize: AppFontSize.small2,
-                  fontWeight: FontWeight.w800,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (campaign.description.trim().isNotEmpty) ...[
-                  SizedBox(height: 2),
-                  CustomText(
-                    text: campaign.description,
-                    color: AppColors.white.withOpacity(0.85),
-                    fontSize: AppFontSize.tiny,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          const Spacer(),
+          Text(
+            campaign.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.12, fontWeight: FontWeight.w600, color: Colors.white),
+          ),
+          if (campaign.description.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(campaign.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Luxe.mutedOnDark)),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              if (campaign.id.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: LuxeButton(
+                    key: const Key('shopTheSale'),
+                    label: 'Shop the sale'.tr,
+                    trailing: Icons.chevron_right_rounded,
+                    expand: false,
+                    height: 44,
+                    onPressed: () => Get.toNamed(Routes.campaignProducts, arguments: {'campaignId': campaign.id, 'name': campaign.name}),
                   ),
-                ],
-                SizedBox(height: BaseSpacing.xs),
-                if (campaign.endDate != null)
-                  _CampaignCountdown(endDate: campaign.endDate!)
-                else if (campaign.storeCount > 0)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.storefront_rounded, size: 13, color: AppColors.white),
-                      SizedBox(width: 4),
-                      CustomText(
-                        text: '${campaign.storeCount} stores',
-                        color: AppColors.white,
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ],
-                  )
-                else
-                  CustomText(
-                    text: 'Limited time',
-                    color: AppColors.white,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
+                ),
+              if (discountLabel != null)
+                Text(discountLabel, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+              if (discountLabel != null && campaign.storeCount > 0) const SizedBox(width: 12),
+              if (campaign.storeCount > 0) ...[
+                const Icon(Icons.storefront_rounded, size: 14, color: Luxe.mutedOnDark),
+                const SizedBox(width: 4),
+                Text('${campaign.storeCount} ${'stores'.tr}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.mutedOnDark)),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -254,12 +209,7 @@ class _CampaignCountdownState extends State<_CampaignCountdown> {
   @override
   Widget build(BuildContext context) {
     if (_remaining.isNegative) {
-      return const CustomText(
-        text: 'Deal ended',
-        color: AppColors.white,
-        fontSize: AppFontSize.tiny,
-        fontWeight: FontWeight.w600,
-      );
+      return Text('Deal ended'.tr, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 12, fontWeight: FontWeight.w600));
     }
 
     final days = _remaining.inDays;
@@ -267,49 +217,38 @@ class _CampaignCountdownState extends State<_CampaignCountdown> {
     final minutes = _remaining.inMinutes % 60;
     final seconds = _remaining.inSeconds % 60;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.timer_outlined, size: 13, color: AppColors.white),
-        SizedBox(width: 4),
-        CustomText(
-          text: 'Ends in',
-          color: AppColors.white.withOpacity(0.85),
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
-        ),
-        SizedBox(width: BaseSpacing.xxs),
-        if (days > 0) ...[_digitBox(days), _colon()],
-        _digitBox(hours),
-        _colon(),
-        _digitBox(minutes),
-        _colon(),
-        _digitBox(seconds),
-      ],
+    // LTR digits in every locale: a clock reads the same in Urdu.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (days > 0) ...[_digitBox(days), _colon()],
+          _digitBox(hours),
+          _colon(),
+          _digitBox(minutes),
+          _colon(),
+          _digitBox(seconds),
+        ],
+      ),
     );
   }
 
   Widget _digitBox(int value) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-    decoration: BoxDecoration(
-      color: AppColors.white.withOpacity(0.18),
-      borderRadius: BorderRadius.circular(BaseRadius.xs),
-    ),
-    child: CustomText(
-      text: value.toString().padLeft(2, '0'),
-      color: AppColors.white,
-      fontSize: AppFontSize.tiny,
-      fontWeight: FontWeight.w800,
-    ),
-  );
+        constraints: const BoxConstraints(minWidth: 30),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .14),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: Colors.white.withValues(alpha: .18)),
+        ),
+        child: Text(value.toString().padLeft(2, '0'),
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
+      );
 
-  Widget _colon() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 2),
-    child: CustomText(
-      text: ':',
-      color: AppColors.white,
-      fontSize: AppFontSize.tiny,
-      fontWeight: FontWeight.w800,
-    ),
-  );
+  Widget _colon() => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 2),
+        child: Text(':', style: TextStyle(color: Luxe.goldLight, fontWeight: FontWeight.w600)),
+      );
 }

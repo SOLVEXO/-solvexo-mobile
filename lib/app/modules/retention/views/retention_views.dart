@@ -1,10 +1,14 @@
 import 'package:book_store_app/app/components/buyer_states.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/app/data/repositories/notifications_repository.dart';
 import 'package:book_store_app/app/data/repositories/retention_repository.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/toast_util.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -76,69 +80,78 @@ class _WishlistShareSheetState extends State<WishlistShareSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final s = _share;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
         child: _loading
-            ? const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()))
+            ? const SizedBox(height: 160, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
             : _failed
-                ? SizedBox(height: 220, child: BuyerError(message: 'Could not load your share link.'.tr, onRetry: _load))
-                : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('Share your wishlist'.tr, style: t.textTheme.titleMedium),
-                    const SizedBox(height: 6),
-                    Text('Anyone with the link can see the items in your wishlist.'.tr, style: t.textTheme.bodySmall),
-                    const SizedBox(height: 12),
-                    if (s?.active == true && s?.url != null) ...[
-                      SelectableText(s!.url!, key: const Key('shareUrl')),
-                      const SizedBox(height: 8),
-                      Row(children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: s.url!));
-                              ToastUtil.showToast('Link copied'.tr);
-                            },
-                            icon: const Icon(Icons.copy_rounded),
-                            label: Text('Copy'.tr),
-                          ),
+                ? SizedBox(height: 240, child: BuyerError(message: 'Could not load your share link.'.tr, onRetry: _load))
+                : SingleChildScrollView(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2)))),
+                      const SizedBox(height: 16),
+                      Text('Share your wishlist'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                      const SizedBox(height: 6),
+                      Text('Anyone with the link can see the items in your wishlist.'.tr, style: TextStyle(fontSize: 12, height: 1.4, color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 14),
+                      if (s?.active == true && s?.url != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .5), borderRadius: BorderRadius.circular(16)),
+                          child: SelectableText(s!.url!, key: const Key('shareUrl'), textDirection: TextDirection.ltr, style: TextStyle(fontSize: 14, color: cs.onSurface)),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FilledButton.icon(
-                            key: const Key('shareWishlist'),
-                            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                            onPressed: () => SharePlus.instance.share(ShareParams(text: s.url!)),
-                            icon: const Icon(Icons.share_rounded),
-                            label: Text('Share'.tr),
+                        const SizedBox(height: 12),
+                        Row(children: [
+                          Expanded(
+                            child: LuxeButton(
+                              label: 'Copy'.tr,
+                              icon: Icons.copy_rounded,
+                              style: LuxeButtonStyle.ghost,
+                              onPressed: () {
+                                Clipboard.setData(ClipboardData(text: s.url!));
+                                ToastUtil.showToast('Link copied'.tr);
+                              },
+                            ),
                           ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: LuxeButton(
+                              key: const Key('shareWishlist'),
+                              label: 'Share'.tr,
+                              icon: Icons.share_rounded,
+                              onPressed: () => SharePlus.instance.share(ShareParams(text: s.url!)),
+                            ),
+                          ),
+                        ]),
+                        TextButton(
+                          key: const Key('stopSharing'),
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: cs.error),
+                          onPressed: _busy ? null : () => _run(_repo.revokeShare),
+                          child: Text('Turn off the link'.tr),
                         ),
-                      ]),
-                      TextButton(
-                        key: const Key('stopSharing'),
-                        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                        onPressed: _busy ? null : () => _run(_repo.revokeShare),
-                        child: Text('Turn off the link'.tr),
+                      ] else
+                        LuxeButton(
+                          key: const Key('createShare'),
+                          label: 'Create a share link'.tr,
+                          icon: Icons.link_rounded,
+                          onPressed: _busy ? null : () => _run(_repo.createShare),
+                        ),
+                      Divider(height: 28, color: cs.outlineVariant),
+                      SwitchListTile(
+                        key: const Key('wishlistAlerts'),
+                        contentPadding: EdgeInsets.zero,
+                        value: _alerts ?? true,
+                        onChanged: _toggleAlerts,
+                        activeColor: Luxe.onGold,
+                        activeTrackColor: Luxe.gold,
+                        title: Text('Price drop and back-in-stock alerts'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface)),
+                        subtitle: Text('Part of your offers notifications.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                       ),
-                    ] else
-                      FilledButton(
-                        key: const Key('createShare'),
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                        onPressed: _busy ? null : () => _run(_repo.createShare),
-                        child: Text('Create a share link'.tr),
-                      ),
-                    const Divider(height: 24),
-                    SwitchListTile(
-                      key: const Key('wishlistAlerts'),
-                      contentPadding: EdgeInsets.zero,
-                      value: _alerts ?? true,
-                      onChanged: _toggleAlerts,
-                      title: Text('Price drop and back-in-stock alerts'.tr),
-                      subtitle: Text('Part of your offers notifications.'.tr),
-                    ),
-                  ]),
+                    ]),
+                  ),
       ),
     );
   }
@@ -193,25 +206,29 @@ class _SharedWishlistViewState extends State<SharedWishlistView> {
     } else if (_items!.isEmpty) {
       body = BuyerEmpty(icon: Icons.favorite_border_rounded, title: 'This wishlist is empty'.tr);
     } else {
-      body = ListView.separated(
-        padding: const EdgeInsets.all(16),
+      body = GridView.builder(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 28),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.6),
         itemCount: _items!.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, i) {
           final p = ProductModel.fromJson(Map<String, dynamic>.from(_items![i]));
-          return Card(
-            child: ListTile(
-              minTileHeight: 72,
-              leading: p.images.isEmpty ? const Icon(Icons.image_outlined) : CachedNetworkImage(imageUrl: p.images.first, width: 56, memCacheWidth: 168, height: 56, fit: BoxFit.contain),
-              title: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: p.sellerName == null ? null : Text(p.sellerName!),
+          return LuxeRise(
+            order: i > 5 ? 5 : i,
+            child: LuxeProductCard(
+              title: p.name,
+              subtitle: p.sellerName,
+              imageUrl: p.images.isEmpty ? null : p.images.first,
+              coverStyle: p.coverStyle,
+              priceText: p.price == 0 ? 'Free'.tr : Money.format(p.price, p.currency),
+              rating: p.averageRating,
+              ratingCount: p.totalRatings,
               onTap: () => Get.toNamed(Routes.productDetailsView, arguments: {'productId': p.id}),
             ),
           );
         },
       );
     }
-    return Scaffold(appBar: AppBar(title: Text('Shared wishlist'.tr)), body: body);
+    return Scaffold(appBar: CustomAppBarTwo(title: 'Shared wishlist'.tr), body: body);
   }
 }
 
@@ -276,7 +293,7 @@ class _ReferralsViewState extends State<ReferralsView> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final i = _info;
     Widget body;
     if (_failed) {
@@ -284,36 +301,71 @@ class _ReferralsViewState extends State<ReferralsView> {
     } else if (i == null) {
       body = const BuyerSkeleton(rows: 3);
     } else if (!i.enabled) {
+      // Switched off on the server: the empty state only, nothing invented.
       body = BuyerEmpty(icon: Icons.card_giftcard_outlined, title: 'Referrals are not available right now'.tr);
     } else {
-      body = ListView(padding: const EdgeInsets.all(16), children: [
-        Text('${'Invite a friend and get'.tr} ${i.reward['label'] ?? ''}', style: t.textTheme.titleMedium),
-        if (i.reward['friendLabel'] != null) Text('${'Your friend gets'.tr} ${i.reward['friendLabel']}'),
-        const SizedBox(height: 12),
-        if (i.code != null) SelectableText(i.code!, key: const Key('referralCode'), style: t.textTheme.headlineSmall),
-        if (i.shareUrl != null)
-          FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () => SharePlus.instance.share(ShareParams(text: i.shareUrl!)),
-            icon: const Icon(Icons.share_rounded),
-            label: Text('Share your link'.tr),
+      body = ListView(padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 32), children: [
+        LuxeHeroCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${'Invite a friend and get'.tr} ${i.reward['label'] ?? ''}', style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, height: 1.25, fontWeight: FontWeight.w600, color: Colors.white)),
+            if (i.reward['friendLabel'] != null) ...[
+              const SizedBox(height: 4),
+              Text('${'Your friend gets'.tr} ${i.reward['friendLabel']}', style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark)),
+            ],
+            if (i.code != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: Luxe.gold.withValues(alpha: .6))),
+                child: SelectableText(i.code!, key: const Key('referralCode'), textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, letterSpacing: 2, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+              ),
+            ],
+            if (i.shareUrl != null) ...[
+              const SizedBox(height: 14),
+              LuxeButton(label: 'Share your link'.tr, icon: Icons.share_rounded, onPressed: () => SharePlus.instance.share(ShareParams(text: i.shareUrl!))),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 16),
+        LuxeSurface(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: IntrinsicHeight(
+            child: Row(children: [
+              _Stat('${i.stats['pending'] ?? 0}', 'Waiting'.tr),
+              VerticalDivider(color: cs.outlineVariant, width: 1),
+              _Stat('${i.stats['rewarded'] ?? 0}${i.stats['cap'] == null ? '' : ' / ${i.stats['cap']}'}', 'Rewarded'.tr),
+            ]),
           ),
-        const SizedBox(height: 12),
-        Text('${'Waiting'.tr}: ${i.stats['pending'] ?? 0} · ${'Rewarded'.tr}: ${i.stats['rewarded'] ?? 0} / ${i.stats['cap'] ?? ''}'),
+        ),
         if (!i.referredByAnyone) ...[
-          const Divider(height: 32),
-          Text('Have a referral code?'.tr, style: t.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          TextField(key: const Key('referralInput'), controller: _code, decoration: InputDecoration(labelText: 'Code'.tr, errorText: _error, border: const OutlineInputBorder())),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: _busy ? null : _apply,
-            child: Text('Apply'.tr),
-          ),
+          const SizedBox(height: 22),
+          Text('Have a referral code?'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 10),
+          LuxeField(key: const Key('referralInput'), label: 'Code'.tr, controller: _code, errorText: _error, textInputAction: TextInputAction.done, onSubmitted: (_) => _busy ? null : _apply()),
+          const SizedBox(height: 12),
+          LuxeButton(label: 'Apply'.tr, style: LuxeButtonStyle.ghost, onPressed: _busy ? null : _apply),
         ],
       ]);
     }
-    return Scaffold(appBar: AppBar(title: Text('Invite friends'.tr)), body: body);
+    return Scaffold(appBar: CustomAppBarTwo(title: 'Invite friends'.tr), body: body);
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label);
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(value, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
+        const SizedBox(height: 2),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+      ]),
+    );
   }
 }

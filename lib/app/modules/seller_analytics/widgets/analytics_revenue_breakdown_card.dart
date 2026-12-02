@@ -1,8 +1,6 @@
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/data/models/analytics/payment_method_breakdown_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 
@@ -25,39 +23,29 @@ class AnalyticsRevenueBreakdownCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(gradient: AppColors.appbarGradient, borderRadius: BorderRadius.circular(BaseRadius.lg)),
+      decoration: BoxDecoration(gradient: Luxe.inkGradient, borderRadius: BorderRadius.circular(BaseRadius.lg)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'Total Business Revenue',
-            color: AppColors.white.withOpacity(0.85),
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w600,
-          ),
+          Text('Total Business Revenue', style: TextStyle(color: Theme.of(context).colorScheme.surface.withOpacity(0.85), fontSize: 12, fontWeight: FontWeight.w600)),
           SizedBox(height: BaseSpacing.xxs),
-          CustomText(
-            text: CurrencyFormatter.amount(data.totalRevenue, currency, decimals: 0),
-            color: AppColors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 26,
-          ),
+          Text(CurrencyFormatter.amount(data.totalRevenue, currency, decimals: 0), style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 26, fontWeight: FontWeight.w800)),
           SizedBox(height: BaseSpacing.sm),
           ClipRRect(
             borderRadius: BorderRadius.circular(BaseRadius.pill),
             child: Row(
               children: [
-                Expanded(flex: oneTimePct.round().clamp(1, 100), child: Container(height: 8, color: AppColors.white)),
-                Expanded(flex: recurringPct.round().clamp(1, 100), child: Container(height: 8, color: AppColors.white.withOpacity(0.45))),
+                Expanded(flex: oneTimePct.round().clamp(1, 100), child: Container(height: 8, color: Theme.of(context).colorScheme.surface)),
+                Expanded(flex: recurringPct.round().clamp(1, 100), child: Container(height: 8, color: Theme.of(context).colorScheme.surface.withOpacity(0.45))),
               ],
             ),
           ),
           SizedBox(height: BaseSpacing.sm),
           Row(
             children: [
-              _Legend(color: AppColors.white, label: 'Orders', value: CurrencyFormatter.amount(data.oneTimeOrderRevenue, currency, decimals: 0)),
+              _Legend(color: Theme.of(context).colorScheme.surface, label: 'Orders', value: CurrencyFormatter.amount(data.oneTimeOrderRevenue, currency, decimals: 0)),
               SizedBox(width: BaseSpacing.md),
-              _Legend(color: AppColors.white.withOpacity(0.45), label: 'Subscriptions', value: CurrencyFormatter.amount(data.recurringSubscriptionRevenue, currency, decimals: 0)),
+              _Legend(color: Theme.of(context).colorScheme.surface.withOpacity(0.45), label: 'Subscriptions', value: CurrencyFormatter.amount(data.recurringSubscriptionRevenue, currency, decimals: 0)),
             ],
           ),
         ],
@@ -79,12 +67,7 @@ class _Legend extends StatelessWidget {
       children: [
         Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         SizedBox(width: BaseSpacing.xxs),
-        CustomText(
-          text: '$label $value',
-          color: AppColors.white,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
-        ),
+        Text('$label $value', style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 12, fontWeight: FontWeight.w600)),
       ],
     );
   }

@@ -1,0 +1,141 @@
+{
+ "success": true,
+ "data": {
+  "orders": [
+   {
+    "orderId": "ord_f407",
+    "orderNumber": "ORD-1794986302583-0-8331",
+    "orderStatus": "pending",
+    "paymentType": "cash_on_delivery",
+    "paymentStatus": "unpaid",
+    "isPaid": false,
+    "isFreeClaim": false,
+    "subtotal": 1140,
+    "shippingFee": 0,
+    "taxAmount": 0,
+    "subscriberDiscountTotal": 0,
+    "totalAmount": 1140,
+    "currency": "PKR",
+    "shippingAddress": {
+     "recipientName": "<redacted>",
+     "phoneNumber": "<redacted>",
+     "addressLine1": "<redacted>",
+     "addressLine2": null,
+     "city": "<redacted>",
+     "state": "<redacted>",
+     "zipCode": "<redacted>"
+    },
+    "shippingEstimate": null,
+    "stores": [
+     {
+      "storeId": "<redacted>",
+      "sellerOrderId": "<redacted>",
+      "sellerId": "<redacted>",
+      "sellerName": "Jami Store",
+      "storeName": "Jami Store",
+      "sellerVerified": true,
+      "fulfillmentType": "physical",
+      "fulfillmentMode": "seller",
+      "codCollector": "seller",
+      "shippingFee": 0,
+      "status": "pending",
+      "subtotal": 1140,
+      "itemCount": 1,
+      "items": [
+       {
+        "itemId": "<redacted>",
+        "productId": "<redacted>",
+        "name": "Noorani Qaida Colour-Coded Set",
+        "image": null,
+        "sku": "JAM-75-261013-0011",
+        "variantId": "<redacted>",
+        "type": "physical",
+        "productType": "physical",
+        "quantity": 1,
+        "price": 1140,
+        "totalPrice": 1140,
+        "originalPrice": null,
+        "subscriberDiscountUSD": 0,
+        "status": "pending",
+        "returnStatus": "none",
+        "returnReason": null,
+        "returnRejectReason": null,
+        "returnRequestedAt": null,
+        "canReview": false
+       }
+      ],
+      "tracking": null,
+      "trackingEvents": [],
+      "shippedAt": null,
+      "deliveredAt": null
+     }
+    ],
+    "createdAt": "2026-11-18T07:18:22.588Z",
+    "paidAt": null
+   },
+   {
+    "orderId": "ord_c33d",
+    "orderNumber": "ORD-1795523583812-0-7750",
+    "orderStatus": "pending",
+    "paymentType": "free",
+    "paymentStatus": "paid",
+    "isPaid": true,
+    "isFreeClaim": true,
+    "subtotal": 0,
+    "shippingFee": 0,
+    "taxAmount": 0,
+    "subscriberDiscountTotal": 0,
+    "totalAmount": 0,
+    "currency": "PKR",
+    "shippingAddress": null,
+    "shippingEstimate": null,
+    "stores": [
+     {
+      "storeId": "<redacted>",
+      "sellerOrderId": "<redacted>",
+      "sellerId": "<redacted>",
+      "sellerName": "Ahad Learning Studio",
+      "storeName": "Ahad Learning Studio",
+      "sellerVerified": true,
+      "fulfillmentType": "digital",
+      "fulfillmentMode": "seller",
+      "codCollector": null,
+      "shippingFee": 0,
+      "status": "pending",
+      "subtotal": 0,
+      "itemCount": 1,
+      "items": [
+       {
+        "itemId": "<redacted>",
+        "productId": "<redacted>",
+        "name": "Learning Hadees with tarjoma",
+        "image": "https://res.cloudinary.com/riaqwfoz/image/upload/v1795415577/uploads/images/oqbmu5v1mrkn9jlaniv0.webp",
+        "sku": "AHA-3D-261123-0033",
+        "variantId": "<redacted>",
+        "type": "digital",
+        "productType": "digital",
+        "quantity": 1,
+        "price": 0,
+        "totalPrice": 0,
+        "originalPrice": null,
+        "subscriberDiscountUSD": 0,
+        "status": "pending",
+        "returnStatus": "none",
+        "returnReason": null,
+        "returnRejectReason": null,
+        "returnRequestedAt": null,
+        "canReview": true
+       }
+      ],
+      "tracking": null,
+      "trackingEvents": [],
+      "shippedAt": null,
+      "deliveredAt": null
+     }
+    ],
+    "createdAt": "2026-11-24T12:33:03.815Z",
+    "paidAt": "2026-11-24T12:33:03.812Z"
+   }
+  ]
+ }
+}

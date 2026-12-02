@@ -1,5 +1,5 @@
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/config/app_config.dart';
-import 'package:book_store_app/app/components/buttons/app_button.dart';
 import 'package:book_store_app/utils/cart_limits.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_app_snack_bar.dart';
@@ -261,10 +261,7 @@ class ProductController extends GetxController {
                 ),
                 const SizedBox(width: 20),
                 Expanded(
-                  child: AppButton(
-                    label: 'Go to Cart',
-                    onPressed: () => Get.toNamed(Routes.cartView),
-                  ),
+                  child: LuxeButton(label: 'Go to Cart'.tr, height: 46, onPressed: () => Get.toNamed(Routes.cartView)),
                 ),
               ],
             ),

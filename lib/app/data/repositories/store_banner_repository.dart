@@ -17,7 +17,7 @@ class StoreBannerRepository {
 
   // ─── GET /api/store-banner/:storeId — seller, all statuses ─────────────────
 
-  Future<List<StoreBannerModel>> list(String storeId) async {
+  Future<List<StoreBannerModel>> list(String storeId, {void Function()? onFailed}) async {
     try {
       final response = await _client.get(ApiConstants.storeBanners(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -27,9 +27,11 @@ class StoreBannerRepository {
       return const [];
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
+      onFailed?.call();
       return const [];
     } catch (e) {
       debugPrint('❌ store banner list error: $e');
+      onFailed?.call();
       return const [];
     }
   }

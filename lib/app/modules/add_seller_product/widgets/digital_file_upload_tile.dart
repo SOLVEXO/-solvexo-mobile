@@ -1,9 +1,6 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/add_seller_product/controllers/add_seller_product_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -23,6 +20,8 @@ class DigitalFileUploadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    const ok = Color(0xFF17A07A);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -34,67 +33,45 @@ class DigitalFileUploadTile extends StatelessWidget {
                 // ── Upload area ─────────────────────────────────────────────
                 Obx(() {
                   final uploading = entry.isUploading.value;
-                  final uploaded  = entry.isUploaded;
-
-                  return GestureDetector(
-                    onTap: uploading ? null : onPickFile,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 13),
-                      decoration: BoxDecoration(
-                        color: uploaded
-                            ? AppColors.darkGreen.withOpacity(0.05)
-                            : AppColors.textfldFillColor,
-                        borderRadius:
-                            BorderRadius.circular(AppDimen.borderRadius),
-                        border: Border.all(
-                          color: uploaded
-                              ? AppColors.darkGreen.withOpacity(0.35)
-                              : uploading
-                                  ? AppColors.primaryColor.withOpacity(0.4)
-                                  : AppColors.lightGrey2,
+                  final uploaded = entry.isUploaded;
+                  return Semantics(
+                    button: true,
+                    label: uploaded ? 'Replace file' : 'Upload file',
+                    child: GestureDetector(
+                      onTap: uploading ? null : onPickFile,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: uploaded ? ok.withValues(alpha: .08) : cs.surface,
+                          borderRadius: BorderRadius.circular(17),
+                          border: Border.all(color: uploaded ? ok.withValues(alpha: .4) : (uploading ? Luxe.gold : cs.outlineVariant)),
                         ),
+                        child: uploading
+                            ? const _UploadingRow()
+                            : uploaded
+                                ? _UploadedRow(entry: entry)
+                                : const _IdleRow(),
                       ),
-                      child: uploading
-                          ? _UploadingRow()
-                          : uploaded
-                              ? _UploadedRow(entry: entry)
-                              : _IdleRow(),
                     ),
                   );
                 }),
-
-                const SizedBox(height: 6),
-
+                const SizedBox(height: 8),
                 // ── Display name override ───────────────────────────────────
-                CustomTextField(
-                  controller: entry.nameCtrl,
-                  hintText: 'Display name (optional)',
-                  isborder: true,
-                  fillColor: AppColors.textfldFillColor,
-                ),
+                SellerInput(controller: entry.nameCtrl, hintText: 'Display name (optional)'),
               ],
             ),
           ),
-
-          const SizedBox(width: 8),
-
-          // ── Remove button ───────────────────────────────────────────────
-          GestureDetector(
-            onTap: onRemove,
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.red.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.remove_rounded,
-                size: 18,
-                color: AppColors.red,
-              ),
+          const SizedBox(width: 4),
+          Semantics(
+            button: true,
+            label: 'Remove file',
+            child: GestureDetector(
+              onTap: onRemove,
+              behavior: HitTestBehavior.opaque,
+              child: const SizedBox(width: 44, height: 44, child: Icon(Icons.remove_circle_outline_rounded, size: 22, color: Color(0xFFDE4560))),
             ),
           ),
         ],
@@ -106,45 +83,28 @@ class DigitalFileUploadTile extends StatelessWidget {
 // ── Sub-states ────────────────────────────────────────────────────────────────
 
 class _IdleRow extends StatelessWidget {
+  const _IdleRow();
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(Icons.upload_file_rounded,
-            size: 18, color: AppColors.primaryColor.withOpacity(0.7)),
-        const SizedBox(width: 8),
-        CustomText(
-          text: 'Tap to upload file',
-          fontSize: AppFontSize.small2,
-          color: AppColors.grey,
-        ),
-      ],
-    );
+    final cs = Theme.of(context).colorScheme;
+    return Row(children: [
+      const Icon(Icons.upload_file_rounded, size: 20, color: Luxe.goldDeep),
+      const SizedBox(width: 10),
+      Expanded(child: Text('Tap to upload file', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant))),
+    ]);
   }
 }
 
 class _UploadingRow extends StatelessWidget {
+  const _UploadingRow();
+
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.primaryColor,
-          ),
-        ),
-        const SizedBox(width: 10),
-        CustomText(
-          text: 'Uploading…',
-          fontSize: AppFontSize.small2,
-          color: AppColors.primaryColor,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const Row(children: [
+        SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)),
+        SizedBox(width: 12),
+        Text('Uploading…', style: TextStyle(fontSize: 14, color: Luxe.goldDeep, fontWeight: FontWeight.w600)),
+      ]);
 }
 
 class _UploadedRow extends StatelessWidget {
@@ -153,27 +113,15 @@ class _UploadedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Obx(() => Row(
           children: [
-            const Icon(Icons.check_circle_rounded,
-                size: 18, color: AppColors.darkGreen),
-            const SizedBox(width: 8),
-            Expanded(
-              child: CustomText(
-                text: entry.fileName.value,
-                fontSize: AppFontSize.small2,
-                color: AppColors.black2,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-            ),
+            const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF17A07A)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(entry.fileName.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: cs.onSurface))),
             if (entry.displaySize.isNotEmpty) ...[
               const SizedBox(width: 6),
-              CustomText(
-                text: entry.displaySize,
-                fontSize: AppFontSize.tiny,
-                color: AppColors.grey,
-              ),
+              Text(entry.displaySize, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
             ],
           ],
         ));

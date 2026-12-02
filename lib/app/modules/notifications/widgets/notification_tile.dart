@@ -1,214 +1,98 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/data/models/common_models/notification_model.dart';
 import 'package:book_store_app/app/modules/notifications/controllers/notifications_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+/// One notification card: type icon, title, body, time and an unread dot.
 class NotificationTile extends StatelessWidget {
   final NotificationModel notification;
   final NotificationsController controller;
 
-  const NotificationTile({
-    super.key,
-    required this.notification,
-    required this.controller,
-  });
+  const NotificationTile({super.key, required this.notification, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => controller.openNotification(notification),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        color: notification.isRead
-            ? AppColors.white
-            : AppColors.primaryColor.withOpacity(0.03),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Icon container
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: _bgColor(notification.type),
-                borderRadius: BorderRadius.circular(13),
+    final cs = Theme.of(context).colorScheme;
+    final unread = !notification.isRead;
+    return Semantics(
+      button: true,
+      label: notification.title,
+      child: GestureDetector(
+        onTap: () => controller.openNotification(notification),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          margin: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: unread ? Luxe.gold.withValues(alpha: .6) : cs.outlineVariant.withValues(alpha: .7), width: unread ? 1.4 : 1),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: _tone(notification.type).$1.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
+                child: Icon(_icon(notification.type), color: _tone(notification.type).$1, size: 22),
               ),
-              alignment: Alignment.center,
-              child: SvgIcon(
-                assetName: _icon(notification.type),
-                size: 20,
-                color: _iconColor(notification.type),
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Text content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
                       Expanded(
-                        child: CustomText(
-                          text: notification.title,
-                          fontSize: AppFontSize.extraSmall,
-                          fontWeight: notification.isRead
-                              ? FontWeight.w500
-                              : FontWeight.w700,
-                          color: AppColors.black2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(notification.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: unread ? FontWeight.w600 : FontWeight.w600, color: cs.onSurface)),
                       ),
                       const SizedBox(width: 8),
-                      CustomText(
-                        text: _timeAgo(notification.createdAt),
-                        fontSize: AppFontSize.tiny,
-                        color: AppColors.lightGrey7,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  CustomText(
-                    text: notification.body,
-                    fontSize: AppFontSize.tiny,
-                    color: AppColors.grey,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  _TypeBadge(type: notification.type),
-                ],
-              ),
-            ),
-            if (!notification.isRead)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 6, left: 6),
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryColor,
-                  shape: BoxShape.circle,
+                      Text(_timeAgo(notification.createdAt), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text(notification.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 8),
+                    LuxeBadge(_label(notification.type).tr, tone: _tone(notification.type).$2),
+                  ],
                 ),
               ),
-          ],
+              if (unread)
+                Container(width: 9, height: 9, margin: const EdgeInsetsDirectional.only(start: 8, top: 4), decoration: const BoxDecoration(color: Luxe.gold, shape: BoxShape.circle)),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Color _bgColor(NotificationType type) {
-    switch (type) {
-      case NotificationType.order:
-        return AppColors.languageBg;
-      case NotificationType.message:
-        return const Color(0xFFE8F1FF);
-      case NotificationType.promo:
-        return AppColors.yellowBg;
-      case NotificationType.system:
-        return AppColors.lightPurple.withOpacity(0.35);
-    }
-  }
+  (Color, LuxeTone) _tone(NotificationType t) => switch (t) {
+        NotificationType.order => (Luxe.goldDeep, LuxeTone.gold),
+        NotificationType.message => (Luxe.royal, LuxeTone.blue),
+        NotificationType.promo => (const Color(0xFFB97A14), LuxeTone.warn),
+        NotificationType.system => (const Color(0xFF7C5CC4), LuxeTone.muted),
+      };
 
-  Color _iconColor(NotificationType type) {
-    switch (type) {
-      case NotificationType.order:
-        return AppColors.primaryColor;
-      case NotificationType.message:
-        return AppColors.iosBlue;
-      case NotificationType.promo:
-        return AppColors.amberDark;
-      case NotificationType.system:
-        return AppColors.categoryPurple;
-    }
-  }
+  IconData _icon(NotificationType t) => switch (t) {
+        NotificationType.order => Icons.receipt_long_rounded,
+        NotificationType.message => Icons.chat_bubble_rounded,
+        NotificationType.promo => Icons.local_offer_rounded,
+        NotificationType.system => Icons.notifications_rounded,
+      };
 
-  String _icon(NotificationType type) {
-    switch (type) {
-      case NotificationType.order:
-        return AppIcons.ordersIcon;
-      case NotificationType.message:
-        return AppIcons.messageIcon;
-      case NotificationType.promo:
-        return AppIcons.appLogoSvg;
-      case NotificationType.system:
-        return AppIcons.alertIcon;
-    }
-  }
+  String _label(NotificationType t) => switch (t) {
+        NotificationType.order => 'ORDER',
+        NotificationType.message => 'MESSAGE',
+        NotificationType.promo => 'PROMO',
+        NotificationType.system => 'SYSTEM',
+      };
 
   static String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
-}
-
-// ── Small type label badge ────────────────────────────────────────────────────
-
-class _TypeBadge extends StatelessWidget {
-  final NotificationType type;
-  const _TypeBadge({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: _bg(type),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: CustomText(
-        text: _label(type),
-        fontSize: 10,
-        fontWeight: FontWeight.w600,
-        color: _fg(type),
-      ),
-    );
-  }
-
-  String _label(NotificationType t) {
-    switch (t) {
-      case NotificationType.order:
-        return 'ORDER';
-      case NotificationType.message:
-        return 'MESSAGE';
-      case NotificationType.promo:
-        return 'PROMO';
-      case NotificationType.system:
-        return 'SYSTEM';
-    }
-  }
-
-  Color _bg(NotificationType t) {
-    switch (t) {
-      case NotificationType.order:
-        return AppColors.primaryColor.withOpacity(0.1);
-      case NotificationType.message:
-        return const Color(0xFFE8F1FF);
-      case NotificationType.promo:
-        return AppColors.yellowBg;
-      case NotificationType.system:
-        return AppColors.lightPurple.withOpacity(0.35);
-    }
-  }
-
-  Color _fg(NotificationType t) {
-    switch (t) {
-      case NotificationType.order:
-        return AppColors.primaryColor;
-      case NotificationType.message:
-        return AppColors.iosBlue;
-      case NotificationType.promo:
-        return AppColors.amberDark;
-      case NotificationType.system:
-        return AppColors.categoryPurple;
-    }
+    if (diff.inMinutes < 1) return 'now'.tr;
+    if (diff.inMinutes < 60) return '${diff.inMinutes}${'m ago'.tr}';
+    if (diff.inHours < 24) return '${diff.inHours}${'h ago'.tr}';
+    return '${diff.inDays}${'d ago'.tr}';
   }
 }

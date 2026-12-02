@@ -1,3 +1,4 @@
+import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/app/components/announcement_banner.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
@@ -23,16 +24,17 @@ import 'package:book_store_app/app/modules/home/widgets/worksheet_trial_promo_ca
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/modules/profile/widgets/login_signup_card.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/base/base_view.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/children/views/for_your_child_rail.dart';
 import 'package:flutter/material.dart';
+import 'package:book_store_app/app/modules/home/widgets/continue_learning_card.dart';
+import 'package:book_store_app/app/modules/home/widgets/bestsellers_rail.dart';
+import 'package:book_store_app/app/modules/home/widgets/premium_banner.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:get/get.dart';
 
 class HomeView extends BaseView<HomeController> {
@@ -83,8 +85,9 @@ class HomeView extends BaseView<HomeController> {
     return Get.find<NetworkController>();
   }
 
+  // Theme background (ivory in light) so the cards read as raised surfaces.
   @override
-  Color? get backgroundColor => AppColors.white;
+  Color? get backgroundColor => null;
 
   // `BaseView`'s default `SafeArea` reserves bottom padding matching the
   // floating bottom-nav bar's full height (Scaffold.extendBody feeds that
@@ -97,13 +100,13 @@ class HomeView extends BaseView<HomeController> {
   // @override
   // Widget? buildFloatingActionButton(BuildContext context) {
   //   return FloatingActionButton(
-  //     backgroundColor: AppColors.primaryColor,
+  //     backgroundColor: Luxe.goldDeep,
   //     tooltip: 'AI Product Assistant',
   //     onPressed: () => Get.toNamed(Routes.CHAT),
   //     child: SvgIcon(
   //       assetName: AppIcons.assistantIcon,
   //       size: 30,
-  //       color: AppColors.background.withOpacity(0.8),
+  //       color: Get.theme.scaffoldBackgroundColor.withOpacity(0.8),
   //     ),
   //   );
   // }
@@ -143,17 +146,19 @@ class HomeView extends BaseView<HomeController> {
                           onDismiss: controller.dismissAnnouncement,
                         ),
                       ),
-                      SizedBox(height: BaseSpacing.sm),
-                      const HomeSearchFilterRow(),
-                      // ── Greeting ──────────────────────────────────────────
+                      // ── Greeting (real name, or a neutral welcome) ────────
                       const HomeGreetingHeader(),
+                      const HomeSearchFilterRow(),
+                      SizedBox(height: BaseSpacing.md),
 
-                      // ── Active marketing campaigns ─────────────────────────
+                      // ── Mega Sale hero: live campaigns only ───────────────
                       CampaignsSection(),
-                      SizedBox(height: BaseSpacing.xs),
 
                       // ── For your child (B4) ────────────────────────────────
                       const ForYourChildRail(),
+
+                      // ── Continue learning: a started course only ──────────
+                      const ContinueLearningCard(),
 
                       // ── Platform trust stats ──────────────────────────────
                       PlatformStatsStrip(),
@@ -169,17 +174,32 @@ class HomeView extends BaseView<HomeController> {
                       const HomeSectionHeader(title: 'Browse by Category'),
                       CategoriesGrid(),
 
+                      // ── Premium ───────────────────────────────────────────
+                      const PremiumBanner(),
+                      SizedBox(height: BaseSpacing.md),
+
+                      // ── Bestsellers (hidden when the server has none) ────
+                      const BestsellersRail(),
+
                       // SizedBox(height: BaseSpacing.sm),
 
                       // ── Top Stores ────────────────────────────────────────
-                      HomeSectionHeader(
-                        title: 'Top Stores',
-                        viewMore: true,
-                        onViewMore: () => Get.toNamed(Routes.storesView),
-                      ),
-
-                      // SizedBox(height: BaseSpacing.sm),
-                      TopStoresRow(),
+                      // Hidden (header and gap) once loaded with no stores.
+                      Obx(() {
+                        final loading = controller.isLoading.value || Get.find<CategoryController>().isLoading.value;
+                        if (!loading && controller.topStores.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            HomeSectionHeader(
+                              title: 'Top Stores',
+                              viewMore: true,
+                              onViewMore: () => Get.toNamed(Routes.storesView),
+                            ),
+                            TopStoresRow(),
+                          ],
+                        );
+                      }),
 
                       SizedBox(height: BaseSpacing.sm),
 
@@ -239,7 +259,7 @@ class HomeView extends BaseView<HomeController> {
 
                       // Lets the last card scroll fully clear of the floating
                       // nav bar instead of resting permanently tucked behind it.
-                      SizedBox(height: AppNavBar.contentBottomInset),
+                      SizedBox(height: AppNavBar.bottomInset(context)),
                     ],
                   ),
                 ],
@@ -287,18 +307,18 @@ class _ProductsSection extends StatelessWidget {
                   SvgIcon(
                     assetName: AppIcons.shoppingBag,
                     size: 64,
-                    color: AppColors.greySwatch400,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                   ),
                   SizedBox(height: BaseSpacing.sm),
                   CustomText(
                     text: 'No products found',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                   SizedBox(height: BaseSpacing.xxs),
                   CustomText(
                     text: 'Try a different category or search term',
-                    color: AppColors.lightGrey7,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,
                   ),
@@ -322,7 +342,7 @@ class _ProductsSection extends StatelessWidget {
                 if (total > 0)
                   CustomText(
                     text: 'Showing $shown of $total products',
-                    color: AppColors.gray600,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                 SizedBox(height: BaseSpacing.sm),
@@ -331,21 +351,19 @@ class _ProductsSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimen.allPadding,
                     ),
-                    child: OutlineButton(
-                      onPressed: isFetching
-                          ? null
-                          : controller.loadMoreProducts,
-                      isLoading: isFetching,
-                      label: 'Load More',
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      expand: false,
-                      compact: true,
+                    child: LuxeButton(
+                      style: LuxeButtonStyle.ghost,
+                      height: 48,
+                      onPressed: isFetching ? null : controller.loadMoreProducts,
+                      loading: isFetching,
+                      label: 'Load More'.tr,
+                      icon: Icons.keyboard_arrow_down_rounded,
                     ),
                   )
                 else
                   CustomText(
                     text: "You've reached the end",
-                    color: AppColors.lightGrey7,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
               ],

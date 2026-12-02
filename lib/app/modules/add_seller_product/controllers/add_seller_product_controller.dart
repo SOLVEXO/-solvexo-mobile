@@ -15,6 +15,7 @@ import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/utils/upload_rules.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -423,7 +424,7 @@ class AddSellerProductController extends GetxController {
   // ── Product image management ──────────────────────────────────────────────
 
   Future<void> pickAndUploadImage() async {
-    if (isUploadingImage.value || productImages.length >= 5) return;
+    if (isUploadingImage.value || productImages.length >= kMaxProductImages) return;
     isUploadingImage.value = true;
     final url = await _uploadRepo.pickAndUpload(source: ImageSource.gallery);
     isUploadingImage.value = false;
@@ -458,7 +459,7 @@ class AddSellerProductController extends GetxController {
 
   Future<void> pickAndUploadVariantImage(int index) async {
     final v = variants[index];
-    if (v.isUploadingImage.value || v.images.length >= 5) return;
+    if (v.isUploadingImage.value || v.images.length >= kMaxProductImages) return;
     v.isUploadingImage.value = true;
     final url = await _uploadRepo.pickAndUpload(source: ImageSource.gallery);
     v.isUploadingImage.value = false;

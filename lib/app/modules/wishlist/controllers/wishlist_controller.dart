@@ -78,7 +78,7 @@ class WishlistController extends GetxController {
       title: 'Clearing Wishlist?',
       content: 'You are trying to clear wishlist.',
       onLeftButtonTap: () => Get.back(),
-      leftButtonName: 'Cancle',
+      leftButtonName: 'Cancel',
       onRightButtonTap: () => clearWishlist(),
       rightButtonName: 'Clear',
     );

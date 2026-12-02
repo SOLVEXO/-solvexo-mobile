@@ -1,17 +1,13 @@
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/payment/manual_payment_model.dart';
 import 'package:book_store_app/app/modules/manual_transfer/controllers/manual_transfer_status_controller.dart';
 import 'package:book_store_app/app/modules/manual_transfer/widgets/manual_payment_status_banner.dart';
 import 'package:book_store_app/app/modules/manual_transfer/widgets/proof_upload_tile.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,8 +22,9 @@ class ManualTransferStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return BaseViewScreen(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       screenName: "Payment Status",
       showCustomAppBar: true,
       hasBackButton: false,
@@ -37,12 +34,16 @@ class ManualTransferStatusView extends StatelessWidget {
           return controller.isRefreshing.value
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 80),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor)),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.gold))),
                 )
               : Padding(
-                  padding: EdgeInsets.symmetric(vertical: BaseSpacing.xxl),
+                  padding: const EdgeInsets.symmetric(vertical: 48),
                   child: Center(
-                    child: CustomText(text: 'Payment proof not found', color: AppColors.gray600, fontSize: AppFontSize.small),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text('Payment proof not found'.tr, style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 14),
+                      LuxeButton(label: 'Retry'.tr, icon: Icons.refresh_rounded, expand: false, onPressed: controller.refresh),
+                    ]),
                   ),
                 );
         }
@@ -51,19 +52,16 @@ class ManualTransferStatusView extends StatelessWidget {
           onRefresh: controller.refresh,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(BaseSpacing.md),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: BaseSpacing.lg,
               children: [
-                ManualPaymentStatusBanner(proof: proof),
-                _summaryCard(proof),
+                LuxeRise(child: ManualPaymentStatusBanner(proof: proof)),
+                const SizedBox(height: 16),
+                LuxeRise(order: 1, child: _summaryCard(context, proof)),
+                const SizedBox(height: 18),
                 if (proof.isRejected) _ReuploadSection(controller: controller),
-                if (!proof.isRejected)
-                  PrimaryButton(
-                    label: 'Continue Shopping',
-                    onPressed: () => Get.offAllNamed(Routes.mainHome),
-                  ),
+                if (!proof.isRejected) LuxeButton(label: 'Continue Shopping'.tr, onPressed: () => Get.offAllNamed(Routes.mainHome)),
               ],
             ),
           ),
@@ -72,36 +70,42 @@ class ManualTransferStatusView extends StatelessWidget {
     );
   }
 
-  Widget _summaryCard(ManualPaymentProof proof) {
+  // Amounts are the server's (amountPKR / amountUSD), formatted only.
+  Widget _summaryCard(BuildContext context, ManualPaymentProof proof) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.md),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: BaseSpacing.xs,
         children: [
-          CustomText(text: 'Order Summary', color: AppColors.black, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
-          _row('Amount transferred', 'PKR ${proof.amountPKR.toStringAsFixed(0)}'),
-          _row('USD equivalent', '\$${proof.amountUSD.toStringAsFixed(2)}'),
-          if (proof.transactionReference != null && proof.transactionReference!.isNotEmpty)
-            _row('Reference', proof.transactionReference!),
-          _row('Orders', '${proof.orderIds.length}'),
+          Text('Order Summary'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 8),
+          _row(context, 'Amount transferred', Money.format(proof.amountPKR, 'PKR')),
+          _row(context, 'USD equivalent', Money.usd(proof.amountUSD)),
+          if (proof.transactionReference != null && proof.transactionReference!.isNotEmpty) _row(context, 'Reference', proof.transactionReference!),
+          _row(context, 'Orders', '${proof.orderIds.length}'),
         ],
       ),
     );
   }
 
-  Widget _row(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.extraSmall),
-        CustomText(text: value, color: AppColors.black2, fontSize: AppFontSize.extraSmall, fontWeight: FontWeight.w600),
-      ],
+  Widget _row(BuildContext context, String label, String value) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+        ],
+      ),
     );
   }
 }
@@ -112,11 +116,12 @@ class _ReuploadSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: BaseSpacing.sm,
       children: [
-        CustomText(text: 'Re-upload Proof', color: AppColors.black, fontFamily: AppTextStyles.headingFontFamily, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
+        Text('Re-upload Proof'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
+        const SizedBox(height: 10),
         Obx(
           () => ProofUploadTile(
             file: controller.newProofImage.value,
@@ -124,27 +129,20 @@ class _ReuploadSection extends StatelessWidget {
             onRemove: () => controller.newProofImage.value = null,
           ),
         ),
-        CustomTextField(
-          controller: controller.referenceController,
-          hintText: 'Transaction reference (optional)',
-          isborder: true,
-        ),
-        CustomTextField(
-          controller: controller.senderNameController,
-          hintText: 'Sender name (optional)',
-          isborder: true,
-        ),
+        const SizedBox(height: 14),
+        LuxeField(label: 'Transaction reference (optional)'.tr, controller: controller.referenceController, textInputAction: TextInputAction.next),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Sender name (optional)'.tr, controller: controller.senderNameController, textInputAction: TextInputAction.done),
+        const SizedBox(height: 16),
         Obx(
-          () => PrimaryButton(
-            label: controller.isReuploading.value ? 'Submitting...' : 'Re-upload Proof',
-            isLoading: controller.isReuploading.value,
+          () => LuxeButton(
+            label: (controller.isReuploading.value ? 'Submitting...' : 'Re-upload Proof').tr,
+            loading: controller.isReuploading.value,
             onPressed: controller.isReuploading.value ? null : controller.reupload,
           ),
         ),
-        OutlineButton(
-          label: 'Continue Shopping',
-          onPressed: () => Get.offAllNamed(Routes.mainHome),
-        ),
+        const SizedBox(height: 10),
+        LuxeButton(label: 'Continue Shopping'.tr, style: LuxeButtonStyle.ghost, onPressed: () => Get.offAllNamed(Routes.mainHome)),
       ],
     );
   }

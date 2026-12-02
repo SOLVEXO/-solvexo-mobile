@@ -27,6 +27,9 @@ class SellerStoreProfileController extends GetxController {
 
   // ── State ─────────────────────────────────────────────────────────────────
   final RxBool isLoading = false.obs;
+
+  /// The store could not be loaded (error + Retry, not an empty profile).
+  final RxBool loadFailed = false.obs;
   final RxBool isSaving = false.obs;
   final RxBool isEditing = false.obs;
 
@@ -92,13 +95,18 @@ class SellerStoreProfileController extends GetxController {
   // ── Load ──────────────────────────────────────────────────────────────────
   Future<void> _loadStore() async {
     isLoading.value = true;
+    loadFailed.value = false;
     final id = await AppPreferences.getStoreId();
     if (id == null || id.isEmpty) {
       isLoading.value = false;
       return;
     }
     final result = await _repo.getStoreById(id);
-    if (result != null) store.value = result;
+    if (result != null) {
+      store.value = result;
+    } else if (store.value == null) {
+      loadFailed.value = true;
+    }
     isLoading.value = false;
   }
 

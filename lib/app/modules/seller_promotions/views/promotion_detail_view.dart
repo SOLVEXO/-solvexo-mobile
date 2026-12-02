@@ -1,31 +1,24 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_request_model.dart';
 import 'package:book_store_app/app/modules/seller_activity_log/widgets/activity_log_tile.dart';
 import 'package:book_store_app/app/modules/seller_promotions/controllers/promotion_detail_controller.dart';
 import 'package:book_store_app/app/modules/seller_promotions/widgets/promotion_card.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Read-only detail screen for a single promotion request — header info
-/// pulled straight from the [PromotionRequestModel] already held by the list
-/// screen (no re-fetch needed), plus its activity timeline
-/// (`PromotionsRepository.timeline`) rendered with the same
-/// [ActivityLogTile] the seller activity-log screen uses.
+/// Read-only detail screen for a single promotion request: header info from
+/// the [PromotionRequestModel] the list already holds, plus its activity
+/// timeline rendered with the same [ActivityLogTile] as the activity log.
 class PromotionDetailView extends StatelessWidget {
   final PromotionRequestModel request;
 
-  // Per-screen controller, intentionally re-put on each visit (same
-  // convention as ProductDetail/Checkout) — GetX overwrites the previous
-  // singleton for this type, so re-opening a different request's detail
-  // page just replaces it.
+  // Per-screen controller, intentionally re-put on each visit.
   late final PromotionDetailController c;
 
   PromotionDetailView({super.key, required this.request}) {
@@ -34,38 +27,22 @@ class PromotionDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppBarTwo(title: kPromotionPlacementLabels[request.placement] ?? request.placement),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, BaseSpacing.xxl * 2),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 48),
         children: [
           _HeaderCard(request: request),
-          SizedBox(height: BaseSpacing.lg),
-          CustomText(
-            text: 'Timeline',
-            color: AppColors.black2,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: BaseSpacing.sm),
+          const LuxeSectionHeader('Timeline', padding: EdgeInsets.fromLTRB(4, 20, 4, 10)),
           Obx(() {
             if (c.isLoading.value) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 30),
-                child: Center(child: CircularProgressIndicator(color: AppColors.primaryColor)),
-              );
+              return const Padding(padding: EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(color: Luxe.goldDeep)));
             }
             if (c.logs.isEmpty) {
               return Padding(
-                padding: EdgeInsets.symmetric(vertical: BaseSpacing.xl),
-                child: Center(
-                  child: CustomText(
-                    text: 'No activity recorded yet.',
-                    fontSize: AppFontSize.tiny,
-                    color: AppColors.gray600,
-                  ),
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text('No activity recorded yet.', style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant))),
               );
             }
             return Column(children: c.logs.map((log) => ActivityLogTile(log: log)).toList());
@@ -82,114 +59,49 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    final muted = TextStyle(fontSize: 12, color: cs.onSurfaceVariant);
+    return LuxeSurface(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(BaseRadius.md),
-            child: CommonImageView(
-              url: request.creativeUrl,
-              height: 150,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
+            borderRadius: BorderRadius.circular(16),
+            child: CommonImageView(url: request.creativeUrl, height: 150, width: double.infinity, fit: BoxFit.cover),
           ),
-          SizedBox(height: BaseSpacing.sm),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: CustomText(
-                  text: kPromotionPlacementLabels[request.placement] ?? request.placement,
-                  fontSize: AppFontSize.small2,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.black2,
-                ),
-              ),
-              CustomText(
-                text: '\$${request.priceUSD.toStringAsFixed(2)}',
-                fontSize: AppFontSize.medium,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primaryColor,
-                fontFamily: AppTextStyles.monoFontFamily,
-              ),
+              Expanded(child: Text(kPromotionPlacementLabels[request.placement] ?? request.placement, style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: cs.onSurface))),
+              Text('\$${request.priceUSD.toStringAsFixed(2)}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
             ],
           ),
-          SizedBox(height: BaseSpacing.xxs),
-          Wrap(
-            spacing: BaseSpacing.xxs,
-            runSpacing: BaseSpacing.xxs,
-            children: [
-              _InfoPill(text: promotionStatusLabel(request.status), color: promotionStatusColor(request.status)),
-              _InfoPill(
-                text: request.isPaid ? 'Paid' : 'Payment ${request.paymentStatus}',
-                color: request.isPaid ? AppColors.greenSuccess : AppColors.amberDark,
-              ),
-            ],
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          CustomText(
-            text:
-                '${DateFormat('MMM d, yyyy · h:mm a').format(request.startAt.toLocal())} — ${DateFormat('MMM d, yyyy · h:mm a').format(request.endAt.toLocal())}',
-            fontSize: AppFontSize.tiny,
-            color: AppColors.gray600,
-          ),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            LuxeBadge(promotionStatusLabel(request.status), tone: promotionStatusTone(request.status)),
+            LuxeBadge(request.isPaid ? 'Paid' : 'Payment ${request.paymentStatus}', tone: request.isPaid ? LuxeTone.ok : LuxeTone.warn),
+          ]),
+          const SizedBox(height: 10),
+          Text('${DateFormat('MMM d, yyyy · h:mm a').format(request.startAt.toLocal())} — ${DateFormat('MMM d, yyyy · h:mm a').format(request.endAt.toLocal())}', style: muted),
           if (request.ctaLabel != null && request.ctaLabel!.isNotEmpty) ...[
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(text: 'CTA: ${request.ctaLabel}', fontSize: AppFontSize.tiny, color: AppColors.gray600),
+            const SizedBox(height: 6),
+            Text('CTA: ${request.ctaLabel}', style: muted),
           ],
           if (request.linkTarget != null && request.linkTarget!.isNotEmpty) ...[
-            SizedBox(height: 2),
-            CustomText(
-              text: 'Links to (${request.linkType}): ${request.linkTarget}',
-              fontSize: AppFontSize.tiny,
-              color: AppColors.gray600,
-            ),
+            const SizedBox(height: 2),
+            Text('Links to (${request.linkType}): ${request.linkTarget}', style: muted),
           ],
           if (request.message != null && request.message!.isNotEmpty) ...[
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(text: 'Note to reviewer: ${request.message}', fontSize: AppFontSize.tiny, color: AppColors.gray600),
+            const SizedBox(height: 6),
+            Text('Note to reviewer: ${request.message}', style: muted),
           ],
           if (request.isRejected && (request.rejectionReason?.isNotEmpty ?? false)) ...[
-            SizedBox(height: BaseSpacing.xs),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: BaseSpacing.xxs),
-              decoration: BoxDecoration(
-                color: AppColors.red.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(BaseRadius.sm),
-              ),
-              child: CustomText(
-                text: 'Rejected: ${request.rejectionReason}',
-                fontSize: AppFontSize.tiny,
-                color: AppColors.red,
-              ),
-            ),
+            const SizedBox(height: 10),
+            SellerNoteCard(tone: LuxeTone.bad, icon: Icons.block_rounded, title: 'Rejected', text: request.rejectionReason!),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _InfoPill extends StatelessWidget {
-  final String text;
-  final Color color;
-  const _InfoPill({required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs + 3, vertical: 2),
-      decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(BaseRadius.pill)),
-      child: CustomText(text: text, fontSize: 10.5, fontWeight: FontWeight.w700, color: color),
     );
   }
 }

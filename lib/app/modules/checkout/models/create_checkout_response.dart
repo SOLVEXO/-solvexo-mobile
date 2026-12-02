@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/checkout/utils/checkout_fx.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/modules/checkout/models/checkout_item_model.dart';
 
@@ -70,6 +71,9 @@ class CheckoutSession {
   final String? addressId;
   final String? shippingZoneId;
   final String currency;
+
+  /// Rates the server froze on this checkout (units per 1 USD).
+  final List<FxRate> fxSnapshots;
   final List<ApiCheckoutItem> items;
   final double subtotal;
   final double shippingFee;
@@ -84,6 +88,7 @@ class CheckoutSession {
     this.addressId,
     this.shippingZoneId,
     required this.currency,
+    this.fxSnapshots = const [],
     required this.items,
     required this.subtotal,
     required this.shippingFee,
@@ -104,6 +109,7 @@ class CheckoutSession {
       // since the backend always sets Checkout.currency, but keeps this
       // consistent rather than silently assuming USD.
       currency: json['currency'] as String? ?? 'PKR',
+      fxSnapshots: FxRate.parseList(json['fxSnapshots']),
       items: (json['items'] as List? ?? [])
           .map((e) => ApiCheckoutItem.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -142,6 +148,10 @@ class ApiCheckoutItem {
   final double? originalPrice;
   final double subscriberDiscountUSD;
 
+  /// The line's own (seller) currency that `price` is denominated in. It can
+  /// differ from the checkout's currency.
+  final String? currency;
+
   ApiCheckoutItem({
     required this.productId,
     this.variantId,
@@ -160,6 +170,7 @@ class ApiCheckoutItem {
     required this.totalPrice,
     this.originalPrice,
     this.subscriberDiscountUSD = 0,
+    this.currency,
   });
 
   factory ApiCheckoutItem.fromJson(Map<String, dynamic> json) {
@@ -183,6 +194,7 @@ class ApiCheckoutItem {
       totalPrice: (json['totalPrice'] ?? 0).toDouble(),
       originalPrice: json['originalPrice'] != null ? (json['originalPrice'] as num).toDouble() : null,
       subscriberDiscountUSD: (json['subscriberDiscountUSD'] ?? 0).toDouble(),
+      currency: json['currency'] as String?,
     );
   }
 
@@ -198,6 +210,7 @@ class ApiCheckoutItem {
         quantity: quantity,
         productType: type,
         originalPrice: originalPrice,
+        currency: currency,
       );
 }
 

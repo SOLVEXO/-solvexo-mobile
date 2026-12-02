@@ -1,13 +1,12 @@
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/loyalty/loyalty_member_model.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/controllers/seller_loyalty_controller.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -22,37 +21,7 @@ class LoyaltyMembersTab extends StatelessWidget {
       if (controller.isLoadingMembers.value) return const LoyaltyShimmer();
 
       if (controller.members.isEmpty) {
-        return Center(
-          child: Padding(
-            padding: EdgeInsets.all(BaseSpacing.xxl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.groups_outlined,
-                  size: 48,
-                  color: AppColors.lightGrey,
-                ),
-                SizedBox(height: BaseSpacing.sm),
-                CustomText(
-                  text: 'No loyalty members yet',
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.extraSmall,
-                  fontWeight: FontWeight.w600,
-                ),
-                SizedBox(height: BaseSpacing.xxs),
-                CustomText(
-                  text:
-                      'Members appear automatically once buyers start earning points.',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        );
+        return EmptyMessage(icon: Icons.groups_outlined, title: 'No loyalty members yet', body: 'Members appear automatically once buyers start earning points.');
       }
 
       return CustomRefreshWrapper(
@@ -97,7 +66,7 @@ class _MemberCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(BaseSpacing.sm + 2),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BaseRadius.lg),
           boxShadow: BaseShadows.forLevel(BaseElevation.level1),
         ),
@@ -107,53 +76,28 @@ class _MemberCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
+                color: Luxe.brand.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: CustomText(
-                text: initials,
-                color: AppColors.primaryColor,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.bold,
-              ),
+              child: Text(initials, style: TextStyle(color: Luxe.brand, fontSize: 14, fontWeight: FontWeight.bold)),
             ),
             SizedBox(width: BaseSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomText(
-                    text: member.userName,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  Text(member.userName, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w700)),
                   if (member.currentTier != null)
-                    CustomText(
-                      text: member.currentTier!,
-                      color: AppColors.primaryColor,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    Text(member.currentTier!, style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                CustomText(
-                  text: '${member.pointsBalance}',
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.extraSmall,
-                  fontWeight: FontWeight.w800,
-                ),
-                CustomText(
-                  text: 'points',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
+                Text('${member.pointsBalance}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w800)),
+                Text('points', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               ],
             ),
           ],
@@ -191,8 +135,8 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
     Get.bottomSheet(
       StatefulBuilder(
         builder: (context, setSheetState) => Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: EdgeInsets.fromLTRB(
@@ -205,26 +149,21 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText(
-                text: 'Award or Deduct Points',
-                color: AppColors.black2,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.bold,
-              ),
+              Text('Award or Deduct Points', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13, fontWeight: FontWeight.bold)),
               SizedBox(height: BaseSpacing.md),
-              CustomTextField(
+              LuxeField(
                 label: 'Points (negative to deduct)',
                 controller: pointsCtrl,
-                isborder: true,
+                
                 keyboardType: const TextInputType.numberWithOptions(
                   signed: true,
                 ),
               ),
               SizedBox(height: BaseSpacing.sm),
-              CustomTextField(
+              LuxeField(
                 label: 'Reason',
                 controller: descCtrl,
-                isborder: true,
+                
               ),
               SizedBox(height: BaseSpacing.sm),
               Wrap(
@@ -232,10 +171,10 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                 children: ['adjustment', 'birthday', 'referral'].map((t) {
                   final selected = type == t;
                   return ChoiceChip(
-                    label: CustomText(text: t),
+                    label: Text(t, style: TextStyle(fontSize: 14)),
                     selected: selected,
                     onSelected: (_) => setSheetState(() => type = t),
-                    selectedColor: AppColors.primaryColor.withOpacity(0.15),
+                    selectedColor: Luxe.brand.withOpacity(0.15),
                   );
                 }).toList(),
               ),
@@ -258,15 +197,10 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                   constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor,
+                    color: Luxe.brand,
                     borderRadius: BorderRadius.circular(BaseRadius.md),
                   ),
-                  child: CustomText(
-                    text: 'Apply',
-                    color: AppColors.white,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  child: Text('Apply', style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -284,8 +218,8 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -296,7 +230,7 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.lightGrey2,
+              color: Theme.of(context).colorScheme.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -308,19 +242,8 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CustomText(
-                        text: widget.member.userName,
-                        color: AppColors.black2,
-                        fontSize: AppFontSize.small2,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      CustomText(
-                        text:
-                            '${widget.member.pointsBalance} points · ${widget.member.lifetimePoints} lifetime',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      Text(widget.member.userName, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.bold)),
+                      Text('${widget.member.pointsBalance} points · ${widget.member.lifetimePoints} lifetime', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -332,15 +255,10 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                       vertical: BaseSpacing.xs,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryColor.withOpacity(0.1),
+                      color: Luxe.brand.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(BaseRadius.pill),
                     ),
-                    child: CustomText(
-                      text: 'Award Points',
-                      color: AppColors.primaryColor,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    child: Text('Award Points', style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],
@@ -351,18 +269,13 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                 ? const Center(child: CircularProgressIndicator())
                 : _transactions!.isEmpty
                 ? Center(
-                    child: CustomText(
-                      text: 'No transaction history yet',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    child: Text('No transaction history yet', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                   )
                 : ListView.separated(
                     padding: EdgeInsets.symmetric(horizontal: BaseSpacing.lg),
                     itemCount: _transactions!.length,
                     separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: AppColors.lightGrey3),
+                        Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                     itemBuilder: (_, i) {
                       final tx = _transactions![i];
                       final positive = tx.points >= 0;
@@ -374,32 +287,17 @@ class _MemberDetailSheetState extends State<_MemberDetailSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  CustomText(
-                                    text: tx.description ?? tx.type,
-                                    color: AppColors.black2,
-                                    fontSize: AppFontSize.tiny,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  Text(tx.description ?? tx.type, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                                   if (tx.createdAt != null)
-                                    CustomText(
-                                      text: DateFormat(
+                                    Text(DateFormat(
                                         'MMM d, yyyy · h:mm a',
-                                      ).format(tx.createdAt!.toLocal()),
-                                      color: AppColors.gray600,
-                                      fontSize: AppFontSize.tiny,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                      ).format(tx.createdAt!.toLocal()), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                                 ],
                               ),
                             ),
-                            CustomText(
-                              text: '${positive ? '+' : ''}${tx.points}',
-                              color: positive
-                                  ? AppColors.greenSuccess
-                                  : AppColors.red,
-                              fontSize: AppFontSize.extraSmall,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            Text('${positive ? '+' : ''}${tx.points}', style: TextStyle(color: positive
+                                  ? const Color(0xFF17A07A)
+                                  : Theme.of(context).colorScheme.error, fontSize: 14, fontWeight: FontWeight.w700)),
                           ],
                         ),
                       );

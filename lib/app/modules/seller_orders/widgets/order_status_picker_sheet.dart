@@ -1,9 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,10 +14,10 @@ const _kPickableStatuses = [
 ];
 
 Color _statusColor(OrderStatus s) => switch (s) {
-      OrderStatus.completed => AppColors.greenSuccess,
-      OrderStatus.processing => AppColors.iosBlue,
-      OrderStatus.shipped => const Color(0xFF5856D6),
-      _ => AppColors.iosOrange,
+      OrderStatus.completed => const Color(0xFF17A07A),
+      OrderStatus.processing => Luxe.royal,
+      OrderStatus.shipped => const Color(0xFF1F5A9C),
+      _ => const Color(0xFFE39B2D),
     };
 
 String _statusLabel(OrderStatus s) => switch (s) {
@@ -48,9 +47,9 @@ class OrderStatusPickerSheet extends StatefulWidget {
   static Future<void> show(SellerOrder order, SellerOrdersController controller) {
     return Get.bottomSheet(
       OrderStatusPickerSheet(order: order, controller: controller),
-      backgroundColor: AppColors.white,
+      backgroundColor: Get.theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       isScrollControlled: true,
     );
@@ -134,60 +133,44 @@ class _OrderStatusPickerSheetState extends State<OrderStatusPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle
             const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.lightGrey4,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
-            // Header
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  const Expanded(
-                    child: CustomText(
-                      text: 'Update Order Status',
-                      fontSize: AppFontSize.medium,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.black2,
-                    ),
+                  Expanded(
+                    child: Text('Update Order Status', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   ),
-                  GestureDetector(
-                    onTap: _isUpdating ? null : Get.back,
-                    child: const Icon(Icons.close,
-                        size: 20, color: AppColors.lightGrey5),
+                  Semantics(
+                    button: true,
+                    label: 'Close',
+                    child: GestureDetector(
+                      onTap: _isUpdating ? null : Get.back,
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(width: 44, height: 44, child: Icon(Icons.close, size: 20, color: cs.onSurfaceVariant)),
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
-              child: CustomText(
-                text: widget.order.orderNumber,
-                fontSize: AppFontSize.tiny,
-                color: AppColors.primaryColor,
-                fontWeight: FontWeight.w600,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('#${widget.order.orderNumber}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Luxe.goldDeep)),
               ),
             ),
-            const SizedBox(height: 16),
-            const Divider(height: 1, color: AppColors.lightGrey2),
-            // Status options
+            const SizedBox(height: 12),
+            Divider(height: 1, color: cs.outlineVariant),
             ...(_kPickableStatuses.map((status) {
               final color = _statusColor(status);
               final isSelected = _selected == status;
@@ -199,91 +182,41 @@ class _OrderStatusPickerSheetState extends State<OrderStatusPickerSheet> {
                           _selected = status;
                           _trackingError = null;
                         }),
+                behavior: HitTestBehavior.opaque,
                 child: Container(
-                  color: isSelected
-                      ? color.withOpacity(0.05)
-                      : Colors.transparent,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimen.allPadding,
-                    vertical: 14,
-                  ),
+                  color: isSelected ? color.withValues(alpha: .07) : Colors.transparent,
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Row(
                     children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+                      Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              spacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                CustomText(
-                                  text: _statusLabel(status),
-                                  fontSize: AppFontSize.small,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.black2,
-                                ),
-                                if (isCurrent) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 7, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: color.withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: CustomText(
-                                      text: 'Current',
-                                      fontSize: AppFontSize.tiny,
-                                      color: color,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+                                Text(_statusLabel(status), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                                if (isCurrent) const LuxeBadge('Current', tone: LuxeTone.gold),
                               ],
                             ),
                             const SizedBox(height: 2),
-                            CustomText(
-                              text: _statusDescription(status),
-                              fontSize: AppFontSize.tiny,
-                              color: AppColors.lightGrey5,
-                            ),
+                            Text(_statusDescription(status), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                           ],
                         ),
                       ),
-                      // Radio
+                      const SizedBox(width: 8),
                       Container(
-                        width: 20,
-                        height: 20,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected ? color : AppColors.lightGrey4,
-                            width: isSelected ? 2 : 1.5,
-                          ),
-                          color: isSelected
-                              ? color.withOpacity(0.1)
-                              : Colors.transparent,
+                          border: Border.all(color: isSelected ? color : cs.outline, width: isSelected ? 2 : 1.5),
                         ),
-                        child: isSelected
-                            ? Center(
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              )
-                            : null,
+                        child: isSelected ? Center(child: Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle))) : null,
                       ),
                     ],
                   ),
@@ -302,47 +235,20 @@ class _OrderStatusPickerSheetState extends State<OrderStatusPickerSheet> {
                       trackingUrlCtrl: _trackingUrlCtrl,
                       error: _trackingError,
                       enabled: !_isUpdating,
-                      onChanged: () =>
-                          setState(() => _trackingError = null),
+                      onChanged: () => setState(() => _trackingError = null),
                     )
                   : const SizedBox.shrink(),
             ),
 
-            const Divider(height: 1, color: AppColors.lightGrey2),
-            // Update button
+            Divider(height: 1, color: cs.outlineVariant),
             Padding(
-              padding: const EdgeInsets.all(AppDimen.allPadding),
-              child: GestureDetector(
-                onTap: _isUpdating ? null : _update,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: _selected == widget.order.status
-                        ? AppColors.buttonDisableColor
-                        : AppColors.primaryColor,
-                    borderRadius:
-                        BorderRadius.circular(AppDimen.borderRadius),
-                  ),
-                  alignment: Alignment.center,
-                  child: _isUpdating
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
-                        )
-                      : CustomText(
-                          text: _selected == widget.order.status
-                              ? 'No Changes'
-                              : 'Update Status',
-                          fontSize: AppFontSize.small,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white,
-                        ),
-                ),
+              padding: const EdgeInsets.all(20),
+              child: LuxeButton(
+                label: _selected == widget.order.status ? 'No Changes' : 'Update Status',
+                style: _selected == widget.order.status ? LuxeButtonStyle.ghost : LuxeButtonStyle.gold,
+                loading: _isUpdating,
+                height: 52,
+                onPressed: _isUpdating ? null : _update,
               ),
             ),
             SizedBox(height: MediaQuery.of(context).padding.bottom),
@@ -375,7 +281,7 @@ class _TrackingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF5856D6).withOpacity(0.04),
+      color: const Color(0xFF1F5A9C).withOpacity(0.04),
       padding: const EdgeInsets.fromLTRB(
         AppDimen.allPadding,
         14,
@@ -388,29 +294,18 @@ class _TrackingSection extends StatelessWidget {
           Row(
             children: [
               const Icon(Icons.local_shipping_outlined,
-                  size: 15, color: Color(0xFF5856D6)),
+                  size: 15, color: Color(0xFF1F5A9C)),
               const SizedBox(width: 6),
-              const CustomText(
-                text: 'Tracking Details',
-                fontFamily: AppTextStyles.headingFontFamily,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF5856D6),
-              ),
+              const Text('Tracking Details', style: TextStyle(color: Color(0xFF1F5A9C), fontSize: 13, fontWeight: FontWeight.w700, fontFamily: AppTextStyles.headingFontFamily)),
               const Spacer(),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
+                  color: const Color(0xFFDE4560).withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const CustomText(
-                  text: 'Required',
-                  fontSize: AppFontSize.tiny,
-                  color: Colors.red,
-                  fontWeight: FontWeight.w600,
-                ),
+                child: const Text('Required', style: TextStyle(color: Color(0xFFDE4560), fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -444,13 +339,9 @@ class _TrackingSection extends StatelessWidget {
             Row(
               children: [
                 const Icon(Icons.error_outline,
-                    size: 13, color: Colors.red),
+                    size: 13, color: Color(0xFFDE4560)),
                 const SizedBox(width: 5),
-                CustomText(
-                  text: error!,
-                  fontSize: AppFontSize.tiny,
-                  color: Colors.red,
-                ),
+                Text(error!, style: TextStyle(color: const Color(0xFFDE4560), fontSize: 12)),
               ],
             ),
           ],
@@ -482,46 +373,41 @@ class _TrackingField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
-          text: label,
-          fontSize: AppFontSize.tiny,
-          color: AppColors.lightGrey5,
-          fontWeight: FontWeight.w500,
-        ),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500)),
         const SizedBox(height: 5),
         TextField(
           controller: controller,
           enabled: enabled,
           keyboardType: keyboardType,
           onChanged: (_) => onChanged(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: AppColors.black2,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               fontSize: 13,
-              color: AppColors.lightGrey5,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             filled: true,
-            fillColor: AppColors.white,
+            fillColor: Theme.of(context).colorScheme.surface,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide:
-                  const BorderSide(color: AppColors.lightGrey2, width: 1),
+                  BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide:
-                  const BorderSide(color: AppColors.lightGrey2, width: 1),
+                  BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimen.borderRadius),
               borderSide: const BorderSide(
-                  color: Color(0xFF5856D6), width: 1.5),
+                  color: Color(0xFF1F5A9C), width: 1.5),
             ),
           ),
         ),

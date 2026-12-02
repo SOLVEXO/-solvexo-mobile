@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:book_store_app/app/data/repositories/seller_course_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,6 +21,7 @@ class LessonEditorSheet extends StatefulWidget {
         isScrollControlled: true,
         isDismissible: false,
         backgroundColor: Get.theme.colorScheme.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       );
 
   @override
@@ -117,11 +120,14 @@ class _LessonEditorSheetState extends State<LessonEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
+    final mq = MediaQuery.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-      child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, mq.viewInsets.bottom + 16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: mq.size.height - mq.viewInsets.bottom - MediaQueryData.fromView(View.of(context)).padding.top - 40),
+        child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.lesson == null ? 'New video lesson' : 'Edit lesson', style: t.textTheme.titleMedium),
+          Text(widget.lesson == null ? 'New video lesson' : 'Edit lesson', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: t.colorScheme.onSurface)),
           const SizedBox(height: 12),
           TextField(
             key: const Key('lessonTitle'),
@@ -176,14 +182,16 @@ class _LessonEditorSheetState extends State<LessonEditorSheet> {
               child: const Text('Cancel'),
             ),
             const Spacer(),
-            FilledButton(
+            LuxeButton(
               key: const Key('lessonDone'),
-              style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
+              label: 'Done',
+              expand: false,
+              height: 48,
               onPressed: _uploading ? null : _done,
-              child: const Text('Done'),
             ),
           ]),
         ]),
+        ),
       ),
     );
   }

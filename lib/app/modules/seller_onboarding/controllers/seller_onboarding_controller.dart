@@ -1,16 +1,16 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'dart:io';
 
 import 'package:book_store_app/app/components/app_image_picker.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/common_models/store_model.dart';
 import 'package:book_store_app/app/data/repositories/category_repository.dart';
 import 'package:book_store_app/app/data/repositories/seller_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
 import 'package:book_store_app/app/modules/category/models/category_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart' show SellerSheetFrame;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -121,10 +121,10 @@ const kWhatYouSell = [
     tools: [
       ActivatedTool(
         'Inventory Manager',
-        AppColors.darkGreen,
-        AppColors.greenContainerInnerColor,
+        Color(0xFF17A07A),
+        Color(0xFF17A07A),
       ),
-      ActivatedTool('Shipping Manager', AppColors.iosBlue, AppColors.lightBlue),
+      ActivatedTool('Shipping Manager', Luxe.royal, Luxe.royal),
     ],
   ),
   WhatYouSellData(
@@ -135,8 +135,8 @@ const kWhatYouSell = [
     tools: [
       ActivatedTool(
         'Digital Delivery',
-        AppColors.purpleColor,
-        AppColors.lightPurple,
+        Luxe.royal,
+        Luxe.royal,
       ),
     ],
   ),
@@ -369,7 +369,9 @@ class SellerOnboardingController extends GetxController {
               mainCategories.firstWhereOrNull((c) => c.name == name)?.id ?? '';
         },
       ),
-      backgroundColor: Colors.transparent,
+      backgroundColor: Get.theme.colorScheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     );
   }
 
@@ -381,7 +383,9 @@ class SellerOnboardingController extends GetxController {
         selected: storeCurrency.value,
         onSelect: (code) => storeCurrency.value = code,
       ),
-      backgroundColor: Colors.transparent,
+      backgroundColor: Get.theme.colorScheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     );
   }
 
@@ -457,77 +461,33 @@ class _PickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.lightGrey2,
-              borderRadius: BorderRadius.circular(2),
+    final cs = Theme.of(context).colorScheme;
+    return SellerSheetFrame(
+      title: title,
+      children: [
+        for (final item in items)
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              onSelect(item);
+              Get.back();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Row(children: [
+                Expanded(
+                  child: Text(item,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: item == selected ? FontWeight.w700 : FontWeight.w500,
+                        color: item == selected ? cs.primary : cs.onSurface,
+                      )),
+                ),
+                if (item == selected) Icon(Icons.check_rounded, color: cs.primary, size: 20),
+              ]),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-            child: CustomText(
-              text: title,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: AppColors.black,
-            ),
-          ),
-          const Divider(height: 1, color: AppColors.lightGrey2),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.45,
-            ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const Divider(
-                height: 1,
-                indent: 20,
-                color: AppColors.lightGrey2,
-              ),
-              itemBuilder: (_, i) {
-                final isSelected = items[i] == selected;
-                return ListTile(
-                  title: CustomText(
-                    text: items[i],
-                    fontSize: 15,
-                    color: isSelected
-                        ? AppColors.primaryColor
-                        : AppColors.black,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                  trailing: isSelected
-                      ? const Icon(
-                          Icons.check_rounded,
-                          color: AppColors.primaryColor,
-                          size: 18,
-                        )
-                      : null,
-                  onTap: () {
-                    onSelect(items[i]);
-                    Get.back();
-                  },
-                );
-              },
-            ),
-          ),
-          SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
-        ],
-      ),
+      ],
     );
   }
 }

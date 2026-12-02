@@ -272,6 +272,14 @@ class AppPreferences {
     return token != null && token.isNotEmpty;
   }
 
+  /// Signed in as a buyer. The buyer-only calls (children, my courses,
+  /// premium status) are made only when this is true, so a seller session
+  /// never gets a 403 from them.
+  static Future<bool> isBuyerSession() async {
+    if (!await isLoggedIn()) return false;
+    return await getUserRole() != 'seller';
+  }
+
   // ── Store ID ──────────────────────────────────────────────────────────────────
   static Future<void> saveStoreId(String id) async {
     final prefs = await SharedPreferences.getInstance();

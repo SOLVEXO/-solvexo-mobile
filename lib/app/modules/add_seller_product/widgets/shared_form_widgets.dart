@@ -1,8 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,39 +28,26 @@ class FormFieldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            CustomText(
-              text: label,
-              fontSize: AppFontSize.verySmall,
-              fontWeight: FontWeight.w600,
-              color: AppColors.black2,
-            ),
-            if (required)
-              const CustomText(
-                text: ' *',
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w600,
-                color: AppColors.red,
-              ),
-          ],
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: label),
+            if (required) TextSpan(text: ' *', style: TextStyle(color: cs.error)),
+          ]),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface),
         ),
         if (hint != null) ...[
           const SizedBox(height: 2),
-          CustomText(
-            text: hint!,
-            fontSize: AppFontSize.tiny,
-            color: AppColors.lightGrey5,
-          ),
+          Text(hint!, style: TextStyle(fontSize: 12, height: 1.4, color: cs.onSurfaceVariant)),
         ],
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         child,
         if (error != null) ...[
           const SizedBox(height: 4),
-          Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+          Text(error!, style: TextStyle(color: cs.error, fontSize: 12, fontWeight: FontWeight.w500)),
         ],
       ],
     );
@@ -94,22 +81,21 @@ class ImagesSection extends StatelessWidget {
       label: label,
       hint: hint,
       child: Obx(() {
-        final imgs = images;
+        final imgs = images.toList();
         final uploading = isUploading.value;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              ...List.generate(imgs.length, (i) => Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: ImageThumbnail(
-                      url: imgs[i],
-                      onRemove: () => onRemove(i),
-                    ),
-                  )),
+              ...List.generate(
+                  imgs.length,
+                  (i) => Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 10),
+                        child: ImageThumbnail(url: imgs[i], onRemove: () => onRemove(i), isCover: i == 0),
+                      )),
               if (uploading)
                 const LoadingThumbnail()
-              else if (imgs.length < 5)
+              else if (imgs.length < kMaxProductImages)
                 AddImageButton(onTap: onAdd),
             ],
           ),
@@ -122,54 +108,63 @@ class ImagesSection extends StatelessWidget {
 class ImageThumbnail extends StatelessWidget {
   final String url;
   final VoidCallback onRemove;
-  const ImageThumbnail({super.key, required this.url, required this.onRemove});
+
+  /// The first image is the cover buyers see in lists.
+  final bool isCover;
+  const ImageThumbnail({super.key, required this.url, required this.onRemove, this.isCover = false});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-          child: CachedNetworkImage(
-            imageUrl: url,
-            width: 80, memCacheWidth: 240,
-            height: 80,
-            fit: BoxFit.cover,
-            placeholder: (_, __) => Container(
-              width: 80,
-              height: 80,
-              color: AppColors.textfldFillColor,
-              child: const Center(
-                child: CircularProgressIndicator(strokeWidth: 2),
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 88,
+      height: 88,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: CachedNetworkImage(
+                imageUrl: url,
+                memCacheWidth: 264,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => Container(color: cs.surfaceContainerHighest, child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep))),
+                errorWidget: (_, __, ___) => Container(color: cs.surfaceContainerHighest, child: Icon(Icons.broken_image_rounded, color: cs.onSurfaceVariant, size: 28)),
               ),
             ),
-            errorWidget: (_, __, ___) => Container(
-              width: 80,
-              height: 80,
-              color: AppColors.textfldFillColor,
-              child: const Icon(Icons.broken_image_rounded,
-                  color: AppColors.grey, size: 28),
-            ),
           ),
-        ),
-        Positioned(
-          top: 4,
-          right: 4,
-          child: GestureDetector(
-            onTap: onRemove,
-            child: Container(
-              width: 20,
-              height: 20,
-              decoration: const BoxDecoration(
-                color: AppColors.red,
-                shape: BoxShape.circle,
+          if (isCover)
+            const PositionedDirectional(start: 6, bottom: 6, child: LuxeBadge('Cover', tone: LuxeTone.gold)),
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: Semantics(
+              button: true,
+              label: 'Remove image',
+              child: GestureDetector(
+                onTap: onRemove,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: const BoxDecoration(color: Color(0xFFDE4560), shape: BoxShape.circle),
+                        child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              child: const Icon(Icons.close_rounded,
-                  size: 12, color: AppColors.white),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -179,17 +174,12 @@ class LoadingThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      width: 80,
-      height: 80,
-      decoration: BoxDecoration(
-        color: AppColors.textfldFillColor,
-        borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-        border: Border.all(color: AppColors.lightGrey2),
-      ),
-      child: const Center(
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(16), border: Border.all(color: cs.outlineVariant)),
+      child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)),
     );
   }
 }
@@ -200,31 +190,24 @@ class AddImageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 80,
-        height: 80,
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-          border: Border.all(
-            color: AppColors.primaryColor.withOpacity(0.4),
+    return Semantics(
+      button: true,
+      label: 'Add image',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: Luxe.gold.withValues(alpha: .6))),
+          child: const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_photo_alternate_outlined, size: 26, color: Luxe.goldDeep),
+              SizedBox(height: 4),
+              Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+            ],
           ),
-        ),
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.add_photo_alternate_rounded,
-                size: 26, color: AppColors.primaryColor),
-            SizedBox(height: 4),
-            CustomText(
-              text: 'Add',
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryColor,
-            ),
-          ],
         ),
       ),
     );
@@ -238,28 +221,14 @@ class UnlimitedStockPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.greenContainerInnerColor,
-        borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-        border: Border.all(color: AppColors.darkGreen.withOpacity(0.25)),
-      ),
-      child: const Row(
-        children: [
-          Icon(
-            Icons.all_inclusive_rounded,
-            size: 18,
-            color: AppColors.darkGreen,
-          ),
-          SizedBox(width: 8),
-          CustomText(
-            text: 'Unlimited stock',
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w600,
-            color: AppColors.darkGreen,
-          ),
-        ],
-      ),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(color: const Color(0xFF17A07A).withValues(alpha: .1), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFF17A07A).withValues(alpha: .3))),
+      child: const Row(children: [
+        Icon(Icons.all_inclusive_rounded, size: 18, color: Color(0xFF17A07A)),
+        SizedBox(width: 8),
+        Text('Unlimited stock', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF17A07A))),
+      ]),
     );
   }
 }
@@ -271,41 +240,5 @@ class UnlimitedStockToggle extends StatelessWidget {
   const UnlimitedStockToggle({super.key, required this.value});
 
   @override
-  Widget build(BuildContext context) {
-    return Obx(
-      () => GestureDetector(
-        onTap: () => value.toggle(),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: value.value ? AppColors.primaryColor : AppColors.white,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: value.value ? AppColors.primaryColor : AppColors.lightGrey2,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: value.value
-                  ? const Icon(
-                      Icons.check_rounded,
-                      size: 13,
-                      color: AppColors.white,
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 10),
-            const CustomText(
-              text: 'Unlimited stock',
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.black2,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Obx(() => SellerCheckRow(label: 'Unlimited stock', value: value.value, onChanged: value.toggle));
 }

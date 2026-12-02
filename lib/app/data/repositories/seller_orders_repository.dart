@@ -29,6 +29,25 @@ class SellerOrdersRepository {
     );
   }
 
+  // ─── GET /api/orders/seller-orders/:storeId/:orderId ──────────────────────
+  /// One order of this store with the real line quantities, gift note,
+  /// courier / tracking and the package's dates. Null when it fails.
+  Future<Map<String, dynamic>?> fetchSellerOrderDetail({required String storeId, required String orderId}) async {
+    try {
+      final res = await _client.get(ApiConstants.sellerOrderDetail(storeId, orderId), requiresAuth: true);
+      if (res.data['success'] == true && res.data['data'] is Map) {
+        return Map<String, dynamic>.from(res.data['data'] as Map);
+      }
+      return null;
+    } on DioException catch (e) {
+      debugPrint('❌ fetchSellerOrderDetail: ${e.response?.statusCode}');
+      return null;
+    } catch (e) {
+      debugPrint('❌ fetchSellerOrderDetail error: $e');
+      return null;
+    }
+  }
+
   // ─── GET /api/orders/seller-orders/:storeId ───────────────────────────────
 
   Future<

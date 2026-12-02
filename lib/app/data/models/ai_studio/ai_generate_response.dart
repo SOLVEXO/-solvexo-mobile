@@ -92,6 +92,12 @@ class AiGenerateOutcome<T> {
   final bool retryable;
   final String? message;
 
+  /// 403 `AI_FEATURE_DISABLED`: Edudeen switched this AI feature off.
+  final bool aiDisabled;
+
+  /// 403 "not included in your current platform plan".
+  final bool planLocked;
+
   const AiGenerateOutcome({
     this.data,
     this.insufficientCredits = false,
@@ -99,6 +105,8 @@ class AiGenerateOutcome<T> {
     this.currentBalance,
     this.retryable = false,
     this.message,
+    this.aiDisabled = false,
+    this.planLocked = false,
   });
 
   bool get isSuccess => data != null;

@@ -1,4 +1,8 @@
 import 'package:book_store_app/app/components/buyer_states.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/data/models/rating/review_model.dart';
 import 'package:book_store_app/app/data/repositories/rating_repository.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -40,12 +44,30 @@ class _MyReviewsViewState extends State<MyReviewsView> {
   }
 
   Future<void> _delete(ReviewModel r) async {
-    final ok = await Get.dialog<bool>(AlertDialog(
-      title: Text('Delete this review?'.tr),
-      actions: [
-        TextButton(onPressed: () => Get.back(result: false), child: Text('Cancel'.tr)),
-        FilledButton(onPressed: () => Get.back(result: true), child: Text('Delete'.tr)),
-      ],
+    final context = this.context;
+    final cs = Theme.of(context).colorScheme;
+    final ok = await Get.dialog<bool>(Dialog(
+      backgroundColor: cs.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: const Color(0xFFDE4560).withValues(alpha: .12), borderRadius: BorderRadius.circular(16)),
+            child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDE4560)),
+          ),
+          const SizedBox(height: 14),
+          Text('Delete this review?'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 18),
+          Row(children: [
+            Expanded(child: LuxeButton(label: 'Cancel'.tr, style: LuxeButtonStyle.ghost, height: 46, onPressed: () => Get.back(result: false))),
+            const SizedBox(width: 10),
+            Expanded(child: LuxeButton(label: 'Delete'.tr, style: LuxeButtonStyle.danger, height: 46, onPressed: () => Get.back(result: true))),
+          ]),
+        ]),
+      ),
     ));
     if (ok != true) return;
     if (await _repo.deleteReview(r.reviewId)) {
@@ -56,64 +78,87 @@ class _MyReviewsViewState extends State<MyReviewsView> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     Widget body;
     if (_failed) {
       body = BuyerError(message: 'Could not load your reviews.'.tr, onRetry: _load);
     } else if (_items == null) {
-      body = const BuyerSkeleton(rows: 3);
+      body = const BuyerSkeleton(rows: 3, rowHeight: 120);
     } else if (_items!.isEmpty) {
       body = BuyerEmpty(icon: Icons.rate_review_outlined, title: 'No reviews yet'.tr, body: 'You can review items from your orders after they arrive.'.tr);
     } else {
       body = RefreshIndicator(
+        color: Luxe.goldDeep,
         onRefresh: _load,
         child: ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),
           itemCount: _items!.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (_, i) {
             final r = _items![i];
-            return Card(
-              key: Key('myReview_${r.reviewId}'),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+            return LuxeRise(
+              order: i > 5 ? 5 : i,
+              child: LuxeSurface(
+                key: Key('myReview_${r.reviewId}'),
+                padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    if ((r.product?.image ?? '').isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 10),
-                        child: CachedNetworkImage(imageUrl: r.product!.image!, width: 44, memCacheWidth: 132, height: 44, fit: BoxFit.cover),
-                      ),
-                    Expanded(child: Text(r.product?.name ?? '', style: t.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
+                      clipBehavior: Clip.antiAlias,
+                      child: (r.product?.image ?? '').isNotEmpty
+                          ? CachedNetworkImage(imageUrl: r.product!.image!, width: 48, height: 48, memCacheWidth: 144, fit: BoxFit.cover)
+                          : const Icon(Icons.rate_review_outlined, size: 22, color: Luxe.goldDeep),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(r.product?.name ?? '', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface), maxLines: 2, overflow: TextOverflow.ellipsis)),
                     IconButton(
                       tooltip: 'Delete'.tr,
                       style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
                       onPressed: () => _delete(r),
-                      icon: const Icon(Icons.delete_outline),
+                      icon: Icon(Icons.delete_outline_rounded, color: cs.onSurfaceVariant),
                     ),
                   ]),
                   if (r.rating != null)
-                    Row(children: [for (var k = 1; k <= 5; k++) Icon(k <= r.rating!.round() ? Icons.star_rounded : Icons.star_border_rounded, size: 18, color: Colors.amber)]),
-                  if (r.commentText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(r.commentText)),
-                  if (r.usedFor != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('${'Used'.tr}: ${ReviewRules.usedForLabel(r.usedFor!).tr}', key: Key('myReviewUsedFor_${r.reviewId}'), style: t.textTheme.bodySmall),
+                      child: Row(children: [for (var k = 1; k <= 5; k++) Icon(k <= r.rating!.round() ? Icons.star_rounded : Icons.star_border_rounded, size: 18, color: Luxe.gold)]),
+                    ),
+                  if (r.commentText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r.commentText, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurface))),
+                  if (r.usedFor != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LuxeBadge('${'Used'.tr}: ${ReviewRules.usedForLabel(r.usedFor!).tr}', key: Key('myReviewUsedFor_${r.reviewId}')),
+                      ),
                     ),
                   if (r.media.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(spacing: 6, runSpacing: 6, key: Key('myReviewPhotos_${r.reviewId}'), children: [
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Wrap(spacing: 8, runSpacing: 8, key: Key('myReviewPhotos_${r.reviewId}'), children: [
                         for (final url in r.media.take(ReviewRules.maxPhotos))
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(12),
                             child: CachedNetworkImage(imageUrl: url, width: 56, height: 56, memCacheWidth: 168, fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => const SizedBox(width: 56, height: 56, child: Icon(Icons.broken_image_outlined))),
                           ),
                       ]),
                     ),
                   if (r.sellerReply != null)
-                    Padding(padding: const EdgeInsets.only(top: 6), child: Text('${'Seller response'.tr}: ${r.sellerReply!.text}', style: t.textTheme.bodySmall)),
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .5), borderRadius: BorderRadius.circular(14)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Seller response'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                        const SizedBox(height: 2),
+                        Text(r.sellerReply!.text, style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurface)),
+                      ]),
+                    ),
                 ]),
               ),
             );
@@ -121,7 +166,7 @@ class _MyReviewsViewState extends State<MyReviewsView> {
         ),
       );
     }
-    return Scaffold(appBar: AppBar(title: Text('My reviews'.tr)), body: body);
+    return Scaffold(appBar: CustomAppBarTwo(title: 'My reviews'.tr), body: body);
   }
 }
 
@@ -177,28 +222,34 @@ class _ReportReviewSheetState extends State<ReportReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.of(context).viewInsets.bottom + 16),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Report this review'.tr, style: Theme.of(context).textTheme.titleMedium),
-          RadioGroup<String>(
-            groupValue: _reason,
-            onChanged: (v) => setState(() => _reason = v),
-            child: Column(children: [
-              for (final code in ReportReasons.codes)
-                RadioListTile<String>(key: Key('reportReason_$code'), value: code, title: Text(ReportReasons.label(code).tr), contentPadding: EdgeInsets.zero),
-            ]),
-          ),
-          TextField(controller: _details, maxLength: ReportReasons.textMax, maxLines: 3, decoration: InputDecoration(labelText: 'Details (optional)'.tr, border: const OutlineInputBorder())),
-          if (_error != null) Text(_error!, key: const Key('reportError'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('reportSend'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: _busy ? null : _send,
-            child: Text('Send report'.tr),
-          ),
+          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2)))),
+          const SizedBox(height: 16),
+          Text('Report this review'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 14),
+          for (final code in ReportReasons.codes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LuxeOptionCard(
+                key: Key('reportReason_$code'),
+                selected: _reason == code,
+                onTap: () => setState(() => _reason = code),
+                child: Text(ReportReasons.label(code).tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface)),
+              ),
+            ),
+          const SizedBox(height: 4),
+          LuxeField(label: 'Details (optional)'.tr, controller: _details, maxLines: 3, maxLength: ReportReasons.textMax),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_error!, key: const Key('reportError'), style: TextStyle(fontSize: 12, color: cs.error)),
+            ),
+          const SizedBox(height: 14),
+          LuxeButton(key: const Key('reportSend'), label: 'Send report'.tr, onPressed: _busy ? null : _send),
         ]),
       ),
     );

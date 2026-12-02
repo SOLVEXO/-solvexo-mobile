@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/store/store_announcement_bar_model.dart';
 import 'package:book_store_app/app/modules/seller_store_profile/controllers/seller_store_profile_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -18,7 +16,8 @@ class StoreAnnouncementBarCard extends StatefulWidget {
   const StoreAnnouncementBarCard({super.key, required this.c});
 
   @override
-  State<StoreAnnouncementBarCard> createState() => _StoreAnnouncementBarCardState();
+  State<StoreAnnouncementBarCard> createState() =>
+      _StoreAnnouncementBarCardState();
 }
 
 class _StoreAnnouncementBarCardState extends State<StoreAnnouncementBarCard> {
@@ -33,7 +32,9 @@ class _StoreAnnouncementBarCardState extends State<StoreAnnouncementBarCard> {
   @override
   void initState() {
     super.initState();
-    final bar = widget.c.store.value?.announcementBar ?? const StoreAnnouncementBarModel();
+    final bar =
+        widget.c.store.value?.announcementBar ??
+        const StoreAnnouncementBarModel();
     _messageCtrl = TextEditingController(text: bar.message ?? '');
     _ctaLabelCtrl = TextEditingController(text: bar.ctaLabel ?? '');
     _ctaLinkCtrl = TextEditingController(text: bar.ctaLink ?? '');
@@ -70,10 +71,16 @@ class _StoreAnnouncementBarCardState extends State<StoreAnnouncementBarCard> {
 
   Future<void> _save() async {
     final bar = StoreAnnouncementBarModel(
-      message: _messageCtrl.text.trim().isEmpty ? null : _messageCtrl.text.trim(),
+      message: _messageCtrl.text.trim().isEmpty
+          ? null
+          : _messageCtrl.text.trim(),
       type: _type,
-      ctaLabel: _ctaLabelCtrl.text.trim().isEmpty ? null : _ctaLabelCtrl.text.trim(),
-      ctaLink: _ctaLinkCtrl.text.trim().isEmpty ? null : _ctaLinkCtrl.text.trim(),
+      ctaLabel: _ctaLabelCtrl.text.trim().isEmpty
+          ? null
+          : _ctaLabelCtrl.text.trim(),
+      ctaLink: _ctaLinkCtrl.text.trim().isEmpty
+          ? null
+          : _ctaLinkCtrl.text.trim(),
       isActive: _isActive,
       startAt: _startAt,
       endAt: _endAt,
@@ -83,106 +90,104 @@ class _StoreAnnouncementBarCardState extends State<StoreAnnouncementBarCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppDimen.allPadding),
-        decoration: _cardDeco(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: CustomText(
-                    text: 'ANNOUNCEMENT BAR',
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.grey,
-                    letterSpacing: 0.8,
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Announcement bar',
+                  style: TextStyle(
+                    fontFamily: Luxe.serif,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
                   ),
                 ),
-                Switch(
+              ),
+              Semantics(
+                label: 'Announcement bar active',
+                child: Switch(
                   value: _isActive,
-                  activeColor: AppColors.primaryColor,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomTextField(label: 'Message', hintText: 'e.g. Free shipping this week!', controller: _messageCtrl, isborder: true, maxLines: 2),
-            SizedBox(height: BaseSpacing.sm),
-            _TypeDropdown(value: _type, onChanged: (v) => setState(() => _type = v)),
-            SizedBox(height: BaseSpacing.sm),
-            Row(
-              children: [
-                Expanded(child: CustomTextField(label: 'CTA Label (optional)', controller: _ctaLabelCtrl, isborder: true)),
-                SizedBox(width: BaseSpacing.sm),
-                Expanded(child: CustomTextField(label: 'CTA Link (optional)', controller: _ctaLinkCtrl, isborder: true)),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.sm),
-            Row(
-              children: [
-                Expanded(child: _DateField(label: 'Starts', value: _startAt, onTap: () => _pickDate(isStart: true), onClear: () => setState(() => _startAt = null))),
-                SizedBox(width: BaseSpacing.sm),
-                Expanded(child: _DateField(label: 'Ends', value: _endAt, onTap: () => _pickDate(isStart: false), onClear: () => setState(() => _endAt = null))),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.md),
-            Obx(
-              () => GestureDetector(
-                onTap: widget.c.isSavingAnnouncementBar.value ? null : _save,
-                child: Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(minHeight: 46),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(BaseRadius.md)),
-                  child: widget.c.isSavingAnnouncementBar.value
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                      : const CustomText(text: 'Save Announcement Bar', color: AppColors.white, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w700),
-                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TypeDropdown extends StatelessWidget {
-  final String value;
-  final ValueChanged<String> onChanged;
-  const _TypeDropdown({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomText(text: 'Type', color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-        SizedBox(height: BaseSpacing.xxs),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm),
-          decoration: BoxDecoration(border: Border.all(color: AppColors.lightGrey2), borderRadius: BorderRadius.circular(BaseRadius.md)),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.gray600),
-              onChanged: (v) {
-                if (v != null) onChanged(v);
-              },
-              items: kAnnouncementTypeLabels.entries
-                  .map((e) => DropdownMenuItem(value: e.key, child: CustomText(text: e.value, fontSize: AppFontSize.verySmall, color: AppColors.black2)))
-                  .toList(),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LuxeField(
+            label: 'Message',
+            controller: _messageCtrl,
+            maxLines: 2,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Type',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurfaceVariant,
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final e in kAnnouncementTypeLabels.entries)
+                LuxeChip(
+                  label: e.value,
+                  selected: _type == e.key,
+                  onTap: () => setState(() => _type = e.key),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          LuxeField(label: 'CTA label (optional)', controller: _ctaLabelCtrl),
+          const SizedBox(height: 12),
+          LuxeField(
+            label: 'CTA link (optional)',
+            controller: _ctaLinkCtrl,
+            keyboardType: TextInputType.url,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _DateField(
+                  label: 'Starts',
+                  value: _startAt,
+                  onTap: () => _pickDate(isStart: true),
+                  onClear: () => setState(() => _startAt = null),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DateField(
+                  label: 'Ends',
+                  value: _endAt,
+                  onTap: () => _pickDate(isStart: false),
+                  onClear: () => setState(() => _endAt = null),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Obx(
+            () => LuxeButton(
+              label: 'Save announcement bar',
+              height: 52,
+              loading: widget.c.isSavingAnnouncementBar.value,
+              onPressed: widget.c.isSavingAnnouncementBar.value ? null : _save,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -192,44 +197,60 @@ class _DateField extends StatelessWidget {
   final DateTime? value;
   final VoidCallback onTap;
   final VoidCallback onClear;
-  const _DateField({required this.label, required this.value, required this.onTap, required this.onClear});
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    required this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-        SizedBox(height: BaseSpacing.xxs),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.sm),
-            decoration: BoxDecoration(border: Border.all(color: AppColors.lightGrey2), borderRadius: BorderRadius.circular(BaseRadius.md)),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CustomText(
-                    text: value != null ? DateFormat('MMM d, y').format(value!) : '—',
-                    color: value != null ? AppColors.black2 : AppColors.lightGrey7,
-                    fontSize: AppFontSize.tiny,
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: SellerPickerField(
+                text: value != null
+                    ? DateFormat('MMM d, y').format(value!)
+                    : '',
+                placeholder: '—',
+                onTap: onTap,
+              ),
+            ),
+            if (value != null)
+              Semantics(
+                button: true,
+                label: 'Clear $label',
+                child: GestureDetector(
+                  onTap: onClear,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    width: 44,
+                    height: 48,
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
                 ),
-                if (value != null) GestureDetector(onTap: onClear, child: const Icon(Icons.close_rounded, size: 15, color: AppColors.gray600)),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
       ],
     );
   }
 }
-
-BoxDecoration _cardDeco() => BoxDecoration(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-      boxShadow: [
-        BoxShadow(color: AppColors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2)),
-      ],
-    );

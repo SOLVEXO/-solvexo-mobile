@@ -1,10 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
+/// Rounded-square icon button face (44 px) with an optional gold count badge.
 class IconBadge extends StatelessWidget {
   final String icon;
   final int count;
@@ -20,44 +19,36 @@ class IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: AppColors.primaryColor.withOpacity(0.10),
-            borderRadius: BorderRadius.circular(BaseRadius.sm),
+            color: cs.primary.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(15),
           ),
           alignment: Alignment.center,
-          child: ischild
-              ? child
-              : SvgIcon(
-                  assetName: icon,
-                  size: 20,
-                  color: AppColors.primaryColor,
-                ),
+          child: ischild ? child : SvgIcon(assetName: icon, size: 20, color: cs.primary),
         ),
         if (count > 0)
-          Positioned(
-            top: -4,
-            right: -4,
+          PositionedDirectional(
+            top: -3,
+            end: -3,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
               decoration: BoxDecoration(
-                color: AppColors.red,
+                gradient: Luxe.goldGradient,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.white, width: 1.2),
+                border: Border.all(color: cs.surface, width: 1.5),
               ),
               alignment: Alignment.center,
-              child: CustomText(
-                text: count > 9 ? '9+' : count.toString(),
-                color: AppColors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                height: 1,
+              child: Text(
+                count > 9 ? '9+' : count.toString(),
+                style: const TextStyle(color: Luxe.onGold, fontSize: 12, fontWeight: FontWeight.w600, height: 1),
               ),
             ),
           ),

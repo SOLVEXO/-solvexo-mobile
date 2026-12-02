@@ -14,7 +14,20 @@ class MainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // extendBody: the glass dock floats over the tab content (see LuxeDock).
+    // Back on any tab but Home goes to Home first; Back on Home leaves.
+    return Obx(() => PopScope(
+      canPop: controller.selectedIndex.value == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.changeTab(0);
+      },
+      child: _scaffold(),
+    ));
+  }
+
+  Widget _scaffold() {
     return Scaffold(
+      extendBody: true,
       body: Obx(() {
         final index = controller.selectedIndex.value;
         _visited.add(index);

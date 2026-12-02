@@ -1,7 +1,6 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -26,7 +25,9 @@ class _CurrencyDisplay {
 /// [CurrencyController] (currently: the Home products grid) and, for
 /// logged-in buyers, persists the choice server-side.
 class CurrencySelector extends StatelessWidget {
-  const CurrencySelector({super.key});
+  /// [compact]: flag + arrow only (44 px tall), for tight headers.
+  const CurrencySelector({super.key, this.compact = false});
+  final bool compact;
 
   CurrencyController get _controller {
     if (!Get.isRegistered<CurrencyController>()) {
@@ -48,44 +49,39 @@ class CurrencySelector extends StatelessWidget {
         onSelected: controller.setCurrency,
         offset: const Offset(0, 50),
         elevation: 6,
-        color: AppColors.white,
+        color: Get.theme.colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BaseRadius.md),
-          side: BorderSide(color: AppColors.lightGrey2),
+          side: BorderSide(color: Get.theme.colorScheme.outlineVariant),
         ),
         itemBuilder: (context) => CurrencyController.supportedCurrencies
             .map((currency) => _buildMenuItem(currency, selected))
             .toList(),
-        child: Container(
-          height: 40,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(BaseRadius.md),
-            border: Border.all(color: AppColors.lightGrey2),
-            boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CustomText(text: selectedFlag, fontSize: 18),
-              SizedBox(width: BaseSpacing.xxs),
-              CustomText(
-                text: selected,
-                color: AppColors.black2,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-              SizedBox(width: BaseSpacing.xxs / 2),
-              Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: AppColors.gray600,
-                size: 18,
-              ),
-            ],
-          ),
-        ),
+        child: Builder(builder: (context) {
+          final cs = Theme.of(context).colorScheme;
+          return Container(
+            height: 44,
+            constraints: const BoxConstraints(minWidth: 44),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(selectedFlag, style: const TextStyle(fontSize: 17)),
+                if (!compact) ...[
+                  const SizedBox(width: 4),
+                  Text(selected, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
+                ],
+                Icon(Icons.keyboard_arrow_down_rounded, color: cs.onSurfaceVariant, size: 18),
+              ],
+            ),
+          );
+        }),
       );
     });
   }
@@ -108,15 +104,15 @@ class CurrencySelector extends StatelessWidget {
               children: [
                 CustomText(
                   text: currency,
-                  color: isSelected ? AppColors.primaryColor : AppColors.black2,
+                  color: isSelected ? Luxe.goldDeep : Get.theme.colorScheme.onSurface,
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 if (display != null)
                   CustomText(
                     text: display.name,
-                    color: AppColors.gray600,
-                    fontSize: 10.5,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
+                    fontSize: 12,
                     fontWeight: FontWeight.w400,
                   ),
               ],
@@ -125,7 +121,7 @@ class CurrencySelector extends StatelessWidget {
           if (isSelected)
             Icon(
               Icons.check_circle_rounded,
-              color: AppColors.primaryColor,
+              color: Luxe.goldDeep,
               size: 18,
             ),
         ],

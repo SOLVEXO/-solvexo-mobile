@@ -1,6 +1,6 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/core/theme/base_animations.dart';
@@ -29,9 +29,9 @@ class SellOnSolvexoCard extends StatelessWidget {
             vertical: BaseSpacing.sm + 2,
           ),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: Get.theme.scaffoldBackgroundColor,
             borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-            border: Border.all(color: AppColors.lightGrey2),
+            border: Border.all(color: Get.theme.colorScheme.outlineVariant),
           ),
           child: Row(
             children: [
@@ -39,14 +39,14 @@ class SellOnSolvexoCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: Get.theme.colorScheme.surface,
                   borderRadius: BorderRadius.circular(BaseRadius.sm),
                 ),
                 alignment: Alignment.center,
                 child: SvgIcon(
                   assetName: AppIcons.cashIcon,
                   size: 20,
-                  color: AppColors.primaryColor,
+                  color: Luxe.goldDeep,
                 ),
               ),
               SizedBox(width: BaseSpacing.sm),
@@ -56,22 +56,22 @@ class SellOnSolvexoCard extends StatelessWidget {
                   children: [
                     CustomText(
                       text: 'Have something to sell?',
-                      color: AppColors.black,
+                      color: Get.theme.colorScheme.onSurface,
                       fontSize: AppFontSize.verySmall,
                       fontWeight: FontWeight.w600,
                     ),
                     CustomText(
                       text: 'Open your store on Edudeen',
-                      color: AppColors.grey,
+                      color: Get.theme.colorScheme.onSurfaceVariant,
                       fontSize: AppFontSize.tiny,
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: AppColors.lightGrey5,
+                color: Get.theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),

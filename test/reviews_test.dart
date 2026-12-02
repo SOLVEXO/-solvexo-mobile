@@ -82,6 +82,7 @@ void main() {
 
   testWidgets('report sheet needs a reason', (t) async {
     await t.pumpWidget(_app(ReportReviewSheet(review: ReviewModel.fromJson(_live), repo: _Repo(const <ReviewModel>[]))));
+    await t.ensureVisible(find.byKey(const Key('reportSend')));
     await t.tap(find.byKey(const Key('reportSend')));
     await t.pump();
     expect(find.text('Choose a reason.'), findsOneWidget);

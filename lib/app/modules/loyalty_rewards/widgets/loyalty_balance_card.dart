@@ -42,7 +42,7 @@ class LoyaltyBalanceCard extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        CustomText(text: '${balance.pointsBalance}', color: AppColors.white, fontSize: 30, fontWeight: FontWeight.w800),
+                        CustomText(text: '${balance.pointsBalance}', color: AppColors.white, fontSize: 22, fontWeight: FontWeight.w600),
                         SizedBox(width: BaseSpacing.xxs),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 5),
@@ -62,7 +62,7 @@ class LoyaltyBalanceCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.workspace_premium_rounded, size: 14, color: AppColors.white),
                       SizedBox(width: BaseSpacing.xxs),
-                      CustomText(text: balance.currentTier!, color: AppColors.white, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w700),
+                      CustomText(text: balance.currentTier!, color: AppColors.white, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
                     ],
                   ),
                 ),

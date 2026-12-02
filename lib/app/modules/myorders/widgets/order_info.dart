@@ -1,9 +1,7 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/myorders/controllers/my_orders_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:flutter/widgets.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/utils/app_format.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class OrderInfo extends StatelessWidget {
@@ -13,30 +11,28 @@ class OrderInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MyOrdersController>();
-    final item = controller.orders[index];
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: BaseSpacing.xxs / 2),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs + 1, vertical: BaseSpacing.xxs + 1),
-      color: AppColors.white,
+    final item = controller.filteredOrders[index];
+    final cs = Theme.of(context).colorScheme;
+    Widget row(String title, String text) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title.tr, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+              const SizedBox(width: 12),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: Text(text, maxLines: 1, textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)))),
+            ],
+          ),
+        );
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
-        spacing: BaseSpacing.xs - 1,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          customRow("Order Number:", item.orderNumber),
-          customRow("Order Date:", item.formattedDate),
-          customRow("Payment Date:", item.paidAt?.toString() ?? '—'),
+          row('Order Number:', AppFormat.ltr(item.orderNumber)),
+          row('Order Date:', item.formattedDate),
+          row('Payment Date:', item.paidAt == null ? '—' : AppFormat.date('d MMM y', item.paidAt!)),
         ],
       ),
-    );
-  }
-
-  Widget customRow(String title, String text) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        CustomText(text: title, color: AppColors.black, fontSize: AppFontSize.small2, fontWeight: FontWeight.w600),
-        CustomText(text: text, color: AppColors.black, fontSize: AppFontSize.extraSmall),
-      ],
     );
   }
 }

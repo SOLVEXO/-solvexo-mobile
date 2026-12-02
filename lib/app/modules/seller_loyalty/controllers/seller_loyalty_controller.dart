@@ -5,6 +5,7 @@ import 'package:book_store_app/app/data/models/loyalty/reward_model.dart';
 import 'package:book_store_app/app/data/repositories/loyalty_repository.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:get/get.dart';
 
 enum LoyaltyTab { overview, program, members, rewards }
@@ -16,6 +17,20 @@ class SellerLoyaltyController extends GetxController {
   final Rx<LoyaltyTab> tab = LoyaltyTab.overview.obs;
 
   final RxBool isLoadingOverview = true.obs;
+
+  /// A read failed (not "no data"): error + Retry on that tab.
+  final RxBool loadFailed = false.obs;
+
+  /// The plan has no loyalty (server 403): the locked card, never an error.
+  final RxnString lockedMessage = RxnString();
+
+  void _onReadError(Object e) {
+    if (e is PlanLockedException) {
+      lockedMessage.value = e.message;
+    } else {
+      loadFailed.value = true;
+    }
+  }
   final Rx<LoyaltyOverviewModel> overview = Rx<LoyaltyOverviewModel>(LoyaltyOverviewModel.empty);
 
   final RxBool isLoadingProgram = false.obs;
@@ -69,14 +84,17 @@ class SellerLoyaltyController extends GetxController {
   Future<void> loadOverview() async {
     if (storeId.isEmpty) return;
     isLoadingOverview.value = true;
-    overview.value = await _repo.getOverview(storeId);
+    loadFailed.value = false;
+    lockedMessage.value = null;
+    overview.value = await _repo.getOverview(storeId, onError: _onReadError);
     isLoadingOverview.value = false;
   }
 
   Future<void> loadProgram() async {
     if (storeId.isEmpty) return;
     isLoadingProgram.value = true;
-    program.value = await _repo.getProgram(storeId);
+    loadFailed.value = false;
+    program.value = await _repo.getProgram(storeId, onError: _onReadError);
     _programLoaded = true;
     isLoadingProgram.value = false;
   }
@@ -135,7 +153,8 @@ class SellerLoyaltyController extends GetxController {
   Future<void> loadMembers() async {
     if (storeId.isEmpty) return;
     isLoadingMembers.value = true;
-    final result = await _repo.getMembers(storeId, limit: 100);
+    loadFailed.value = false;
+    final result = await _repo.getMembers(storeId, limit: 100, onError: _onReadError);
     members.assignAll(result.members);
     _membersLoaded = true;
     isLoadingMembers.value = false;

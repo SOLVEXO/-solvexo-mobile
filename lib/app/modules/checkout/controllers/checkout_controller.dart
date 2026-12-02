@@ -1,9 +1,14 @@
+import 'package:book_store_app/app/data/services/currency_controller.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_fx.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
+import 'package:book_store_app/utils/money.dart';
+import 'package:book_store_app/app/components/shimmer/trip_shimmer.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
-import 'package:book_store_app/app/components/buttons/app_button.dart';
 import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
-import 'package:book_store_app/app/components/shimmer/trip_shimmer.dart';
 import 'package:book_store_app/app/data/repositories/checkout_repository.dart';
 import 'package:book_store_app/app/data/repositories/shipping_repository.dart';
 import 'package:book_store_app/app/modules/address/controllers/address_controller.dart';
@@ -15,9 +20,7 @@ import 'package:book_store_app/app/modules/payment/controllers/payment_controlle
 import 'package:book_store_app/app/modules/payment/models/payment_success_args.dart';
 import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
 import 'package:book_store_app/config/stripe_config.dart';
@@ -82,6 +85,10 @@ class CheckoutController extends GetxController {
   /// The checkout's resolved currency ('PKR'|'USD') — set once from the
   /// create-checkout response.
   final RxString currency = 'PKR'.obs;
+
+  /// The rates the server froze on this checkout (for display conversion of
+  /// lines priced in another currency).
+  List<FxRate> fx = const [];
 
   // Allowed payment methods from the create-checkout API response
   final RxList<String> _allowedPaymentMethods = <String>[].obs;
@@ -150,6 +157,9 @@ class CheckoutController extends GetxController {
   /// mutually exclusive.
   bool get canSplitPay => _allowedPaymentMethods.contains('split');
 
+  /// How many payment buttons the bottom bar shows (it stacks them from 3).
+  int get paymentButtonCount => [canPayFree, canPayCOD, canPayOnline, canSplitPay, canPayManualBankTransfer].where((e) => e).length;
+
   /// The Pakistan "pay into the platform's own bank account, upload proof"
   /// alternative — a Stripe-equivalent (works for any digital/physical mix),
   /// not a COD substitute, so it's independent of the other three getters
@@ -159,7 +169,7 @@ class CheckoutController extends GetxController {
   /// The amount collected in cash by the courier on delivery — the physical
   /// portion of a split-pay order plus shipping (digital items are always
   /// prepaid online, never COD).
-  double get codAmountDue => physicalSubtotal.value + shippingCost.value;
+  double get codAmountDue => inCheckoutCurrency(physicalSubtotal.value) + shippingCost.value;
 
   /// True when every item is digital — drives hiding the address/shipping
   /// sections (backend already excludes shipping for digital-only checkouts).
@@ -182,6 +192,7 @@ class CheckoutController extends GetxController {
       _checkoutId = response.checkout.id;
       _checkoutZoneId = response.checkout.shippingZoneId;
       currency.value = response.checkout.currency;
+      fx = response.checkout.fxSnapshots;
       orderItems.assignAll(
         response.checkout.items.map((e) => e.toCheckoutItem()).toList(),
       );
@@ -255,72 +266,19 @@ class CheckoutController extends GetxController {
   Future<void> placeCodOrder() async {
     if (!validateAddressSelected()) return;
 
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        title: const CustomText(
-          text: 'Confirm Order',
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
-          color: AppColors.black2,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.local_shipping_outlined,
-                color: AppColors.primaryColor,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const CustomText(
-              text: 'Cash on Delivery',
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
-              color: AppColors.black2,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const CustomText(
-              text:
-                  'Your order will be placed immediately on your one tap. The delivery agent will collect payment on arrival.',
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.grey,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Cancel',
-                  isOutlined: true,
-                  onPressed: () => Get.back(result: false),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppButton(
-                  label: 'Place Order',
-                  onPressed: () => Get.back(result: true),
-                ),
-              ),
-            ],
-          ),
+    final confirmed = await LuxeDialog.show(
+      icon: Icons.local_shipping_outlined,
+      title: 'Confirm Order',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cash on Delivery'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text('Your order will be placed immediately on your one tap. The delivery agent will collect payment on arrival.'.tr, style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant)),
         ],
       ),
+      confirmLabel: 'Place Order',
     );
 
     if (confirmed != true) return;
@@ -354,73 +312,23 @@ class CheckoutController extends GetxController {
   Future<void> placeSplitOrder(PaymentController paymentController) async {
     if (!validateAddressSelected()) return;
 
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-        title: const CustomText(
-          text: 'Confirm Your Order',
-          fontSize: AppFontSize.small,
-          fontWeight: FontWeight.w700,
-          color: AppColors.black2,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.receipt_long_outlined,
-                color: AppColors.primaryColor,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const CustomText(
-              text: 'Your cart has both digital and physical items',
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
-              color: AppColors.black2,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            CustomText(
-              text:
-                  "You'll pay ${CurrencyFormatter.amount(digitalSubtotal.value, currency.value)} now online for the digital items. "
-                  "${CurrencyFormatter.amount(codAmountDue, currency.value)} will be collected in cash when your physical order is delivered.",
-              fontSize: AppFontSize.verySmall,
-              color: AppColors.grey,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Cancel',
-                  isOutlined: true,
-                  onPressed: () => Get.back(result: false),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppButton(
-                  label: 'Place Order',
-                  onPressed: () => Get.back(result: true),
-                ),
-              ),
-            ],
+    final confirmed = await LuxeDialog.show(
+      icon: Icons.receipt_long_outlined,
+      title: 'Confirm Your Order',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Your cart has both digital and physical items'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text(
+            "${'You\'ll pay'.tr} ${Money.format(inCheckoutCurrency(digitalSubtotal.value), currency.value)} ${'now online for the digital items.'.tr} "
+            "${Money.format(codAmountDue, currency.value)} ${'will be collected in cash when your physical order is delivered.'.tr}",
+            style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
+      confirmLabel: 'Place Order',
     );
 
     if (confirmed != true) return;
@@ -436,6 +344,7 @@ class CheckoutController extends GetxController {
     Get.offAllNamed(
       Routes.paymentSuccessView,
       arguments: PaymentSuccessArgs(
+        checkoutId: _checkoutId,
         orderIds: orderIds,
         codAmountDue: canSplitPay ? codAmountDue : null,
         currency: currency.value,
@@ -443,10 +352,23 @@ class CheckoutController extends GetxController {
     );
   }
 
+  /// A zone's price (PKR) in a picker row: as-is for a PKR checkout, otherwise
+  /// an "≈" figure in the checkout's currency from the server's display rates
+  /// (the exact fee comes back from the server once the zone is chosen).
+  String shippingOptionPrice(ShippingOption item) {
+    if (currency.value.toUpperCase() == 'PKR') return item.charges;
+    final rates = Get.isRegistered<CurrencyController>() ? Get.find<CurrencyController>().rates : <String, double>{};
+    final approx = CheckoutFx.approx(item.amount, 'PKR', currency.value, rates);
+    return approx == null ? item.charges : '≈ ${Money.format(approx, currency.value)}';
+  }
+
   Future<void> selectShippingOption(ShippingOption option) async {
     // Optimistic update — close sheet and reflect selection immediately
     selectedShipping.value = option;
-    shippingCost.value = option.amount;
+    // Zone prices are PKR. Show the amount at once only when the checkout is
+    // PKR too; otherwise keep the previous figure until the server answers
+    // with the fee in the checkout's own currency.
+    if (currency.value.toUpperCase() == 'PKR') shippingCost.value = option.amount;
     Get.back();
 
     if (_checkoutId.isEmpty) return;
@@ -574,36 +496,22 @@ class CheckoutController extends GetxController {
                 final item = shippingOptions[i];
                 final isSelected = selectedShipping.value?.type == item.type;
 
-                return GestureDetector(
+                return LuxeOptionCard(
+                  selected: isSelected,
                   onTap: () => selectShippingOption(item),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        width: isSelected ? 1.2 : 0.3,
-                        color: isSelected
-                            ? AppColors.primaryColor
-                            : AppColors.greyDefault,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item.type.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                            if (item.time.isNotEmpty) Text(item.time, style: TextStyle(fontSize: 12, color: Get.theme.colorScheme.onSurfaceVariant)),
+                          ],
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: ListTile(
-                      title: CustomText(
-                        text: item.type,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      subtitle: CustomText(
-                        text: item.time,
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.small,
-                      ),
-                      trailing: CustomText(
-                        text: item.charges,
-                        fontSize: AppFontSize.small,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryColor,
-                      ),
-                    ),
+                      Text(shippingOptionPrice(item), style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
                   ),
                 );
               }),
@@ -628,39 +536,18 @@ class CheckoutController extends GetxController {
         widget: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 5,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              CustomText(
-                text: isRewardPoint ? "Reward Points" : "Coupon Code",
-                fontSize: AppFontSize.small2,
-              ),
-              CustomTextField(
+              LuxeField(
+                label: (isRewardPoint ? 'Enter your reward code' : 'Enter your coupon code').tr,
                 controller: controller,
-                isborder: true,
-                borderRadius: BorderRadius.circular(15),
-                filled: true,
-                fillColor: AppColors.background,
-                hintText: isRewardPoint
-                    ? "Enter your reward code"
-                    : "Enter your coupon code",
+                textInputAction: TextInputAction.done,
               ),
-              isRewardPoint
-                  ? Row(
-                      spacing: 5,
-                      children: [
-                        Icon(Icons.local_offer_outlined),
-                        CustomText(
-                          text: "Your point is 1500. 1 point = \$0.2",
-                          fontSize: AppFontSize.small2,
-                        ),
-                      ],
-                    )
-                  : SizedBox(),
-              SizedBox(height: isRewardPoint ? 15 : 30),
+              const SizedBox(height: 16),
               Obx(
-                () => AppButton(
-                  label: isApplyingCoupon.value ? "Applying..." : "Apply",
+                () => LuxeButton(
+                  label: (isApplyingCoupon.value ? 'Applying...' : 'Apply').tr,
                   onPressed: isApplyingCoupon.value ? null : onPressed,
                 ),
               ),
@@ -682,8 +569,13 @@ class CheckoutController extends GetxController {
     return totalDiscount;
   }
 
-  double get subtotal =>
-      orderItems.fold(0, (sum, e) => sum + e.price * e.quantity);
+  /// Sum of the lines in the checkout's currency (a line priced in another
+  /// currency is expressed with the server's frozen rates).
+  double get subtotal => orderItems.fold(0, (sum, e) => sum + CheckoutFx.convert(e.price * e.quantity, e.currency, currency.value, fx));
+
+  /// Split-payment amounts arrive in the lines' own currency; shown in the
+  /// checkout's currency like everything else on the screen.
+  double inCheckoutCurrency(double amount) => CheckoutFx.convert(amount, CheckoutMoney.sharedLineCurrency(orderItems), currency.value, fx);
 
   double get total {
     final calculatedTotal = subtotal + shippingCost.value - discount;

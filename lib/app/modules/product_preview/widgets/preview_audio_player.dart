@@ -1,8 +1,6 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/product_preview/controller/product_preview_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,12 +26,12 @@ class PreviewAudioPlayer extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: BaseSpacing.md,
           children: [
-            Icon(Icons.audiotrack_rounded, size: 64, color: AppColors.primaryColor),
+            const Icon(Icons.audiotrack_rounded, size: 64, color: Luxe.gold),
             Obx(
               () => IconButton(
                 tooltip: controller.isAudioPlaying.value ? 'Pause'.tr : 'Play'.tr,
                 iconSize: 56,
-                color: AppColors.primaryColor,
+                color: Luxe.gold,
                 icon: Icon(
                   controller.isAudioPlaying.value
                       ? Icons.pause_circle_filled_rounded
@@ -54,14 +52,14 @@ class PreviewAudioPlayer extends StatelessWidget {
                       value: duration.inMilliseconds == 0
                           ? 0
                           : position.inMilliseconds / duration.inMilliseconds,
-                      color: AppColors.primaryColor,
-                      backgroundColor: AppColors.white2,
+                      color: Luxe.gold,
+                      backgroundColor: Colors.white.withValues(alpha: .16),
+                      minHeight: 4,
                     ),
                   ),
-                  CustomText(
-                    text: '${_format(position)} / ${_format(duration)} — preview only',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
+                  Text(
+                    '${_format(position)} / ${_format(duration)} — ${'preview only'.tr}',
+                    style: const TextStyle(fontSize: 12, color: Luxe.mutedOnDark),
                   ),
                 ],
               );

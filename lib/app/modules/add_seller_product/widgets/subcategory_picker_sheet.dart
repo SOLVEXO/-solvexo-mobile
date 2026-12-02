@@ -1,9 +1,9 @@
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/add_seller_product/controllers/add_seller_product_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,125 +16,68 @@ class SubcategoryPickerSheet extends StatelessWidget {
   const SubcategoryPickerSheet({super.key, required this.controller});
 
   static void show(BuildContext context, AddSellerProductController controller) {
-    Get.bottomSheet(
-      SubcategoryPickerSheet(controller: controller),
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-    );
+    showSellerSheet<void>(SubcategoryPickerSheet(controller: controller));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
+    final cs = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 10),
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(2))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Row(
+              children: [
+                Expanded(child: Text('Subcategory', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface))),
+                Text('(optional)', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+              ],
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 14, 20, 4),
-              child: Row(
+          ),
+          Divider(height: 1, color: cs.outlineVariant),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
+            child: Obx(() {
+              if (controller.isLoadingSubcategories.value) {
+                return const Padding(padding: EdgeInsets.symmetric(vertical: 28), child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep))));
+              }
+              final items = controller.subcategories;
+              return ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  Expanded(
-                    child: CustomText(
-                      text: 'Subcategory',
-                      fontSize: AppFontSize.small,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.black2,
-                    ),
-                  ),
-                  CustomText(text: '(optional)', fontSize: AppFontSize.tiny, color: AppColors.grey),
+                  _row(label: 'None', selected: controller.selectedSubCategoryId.value == null, onTap: () {
+                    controller.selectSubCategory(null);
+                    Get.back();
+                  }),
+                  for (final c in items)
+                    _row(label: c.name, selected: controller.selectedSubCategoryId.value == c.id, onTap: () {
+                      controller.selectSubCategory(c.id);
+                      Get.back();
+                    }),
                 ],
-              ),
-            ),
-            const Divider(height: 1, color: AppColors.lightGrey2),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
-              child: Obx(() {
-                if (controller.isLoadingSubcategories.value) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
-                    child: Center(
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
-                      ),
-                    ),
-                  );
-                }
-
-                final items = controller.subcategories;
-                return ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  children: [
-                    _row(
-                      label: 'None',
-                      selected: controller.selectedSubCategoryId.value == null,
-                      onTap: () {
-                        controller.selectSubCategory(null);
-                        Get.back();
-                      },
-                    ),
-                    for (final c in items)
-                      _row(
-                        label: c.name,
-                        selected: controller.selectedSubCategoryId.value == c.id,
-                        onTap: () {
-                          controller.selectSubCategory(c.id);
-                          Get.back();
-                        },
-                      ),
-                  ],
-                );
-              }),
-            ),
-            const Divider(height: 1, color: AppColors.lightGrey2),
-            InkWell(
-              onTap: () => _showAddDialog(context),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                child: Row(
-                  children: [
-                    Icon(Icons.add_circle_outline_rounded, size: 18, color: AppColors.primaryColor),
-                    SizedBox(width: 10),
-                    CustomText(
-                      text: 'Add New Subcategory',
-                      fontSize: AppFontSize.verySmall,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
-          ],
-        ),
+              );
+            }),
+          ),
+          Divider(height: 1, color: cs.outlineVariant),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: LuxeButton(label: 'Add New Subcategory', icon: Icons.add_circle_outline_rounded, style: LuxeButtonStyle.ghost, height: 48, onPressed: () => _showAddDialog(context)),
+          ),
+        ],
       ),
     );
   }
 
   Widget _row({required String label, required bool selected, required VoidCallback onTap}) {
     return ListTile(
-      title: CustomText(
-        text: label,
-        fontSize: AppFontSize.verySmall,
-        color: selected ? AppColors.primaryColor : AppColors.black2,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-      ),
-      trailing: selected ? const Icon(Icons.check_rounded, color: AppColors.primaryColor, size: 18) : null,
+      minTileHeight: 48,
+      title: Text(label, style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? Luxe.goldDeep : null)),
+      trailing: selected ? const Icon(Icons.check_rounded, color: Luxe.goldDeep, size: 20) : null,
       onTap: onTap,
     );
   }
@@ -145,11 +88,7 @@ class SubcategoryPickerSheet extends StatelessWidget {
       context,
       title: 'Add Subcategory',
       confirmLabel: 'Add',
-      contentBuilder: (_) => CustomTextField(
-        controller: nameCtrl,
-        hintText: 'e.g. Wireless Headphones',
-        isborder: true,
-      ),
+      contentBuilder: (_) => SellerInput(controller: nameCtrl, hintText: 'e.g. Wireless Headphones'),
       onConfirm: () async {
         final name = nameCtrl.text.trim();
         if (name.isEmpty) return;

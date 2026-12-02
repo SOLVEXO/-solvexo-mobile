@@ -1,8 +1,5 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/store/store_announcement_bar_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,21 +18,19 @@ class StoreAnnouncementBar extends StatelessWidget {
     required this.onDismiss,
   });
 
+  // Luxe strip: ink for info, gold for sale/coupon, a warm tone for warnings.
   Color get _backgroundColor {
     switch (announcementBar.type) {
       case 'sale':
-        return AppColors.primaryColor;
-      case 'warning':
-        return AppColors.amberDark;
       case 'coupon':
-        return AppColors.purpleColor;
+        return Luxe.goldDeep;
+      case 'warning':
+        return const Color(0xFFB7791F);
       case 'shipping':
-        return AppColors.blue;
       case 'holiday':
-        return AppColors.darkGreen;
       case 'info':
       default:
-        return AppColors.gray600;
+        return Luxe.midnight;
     }
   }
 
@@ -58,53 +53,36 @@ class StoreAnnouncementBar extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: _backgroundColor,
-      padding: EdgeInsets.symmetric(
-        horizontal: BaseSpacing.md,
-        vertical: BaseSpacing.xs + 2,
-      ),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 20, vertical: 10),
       child: Row(
         children: [
           Expanded(
-            child: CustomText(
-              text: announcementBar.message ?? '',
-              color: AppColors.white,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
+            child: Text(
+              announcementBar.message ?? '',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
             ),
           ),
           if (hasCta) ...[
-            SizedBox(width: BaseSpacing.xs),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: _openCtaLink,
+              behavior: HitTestBehavior.opaque,
               child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: BaseSpacing.xs + 2,
-                  vertical: BaseSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.white.withOpacity(0.18),
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                ),
-                child: CustomText(
-                  text: announcementBar.ctaLabel!,
-                  color: AppColors.white,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w700,
-                ),
+                constraints: const BoxConstraints(minHeight: 32),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(16)),
+                child: Text(announcementBar.ctaLabel!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
               ),
             ),
           ],
-          SizedBox(width: BaseSpacing.xs),
+          const SizedBox(width: 4),
           GestureDetector(
             onTap: onDismiss,
             behavior: HitTestBehavior.opaque,
-            child: const SizedBox(
-              width: 22,
-              height: 22,
-              child: Icon(Icons.close_rounded, size: 16, color: AppColors.white),
-            ),
+            child: const SizedBox(width: 44, height: 44, child: Icon(Icons.close_rounded, size: 18, color: Colors.white)),
           ),
         ],
       ),

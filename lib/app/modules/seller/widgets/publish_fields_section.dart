@@ -1,4 +1,6 @@
 import 'package:book_store_app/app/modules/seller/utils/publish_rules.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 
 /// "Product card style" (book | flat) + "Class range" inputs shared by the
@@ -29,7 +31,7 @@ class PublishFieldsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final fromIdx = PublishRules.classIndex(classFrom);
     final toItems = kClassLevels
         .where((c) => fromIdx < 0 || PublishRules.classIndex(c.slug) >= fromIdx)
@@ -37,61 +39,51 @@ class PublishFieldsSection extends StatelessWidget {
     final toValue = toItems.any((c) => c.slug == classTo) ? classTo : null;
 
     Widget label(String text, {bool required = false, String? hint}) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text.rich(TextSpan(
                 text: text,
-                style: theme.textTheme.labelLarge,
-                children: [
-                  if (required)
-                    TextSpan(
-                        text: ' *',
-                        style: TextStyle(color: theme.colorScheme.error)),
-                ],
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface),
+                children: [if (required) TextSpan(text: ' *', style: TextStyle(color: cs.error))],
               )),
-              if (hint != null)
-                Text(hint,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (hint != null) Text(hint, style: TextStyle(fontSize: 12, height: 1.4, color: cs.onSurfaceVariant)),
             ],
           ),
         );
 
+    InputDecoration deco(String text) {
+      OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide(color: c, width: w));
+      return InputDecoration(
+        labelText: text,
+        filled: true,
+        fillColor: cs.surface,
+        constraints: const BoxConstraints(minHeight: 48),
+        border: b(cs.outlineVariant),
+        enabledBorder: b(cs.outlineVariant),
+        focusedBorder: b(Luxe.gold, 1.6),
+        floatingLabelStyle: const TextStyle(color: Luxe.goldDeep, fontWeight: FontWeight.w600),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        label('Product card style',
-            required: true, hint: 'How the product picture looks to buyers. Needed to go live.'),
-        SegmentedButton<String>(
+        label('Product card style', required: true, hint: 'How the product picture looks to buyers. Needed to go live.'),
+        Wrap(
           key: const Key('coverStyle'),
-          emptySelectionAllowed: true,
-          showSelectedIcon: false,
-          style: const ButtonStyle(
-            minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-          ),
-          segments: const [
-            ButtonSegment(
-                value: 'book',
-                icon: Icon(Icons.menu_book_rounded),
-                label: Text('Book cover')),
-            ButtonSegment(
-                value: 'flat',
-                icon: Icon(Icons.crop_square_rounded),
-                label: Text('Flat')),
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            LuxeChip(label: 'Book cover', icon: Icons.menu_book_rounded, selected: coverStyle == 'book', onTap: () => onCoverStyleChanged('book')),
+            LuxeChip(label: 'Flat', icon: Icons.crop_square_rounded, selected: coverStyle == 'flat', onTap: () => onCoverStyleChanged('flat')),
           ],
-          selected: {if (coverStyle != null) coverStyle!},
-          onSelectionChanged: (s) {
-            if (s.isNotEmpty) onCoverStyleChanged(s.first);
-          },
         ),
         const SizedBox(height: 16),
         label('Class range',
             required: classRangeRequired,
-            hint: classRangeRequired
-                ? 'Needed to publish a digital product.'
-                : 'Optional — helps buyers find it by class.'),
+            hint: classRangeRequired ? 'Needed to publish a digital product.' : 'Optional — helps buyers find it by class.'),
         Row(
           children: [
             Expanded(
@@ -99,14 +91,8 @@ class PublishFieldsSection extends StatelessWidget {
                 key: const Key('classFrom'),
                 initialValue: PublishRules.knownClass(classFrom),
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'From',
-                  constraints: BoxConstraints(minHeight: 48),
-                ),
-                items: [
-                  for (final c in kClassLevels)
-                    DropdownMenuItem(value: c.slug, child: Text(c.label)),
-                ],
+                decoration: deco('From'),
+                items: [for (final c in kClassLevels) DropdownMenuItem(value: c.slug, child: Text(c.label))],
                 onChanged: onClassFromChanged,
               ),
             ),
@@ -117,14 +103,8 @@ class PublishFieldsSection extends StatelessWidget {
                 key: ValueKey('classTo:$classFrom'),
                 initialValue: toValue,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'To',
-                  constraints: BoxConstraints(minHeight: 48),
-                ),
-                items: [
-                  for (final c in toItems)
-                    DropdownMenuItem(value: c.slug, child: Text(c.label)),
-                ],
+                decoration: deco('To'),
+                items: [for (final c in toItems) DropdownMenuItem(value: c.slug, child: Text(c.label))],
                 onChanged: onClassToChanged,
               ),
             ),
@@ -132,9 +112,7 @@ class PublishFieldsSection extends StatelessWidget {
         ),
         if (errorText != null) ...[
           const SizedBox(height: 8),
-          Text(errorText!,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.error)),
+          Text(errorText!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: cs.error)),
         ],
       ],
     );

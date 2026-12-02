@@ -1,14 +1,14 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/ai_studio/ai_generation_model.dart';
+import 'package:book_store_app/app/modules/ai_studio/ai_format.dart';
 import 'package:book_store_app/app/modules/ai_studio/ai_tool_meta.dart';
 import 'package:book_store_app/app/modules/ai_studio/controllers/ai_studio_history_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class AiStudioHistoryView extends GetView<AiStudioHistoryController> {
   const AiStudioHistoryView({super.key});
@@ -16,44 +16,47 @@ class AiStudioHistoryView extends GetView<AiStudioHistoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: const CustomAppBarTwo(title: 'Generation History'),
+      appBar: const CustomAppBarTwo(title: 'History'),
       body: Column(
         children: [
-          SizedBox(height: BaseSpacing.sm),
-          _FilterChips(),
-          SizedBox(height: BaseSpacing.xs),
+          Obx(() {
+            final type = controller.filterToolType.value;
+            return SellerFilterChipRow<AiToolMeta?>(
+              values: controller.filterOptions,
+              selected: type == null ? null : AiToolMeta.byToolType(type),
+              labelOf: (m) => m?.shortTitle ?? 'All',
+              keyOf: (m) => Key('aiFilter_${m?.toolType ?? 'all'}'),
+              onSelected: (m) => controller.setFilter(m?.toolType),
+            );
+          }),
           Expanded(
             child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator(color: AppColors.primaryColor));
-              }
+              if (controller.isLoading.value) return const ListSkeleton(rows: 6, rowHeight: 76);
               if (controller.items.isEmpty) {
-                return Center(
-                  child: CustomText(
-                    text: 'No generations yet',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.small2,
-                  ),
+                if (controller.loadFailed.value) {
+                  return ErrorRetry(message: 'Could not load your history.', onRetry: controller.refresh);
+                }
+                final type = controller.filterToolType.value;
+                return EmptyMessage(
+                  icon: Icons.history_rounded,
+                  title: 'No generations yet',
+                  body: type == null ? 'Anything you generate in AI Studio shows up here.' : 'Nothing here for ${AiToolMeta.byToolType(type).shortTitle} yet.',
                 );
               }
               return ListView.separated(
                 controller: controller.scrollController,
-                padding: EdgeInsets.fromLTRB(BaseSpacing.md, 0, BaseSpacing.md, BaseSpacing.xxl),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
                 itemCount: controller.items.length + (controller.hasMore ? 1 : 0),
-                separatorBuilder: (_, __) => SizedBox(height: BaseSpacing.xs),
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, index) {
                   if (index >= controller.items.length) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator(color: AppColors.primaryColor)),
+                      child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4))),
                     );
                   }
                   final generation = controller.items[index];
-                  return _GenerationTile(
-                    generation: generation,
-                    onTap: () => controller.openDetail(generation),
-                  );
+                  return AiGenerationRow(generation: generation, onTap: () => controller.openDetail(generation));
                 },
               );
             }),
@@ -64,126 +67,49 @@ class AiStudioHistoryView extends GetView<AiStudioHistoryController> {
   }
 }
 
-class _FilterChips extends GetView<AiStudioHistoryController> {
-  const _FilterChips();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: Obx(() {
-        final selected = controller.filterToolType.value;
-        return ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
-          itemCount: controller.filterOptions.length,
-          separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.xs),
-          itemBuilder: (_, index) {
-            final meta = controller.filterOptions[index];
-            final isSelected = selected == meta?.toolType;
-            return GestureDetector(
-              onTap: () => controller.setFilter(meta?.toolType),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xxs),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryColor : AppColors.white,
-                  borderRadius: BorderRadius.circular(BaseSpacing.lg),
-                  border: Border.all(color: isSelected ? AppColors.primaryColor : AppColors.lightGrey2),
-                ),
-                alignment: Alignment.center,
-                child: CustomText(
-                  text: meta == null ? 'All' : '${meta.emoji} ${meta.title}',
-                  color: isSelected ? AppColors.white : AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            );
-          },
-        );
-      }),
-    );
-  }
-}
-
-class _GenerationTile extends StatelessWidget {
+/// One generation in the history list.
+class AiGenerationRow extends StatelessWidget {
   final AiGenerationModel generation;
   final VoidCallback onTap;
 
-  const _GenerationTile({required this.generation, required this.onTap});
-
-  Color _statusColor() {
-    switch (generation.status) {
-      case 'succeeded':
-        return AppColors.secondryColor;
-      case 'failed':
-        return Colors.redAccent;
-      default:
-        return Colors.orangeAccent;
-    }
-  }
+  const AiGenerationRow({super.key, required this.generation, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final meta = AiToolMeta.byToolType(generation.toolType);
-    final date = generation.createdAt;
-    return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
-      child: InkWell(
+    final subject = AiFormat.subject(generation);
+    final when = AiFormat.when(generation.createdAt);
+    final cost = generation.isSucceeded && generation.creditsCharged > 0
+        ? AiFormat.credits(generation.creditsCharged)
+        : generation.isFailed
+            ? 'Not charged'
+            : null;
+    final detail = [meta.shortTitle, if (when.isNotEmpty) when, if (cost != null) cost].join(' · ');
+    return Semantics(
+      button: true,
+      label: '${subject ?? meta.title}, ${AiFormat.statusLabel(generation.status)}',
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(BaseSpacing.xs + 2),
-        child: Padding(
-          padding: EdgeInsets.all(BaseSpacing.sm),
+        behavior: HitTestBehavior.opaque,
+        child: LuxeSurface(
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CustomText(text: meta.emoji, fontSize: AppFontSize.veryLarge),
-              SizedBox(width: BaseSpacing.sm),
+              AiToolIcon(meta.icon, size: 44),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomText(
-                      text: meta.title,
-                      color: AppColors.black2,
-                      fontSize: AppFontSize.verySmall,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    SizedBox(height: 2),
-                    CustomText(
-                      text: date != null ? DateFormat('MMM d, y • h:mm a').format(date) : '',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                    ),
+                    Text(subject ?? meta.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface)),
+                    const SizedBox(height: 2),
+                    Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: _statusColor().withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(BaseSpacing.xxs),
-                    ),
-                    child: CustomText(
-                      text: generation.status,
-                      color: _statusColor(),
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (generation.creditsCharged > 0) ...[
-                    SizedBox(height: 4),
-                    CustomText(
-                      text: '-${generation.creditsCharged} cr',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                    ),
-                  ],
-                ],
-              ),
+              const SizedBox(width: 8),
+              AiStatusBadge(generation.status),
             ],
           ),
         ),

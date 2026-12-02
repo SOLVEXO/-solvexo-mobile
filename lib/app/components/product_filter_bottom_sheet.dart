@@ -1,12 +1,7 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,6 +20,19 @@ class ProductFilterResult {
     required this.rating,
     required this.sort,
   });
+}
+
+/// Price limits for the filter: the API filters on the listed (PKR) variant
+/// price and sends no limits of its own, so the range is a sensible PKR
+/// default that grows to fit the dearest product the catalogue returns.
+class PriceBounds {
+  PriceBounds._();
+  static const double min = 0;
+  static const double defaultMax = 20000;
+  static const String currency = 'PKR';
+
+  /// Smallest "round" max (nearest 1,000) that covers [highest].
+  static double maxFor(double highest) => highest <= defaultMax ? defaultMax : (highest / 1000).ceilToDouble() * 1000;
 }
 
 class _SortOption {
@@ -58,7 +66,7 @@ class ProductFilterBottomSheet extends StatefulWidget {
   const ProductFilterBottomSheet({
     super.key,
     this.minBound = 0,
-    this.maxBound = 1000,
+    this.maxBound = PriceBounds.defaultMax,
     required this.initialMinPrice,
     required this.initialMaxPrice,
     required this.initialRating,
@@ -114,103 +122,84 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       // Max 85% of screen height — scrollable when content overflows
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(BaseRadius.xxl)),
+        color: cs.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Drag handle ──────────────────────────────────────────
+          // Drag handle
           Container(
-            width: 40,
-            height: 4,
-            margin: EdgeInsets.only(top: BaseSpacing.xs + 2, bottom: BaseSpacing.md),
-            decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(BaseRadius.xs)),
+            width: 44,
+            height: 5,
+            margin: const EdgeInsets.only(top: 10, bottom: 14),
+            decoration: BoxDecoration(color: cs.outlineVariant, borderRadius: BorderRadius.circular(9)),
           ),
 
-          // ── Header ───────────────────────────────────────────────
+          // Header
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xl),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 0),
             child: Row(
               children: [
-                CustomText(text: 'Filters', color: AppColors.textPrimary, fontFamily: AppTextStyles.headingFontFamily, fontSize: AppFontSize.medium, fontWeight: FontWeight.w600),
-                SizedBox(width: BaseSpacing.xs),
-                if (_activeCount > 0)
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: BaseSpacing.xxs / 2),
-                    decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(BaseRadius.pill)),
-                    child: CustomText(text: '$_activeCount', color: AppColors.white, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w700),
-                  ),
+                Text('Filters'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(width: 10),
+                if (_activeCount > 0) LuxeBadge('$_activeCount'),
                 const Spacer(),
-                GhostButton(
-                  label: 'Reset all',
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                   onPressed: _activeCount > 0 ? _reset : null,
+                  child: Text('Reset all'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
           ),
+          Divider(color: cs.outlineVariant, height: 1),
 
-          SizedBox(height: BaseSpacing.xxs),
-          Divider(color: AppColors.lightGrey.withOpacity(0.5), height: 1),
-
-          // ── Scrollable content ────────────────────────────────────
+          // Scrollable content
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(BaseSpacing.xl, BaseSpacing.xl, BaseSpacing.xl, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 24, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Sort By ───────────────────────────────────────
-                  _SectionTitle(title: 'Sort By'),
-                  SizedBox(height: BaseSpacing.sm),
+                  const _SectionTitle(title: 'Sort By'),
+                  const SizedBox(height: 10),
                   Wrap(
-                    spacing: BaseSpacing.xs,
-                    runSpacing: BaseSpacing.xs,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: _sortOptions
-                        .map(
-                          (opt) => _SelectableChip(
-                            label: opt.label,
-                            isSelected: _sort == opt.value,
-                            onTap: () => setState(() => _sort = opt.value),
-                          ),
-                        )
+                        .map((opt) => LuxeChip(label: opt.label.tr, selected: _sort == opt.value, onTap: () => setState(() => _sort = opt.value)))
                         .toList(),
                   ),
+                  const SizedBox(height: 26),
 
-                  SizedBox(height: BaseSpacing.xl),
-
-                  // ── Price Range ─────────────────────────────────
-                  _SectionTitle(title: 'Price Range'),
-                  SizedBox(height: BaseSpacing.sm + 2),
-
+                  const _SectionTitle(title: 'Price Range'),
+                  const SizedBox(height: 12),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _PriceTag(label: 'Min', value: '\$${_minPrice.toInt()}'),
-                      Expanded(
-                        child: Center(child: Container(height: 1.5, color: AppColors.lightGrey)),
-                      ),
-                      _PriceTag(label: 'Max', value: '\$${_maxPrice.toInt()}'),
+                      _PriceTag(label: 'Min', value: Money.format(_minPrice, PriceBounds.currency)),
+                      _PriceTag(label: 'Max', value: Money.format(_maxPrice, PriceBounds.currency), end: true),
                     ],
                   ),
-
-                  SizedBox(height: BaseSpacing.xs),
-
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
-                      activeTrackColor: AppColors.primaryColor,
-                      inactiveTrackColor: AppColors.lightGrey.withOpacity(0.5),
-                      thumbColor: AppColors.primaryColor,
-                      overlayColor: AppColors.primaryColor.withOpacity(0.12),
-                      trackHeight: 4,
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                      activeTrackColor: Luxe.gold,
+                      inactiveTrackColor: cs.outlineVariant,
+                      thumbColor: Luxe.goldLight,
+                      overlayColor: Luxe.gold.withValues(alpha: .16),
+                      rangeThumbShape: const RoundRangeSliderThumbShape(enabledThumbRadius: 11, elevation: 3),
+                      trackHeight: 5,
                     ),
                     child: RangeSlider(
                       min: widget.minBound,
                       max: widget.maxBound,
+                      divisions: ((widget.maxBound - widget.minBound) / 250).round().clamp(1, 400),
                       values: RangeValues(_minPrice, _maxPrice),
                       onChanged: (v) => setState(() {
                         _minPrice = v.start;
@@ -218,50 +207,36 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                       }),
                     ),
                   ),
+                  const SizedBox(height: 22),
 
-                  SizedBox(height: BaseSpacing.xl),
-
-                  // ── Customer Rating ──────────────────────────────
-                  _SectionTitle(title: 'Customer Rating'),
-                  SizedBox(height: BaseSpacing.sm),
-
+                  const _SectionTitle(title: 'Customer Rating'),
+                  const SizedBox(height: 10),
                   Wrap(
-                    spacing: BaseSpacing.xs,
-                    runSpacing: BaseSpacing.xs,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      _RatingChip(
-                        label: 'Any',
-                        stars: 0,
-                        isSelected: _rating == 0,
-                        onTap: () => setState(() => _rating = 0),
-                      ),
+                      LuxeChip(label: 'Any'.tr, selected: _rating == 0, onTap: () => setState(() => _rating = 0)),
                       ..._ratings.map(
-                        (r) => _RatingChip(
-                          label: '${r.toInt()}★+',
-                          stars: r.toInt(),
-                          isSelected: _rating == r,
+                        (r) => LuxeChip(
+                          label: '${r.toInt()}+',
+                          icon: Icons.star_rounded,
+                          selected: _rating == r,
                           onTap: () => setState(() => _rating = r),
                         ),
                       ),
                     ],
                   ),
-
-                  SizedBox(height: BaseSpacing.xl),
+                  const SizedBox(height: 26),
                 ],
               ),
             ),
           ),
 
-          // ── Apply button (pinned to bottom) ───────────────────────
+          // Apply button (pinned to bottom)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              BaseSpacing.xl,
-              BaseSpacing.sm,
-              BaseSpacing.xl,
-              MediaQuery.of(context).padding.bottom + BaseSpacing.xl,
-            ),
-            child: PrimaryButton(
-              label: _activeCount > 0 ? 'Apply Filters ($_activeCount)' : 'Apply Filters',
+            padding: EdgeInsetsDirectional.fromSTEB(24, 8, 24, MediaQuery.of(context).padding.bottom + 20),
+            child: LuxeButton(
+              label: _activeCount > 0 ? '${'Apply Filters'.tr} ($_activeCount)' : 'Apply Filters'.tr,
               onPressed: _apply,
             ),
           ),
@@ -271,143 +246,32 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
   }
 }
 
-// ─── Section Title ─────────────────────────────────────────────────────────
-
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 3,
-          height: 16,
-          decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(BaseRadius.xs)),
-        ),
-        SizedBox(width: BaseSpacing.xs),
-        CustomText(text: title, color: AppColors.textPrimary, fontFamily: AppTextStyles.headingFontFamily, fontSize: AppFontSize.small, fontWeight: FontWeight.w700),
-      ],
-    );
+    return Text(title.tr.toUpperCase(),
+        style: const TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep));
   }
 }
-
-// ─── Price Tag ─────────────────────────────────────────────────────────────
 
 class _PriceTag extends StatelessWidget {
   final String label;
   final String value;
-  const _PriceTag({required this.label, required this.value});
+  final bool end;
+  const _PriceTag({required this.label, required this.value, this.end = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm + 2, vertical: BaseSpacing.xs),
-      decoration: BoxDecoration(color: AppColors.primaryColor.withOpacity(0.07), borderRadius: BorderRadius.circular(BaseRadius.sm)),
-      child: Column(
-        children: [
-          CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w500),
-          SizedBox(height: BaseSpacing.xxs / 2),
-          CustomText(
-            text: value,
-            color: AppColors.primaryColor,
-            fontSize: AppFontSize.small,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppTextStyles.monoFontFamily,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Rating Chip ───────────────────────────────────────────────────────────
-
-class _RatingChip extends StatelessWidget {
-  final String label;
-  final int stars;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _RatingChip({required this.label, required this.stars, required this.isSelected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: BaseMotion.normal,
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm + 2, vertical: BaseSpacing.xs),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryColor : AppColors.background,
-            borderRadius: BorderRadius.circular(BaseRadius.pill),
-            border: Border.all(color: isSelected ? AppColors.primaryColor : AppColors.lightGrey, width: 1.5),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (stars > 0) ...[
-                SvgIcon(assetName: AppIcons.fillStar, size: 14),
-                SizedBox(width: BaseSpacing.xxs),
-              ],
-              CustomText(
-                text: label,
-                color: isSelected ? AppColors.white : AppColors.textPrimary,
-                fontSize: AppFontSize.tiny,
-                fontWeight: FontWeight.w600,
-                fontFamily: AppTextStyles.monoFontFamily,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Selectable Chip (Sort) ───────────────────────────────────────────────
-
-class _SelectableChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _SelectableChip({required this.label, required this.isSelected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: BaseMotion.normal,
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm + 2, vertical: BaseSpacing.xs),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryColor : AppColors.background,
-            borderRadius: BorderRadius.circular(BaseRadius.pill),
-            border: Border.all(color: isSelected ? AppColors.primaryColor : AppColors.lightGrey, width: 1.5),
-          ),
-          alignment: Alignment.center,
-          child: CustomText(
-            text: label,
-            color: isSelected ? AppColors.white : AppColors.textPrimary,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w600,
-            fontFamily: AppTextStyles.monoFontFamily,
-          ),
-        ),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [
+        Text(label.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        Text(value, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)),
+      ],
     );
   }
 }

@@ -1,9 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/finance/finance_transaction_model.dart';
 import 'package:book_store_app/app/modules/seller_finance/controllers/seller_finance_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -29,9 +29,9 @@ extension _TransactionTypeVisuals on FinanceTransactionType {
       case FinanceTransactionType.sale:
         return const Color(0xFF16A34A);
       case FinanceTransactionType.payout:
-        return const Color(0xFF2563EB);
+        return const Color(0xFF1F5A9C);
       case FinanceTransactionType.fee:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFE39B2D);
       case FinanceTransactionType.refund:
         return const Color(0xFFDC2626);
       case FinanceTransactionType.adjustment:
@@ -42,15 +42,15 @@ extension _TransactionTypeVisuals on FinanceTransactionType {
   Color get bgColor {
     switch (this) {
       case FinanceTransactionType.sale:
-        return const Color(0xFFDCFCE7);
+        return const Color(0x2117A07A);
       case FinanceTransactionType.payout:
         return const Color(0xFFDBEAFE);
       case FinanceTransactionType.fee:
-        return const Color(0xFFFEF3C7);
+        return const Color(0x29E39B2D);
       case FinanceTransactionType.refund:
-        return const Color(0xFFFEE2E2);
+        return const Color(0x1FDE4560);
       case FinanceTransactionType.adjustment:
-        return const Color(0xFFF3E8FF);
+        return const Color(0x241F5A9C);
     }
   }
 }
@@ -61,44 +61,30 @@ class FinanceTransactionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(controller: controller),
-          const SizedBox(height: 10),
+          const SizedBox(height: 4),
           _FilterChips(controller: controller),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Obx(() {
             if (controller.isLoadingTransactions.value) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 30),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor)),
-              );
+              return const Padding(padding: EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)));
             }
             final list = controller.transactions;
             if (list.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(30),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.lightGrey11),
-                ),
-                child: const Center(
-                  child: Column(
-                    children: [
-                      Icon(Icons.receipt_long_outlined,
-                          size: 36, color: AppColors.lightGrey5),
-                      SizedBox(height: 8),
-                      CustomText(
-                        text: 'No transactions found',
-                        color: AppColors.lightGrey5,
-                        fontSize: AppFontSize.small2,
-                      ),
-                    ],
-                  ),
+              return LuxeSurface(
+                padding: const EdgeInsets.all(24),
+                child: Center(
+                  child: Column(children: [
+                    Icon(Icons.receipt_long_outlined, size: 36, color: cs.onSurfaceVariant),
+                    const SizedBox(height: 8),
+                    Text('No transactions found', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+                  ]),
                 ),
               );
             }
@@ -107,25 +93,10 @@ class FinanceTransactionList extends StatelessWidget {
                 ...List.generate(list.length, (i) => _TransactionCard(tx: list[i])),
                 if (controller.hasMoreTransactions)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 6),
+                    padding: const EdgeInsets.only(top: 6),
                     child: controller.isLoadingMoreTransactions.value
-                        ? const Center(
-                            child: SizedBox(
-                              width: 20, height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
-                            ),
-                          )
-                        : GestureDetector(
-                            onTap: controller.loadMoreTransactions,
-                            child: const Center(
-                              child: CustomText(
-                                text: 'Load more',
-                                color: AppColors.primaryColor,
-                                fontSize: AppFontSize.verySmall,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+                        ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)))
+                        : LuxeButton(label: 'Load more', style: LuxeButtonStyle.ghost, height: 48, onPressed: controller.loadMoreTransactions),
                   ),
               ],
             );
@@ -142,48 +113,18 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
-        const Expanded(
-          child: CustomText(
-            text: 'Transactions',
-            fontSize: AppFontSize.small,
-            fontWeight: FontWeight.w700,
-            color: AppColors.black2,
-            fontFamily: AppTextStyles.headingFontFamily,
-          ),
-        ),
-        Obx(() => GestureDetector(
-              onTap: controller.isExportingTransactions.value ? null : controller.exportTransactions,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                      color: AppColors.primaryColor.withOpacity(0.2)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (controller.isExportingTransactions.value)
-                      const SizedBox(
-                        width: 13, height: 13,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
-                      )
-                    else
-                      const Icon(Icons.download_rounded,
-                          size: 13, color: AppColors.primaryColor),
-                    const SizedBox(width: 5),
-                    const CustomText(
-                      text: 'Export',
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
-                    ),
-                  ],
-                ),
-              ),
+        Expanded(child: Text('Transactions', style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface))),
+        Obx(() => LuxeButton(
+              label: 'Export',
+              icon: Icons.download_rounded,
+              expand: false,
+              height: 44,
+              style: LuxeButtonStyle.ghost,
+              loading: controller.isExportingTransactions.value,
+              onPressed: controller.isExportingTransactions.value ? null : controller.exportTransactions,
             )),
       ],
     );
@@ -196,52 +137,17 @@ class _FilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: controller.filters.map((f) {
-              final active = controller.activeFilter.value == f;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () => controller.setFilter(f),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: active
-                          ? AppColors.primaryColor
-                          : AppColors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: active
-                            ? AppColors.primaryColor
-                            : AppColors.lightGrey11,
-                      ),
-                      boxShadow: active
-                          ? [
-                              BoxShadow(
-                                color:
-                                    AppColors.primaryColor.withOpacity(0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ]
-                          : [],
-                    ),
-                    child: CustomText(
-                      text: f,
-                      fontSize: AppFontSize.verySmall,
-                      fontWeight: FontWeight.w600,
-                      color: active ? AppColors.white : AppColors.lightGrey5,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ));
+    return Obx(() {
+      final filters = controller.filters.toList();
+      final active = controller.activeFilter.value;
+      return SellerFilterChipRow<String>(
+        values: filters,
+        selected: active,
+        labelOf: (f) => f,
+        padding: const EdgeInsetsDirectional.only(end: 40),
+        onSelected: controller.setFilter,
+      );
+    });
   }
 }
 
@@ -251,86 +157,45 @@ class _TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.lightGrey11),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.025),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Icon
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: tx.type.bgColor,
-              borderRadius: BorderRadius.circular(12),
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: LuxeSurface(
+        radius: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: tx.type.bgColor, borderRadius: BorderRadius.circular(14)),
+              child: Icon(tx.type.icon, size: 18, color: tx.type.color),
             ),
-            child: Icon(tx.type.icon, size: 18, color: tx.type.color),
-          ),
-          const SizedBox(width: 12),
-          // Description + date
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CustomText(
-                  text: tx.description,
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.black2,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tx.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     _TypePill(type: tx.type),
-                    const SizedBox(width: 8),
-                    CustomText(
-                      text: DateFormat('MMM d').format(tx.createdAt),
-                      fontSize: AppFontSize.tiny,
-                      color: AppColors.lightGrey5,
-                    ),
-                  ],
-                ),
+                    Text(DateFormat('MMM d').format(tx.createdAt), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                  ]),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(tx.formattedAmount, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: tx.isCredit ? const Color(0xFF17A07A) : const Color(0xFFDE4560))),
+                const SizedBox(height: 3),
+                Text(tx.formattedBalanceAfter, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ],
             ),
-          ),
-          const SizedBox(width: 10),
-          // Amount + balance
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              CustomText(
-                text: tx.formattedAmount,
-                fontSize: AppFontSize.small2,
-                fontWeight: FontWeight.w700,
-                color: tx.isCredit
-                    ? AppColors.darkGreen
-                    : const Color(0xFFDC2626),
-                fontFamily: AppTextStyles.monoFontFamily,
-              ),
-              const SizedBox(height: 3),
-              CustomText(
-                text: tx.formattedBalanceAfter,
-                fontSize: AppFontSize.tiny,
-                color: AppColors.lightGrey5,
-                fontFamily: AppTextStyles.monoFontFamily,
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -341,19 +206,9 @@ class _TypePill extends StatelessWidget {
   const _TypePill({required this.type});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: type.bgColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: CustomText(
-        text: type.label,
-        fontSize: 10,
-        fontWeight: FontWeight.w600,
-        color: type.color,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(color: type.bgColor, borderRadius: BorderRadius.circular(99)),
+        child: Text(type.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: type.color)),
+      );
 }

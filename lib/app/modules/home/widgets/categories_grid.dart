@@ -1,10 +1,9 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/category/controllers/category_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -16,8 +15,12 @@ import 'package:shimmer/shimmer.dart';
 class CategoriesGrid extends StatelessWidget {
   CategoriesGrid({super.key});
 
-  static const double _railHeight = 80;
-  static const double _avatarSize = 52;
+
+  /// Avatar + gap + two label lines; follows the text scale (and the taller
+  /// Urdu line height) so large text never overflows the rail.
+  static double _railHeightFor(BuildContext context) =>
+      82 + 29 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0) + (Get.locale?.languageCode == 'ur' ? 18 : 0);
+  static const double _avatarSize = 68;
 
   final CategoryController controller = Get.find();
 
@@ -28,16 +31,17 @@ class CategoriesGrid extends StatelessWidget {
         return const _CategoriesRailShimmer();
       }
 
-      final items = controller.categoryTrees;
+      // Hide nodes the API says have no products.
+      final items = controller.categoryTrees.where((c) => c.productCount == null || c.productCount! > 0).toList();
       if (items.isEmpty) return const SizedBox.shrink();
 
       return SizedBox(
-        height: _railHeight,
+        height: _railHeightFor(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
           itemCount: items.length,
-          separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.md),
+          separatorBuilder: (_, __) => const SizedBox(width: 14),
           itemBuilder: (_, i) {
             final item = items[i];
             return _CategoryChip(
@@ -61,36 +65,41 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 68,
-        child: Column(
-          children: [
-            Container(
-              width: CategoriesGrid._avatarSize,
-              height: CategoriesGrid._avatarSize,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.06),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primaryColor.withOpacity(0.12)),
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 76,
+          child: Column(
+            children: [
+              // Gold ring around the category image.
+              Container(
+                width: CategoriesGrid._avatarSize,
+                height: CategoriesGrid._avatarSize,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: Luxe.goldGradient, boxShadow: Luxe.shadowSoft(false)),
+                child: Container(
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: cs.surface),
+                  padding: const EdgeInsets.all(2),
+                  child: ClipOval(
+                    child: CommonImageView(url: image, width: CategoriesGrid._avatarSize, height: CategoriesGrid._avatarSize, fit: BoxFit.cover),
+                  ),
+                ),
               ),
-              child: ClipOval(
-                child: CommonImageView(url: image, width: CategoriesGrid._avatarSize, height: CategoriesGrid._avatarSize, fit: BoxFit.cover),
+              const SizedBox(height: 7),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: cs.onSurface),
               ),
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(
-              text: title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              color: AppColors.textPrimary,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.w600,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -103,7 +112,7 @@ class _CategoriesRailShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: CategoriesGrid._railHeight,
+      height: CategoriesGrid._railHeightFor(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),

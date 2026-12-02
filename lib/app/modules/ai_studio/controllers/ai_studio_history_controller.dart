@@ -14,6 +14,9 @@ class AiStudioHistoryController extends GetxController {
   String storeId = '';
   final RxBool isLoading = true.obs;
   final RxBool isLoadingMore = false.obs;
+
+  /// True when the first page failed to load (error card + Retry).
+  final RxBool loadFailed = false.obs;
   final RxnString filterToolType = RxnString();
   final RxList<AiGenerationModel> items = <AiGenerationModel>[].obs;
   final RxInt total = 0.obs;
@@ -43,6 +46,7 @@ class AiStudioHistoryController extends GetxController {
     storeId = await AppPreferences.getStoreId() ?? '';
     if (storeId.isEmpty) {
       debugPrint('⚠️ AiStudioHistoryController: no storeId in prefs');
+      loadFailed.value = true;
       isLoading.value = false;
       return;
     }
@@ -56,6 +60,7 @@ class AiStudioHistoryController extends GetxController {
     final result = await _repo.getGenerations(storeId, toolType: filterToolType.value, page: _page, limit: _limit);
     items.assignAll(result.items);
     total.value = result.total;
+    loadFailed.value = result.failed;
     isLoading.value = false;
   }
 

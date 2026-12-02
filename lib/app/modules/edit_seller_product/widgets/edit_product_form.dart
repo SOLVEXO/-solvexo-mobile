@@ -1,19 +1,20 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/digital_file_upload_tile.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/product_publish_mode_selector.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/shared_form_widgets.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/variant_card.dart';
 import 'package:book_store_app/app/modules/edit_seller_product/controllers/edit_seller_product_controller.dart';
 import 'package:book_store_app/app/modules/seller/widgets/publish_fields_section.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
 import 'package:book_store_app/app/modules/seller/widgets/store_currency_prefix.dart';
+import 'package:book_store_app/app/modules/seller_products/widgets/product_list_actions.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Edit Product: the same fields as Add Product, as section cards, with the
+/// product's status and Edudeen's note (when it was sent back) on top.
 class EditProductForm extends StatelessWidget {
   final EditSellerProductController controller;
 
@@ -21,94 +22,126 @@ class EditProductForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
-      padding: const EdgeInsets.all(AppDimen.allPadding),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    const gap = SizedBox(height: 14);
+    final cs = Theme.of(context).colorScheme;
+    final p = controller.product;
+    final raw = rawStatusLabel(p);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _FieldLabel(label: 'Product Name', required: true),
-          const SizedBox(height: 6),
-          CustomTextField(
-            controller: controller.nameCtrl,
-            onChanged: (v) => controller.name.value = v,
-            hintText: 'e.g. Grade 5 Math Bundle',
-            isborder: true,
-            fillColor: AppColors.textfldFillColor,
-          ),
-          const SizedBox(height: 16),
-          const _FieldLabel(label: 'Description', optional: true),
-          const SizedBox(height: 6),
-          CustomTextField(
-            controller: controller.descCtrl,
-            onChanged: (v) => controller.description.value = v,
-            hintText: 'Describe your product...',
-            isborder: true,
-            fillColor: AppColors.textfldFillColor,
-            maxLines: 4,
-          ),
-          const SizedBox(height: 16),
-          ImagesSection(
-            label: 'Product Images',
-            hint: 'Up to 5 images — shared gallery for the product',
-            images: controller.productImages,
-            isUploading: controller.isUploadingImage,
-            onAdd: controller.pickAndUploadImage,
-            onRemove: controller.removeImage,
-          ),
-          const SizedBox(height: 16),
-          _PublishFields(controller: controller),
-          const SizedBox(height: 16),
-          if (!controller.isPhysical) ...[
-            FormFieldSection(
-              label: 'Price',
-              required: true,
-              child: CustomTextField(
-                controller: controller.priceCtrl,
-                onChanged: (v) => controller.price.value = v,
-                hintText: '0.00',
-                isborder: true,
-                fillColor: AppColors.textfldFillColor,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                prefixIcon: const StoreCurrencyPrefix(),
-              ),
+          // ── Status + admin note ─────────────────────────────────────
+          Row(children: [
+            Expanded(child: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface))),
+            const SizedBox(width: 8),
+            if (raw != null) LuxeBadge(raw.$1, tone: raw.$2),
+          ]),
+          if (p.needsChanges) ...[
+            const SizedBox(height: 12),
+            SellerNoteCard(
+              tone: LuxeTone.bad,
+              icon: Icons.report_gmailerrorred_rounded,
+              title: 'Edudeen asked for changes',
+              text: p.adminNote == null ? 'Please review your listing and save again.' : p.adminNote!,
             ),
+          ],
+          const SizedBox(height: 14),
+
+          SellerFormSection(
+            title: 'Basics',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              FormFieldSection(
+                label: 'Product Name',
+                required: true,
+                child: SellerInput(controller: controller.nameCtrl, onChanged: (v) => controller.name.value = v, hintText: 'e.g. Grade 5 Math Bundle'),
+              ),
+              gap,
+              FormFieldSection(
+                label: 'Description',
+                hint: 'Optional',
+                child: SellerInput(controller: controller.descCtrl, onChanged: (v) => controller.description.value = v, hintText: 'Describe your product...', maxLines: 4),
+              ),
+            ]),
+          ),
+          gap,
+          SellerFormSection(
+            title: 'Photos',
+            child: ImagesSection(
+              label: 'Product Images',
+              hint: 'Up to $kMaxProductImages images — the first is the cover buyers see',
+              images: controller.productImages,
+              isUploading: controller.isUploadingImage,
+              onAdd: controller.pickAndUploadImage,
+              onRemove: controller.removeImage,
+            ),
+          ),
+          gap,
+          SellerFormSection(title: 'Card style & class', child: _PublishFields(controller: controller)),
+          gap,
+          if (!controller.isPhysical) ...[
+            SellerFormSection(
+              title: 'Pricing',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FormFieldSection(
+                  label: 'Price',
+                  required: true,
+                  child: SellerInput(
+                    controller: controller.priceCtrl,
+                    onChanged: (v) => controller.price.value = v,
+                    hintText: '0.00',
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    prefixIcon: const StoreCurrencyPrefix(),
+                  ),
+                ),
+                if (controller.isDigital) ...[
+                  gap,
+                  FormFieldSection(
+                    label: 'Compare At Price',
+                    hint: 'Optional',
+                    child: SellerInput(
+                      controller: controller.compareAtPriceCtrl,
+                      onChanged: (v) => controller.compareAtPrice.value = v,
+                      hintText: '0.00',
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      prefixIcon: const StoreCurrencyPrefix(),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+            gap,
           ],
           if (controller.isPhysical) ...[
-            _VariantsSection(controller: controller),
-            const SizedBox(height: 16),
-            const _FieldLabel(label: 'Tags', optional: true),
-            const SizedBox(height: 6),
-            CustomTextField(
-              controller: controller.tagsCtrl,
-              onChanged: (v) => controller.tags.value = v,
-              hintText: 'clothing, cotton, summer',
-              isborder: true,
-              fillColor: AppColors.textfldFillColor,
+            SellerFormSection(
+              title: 'Variants',
+              hint: 'Add one card per option combination (e.g. color/size). Price, stock and weight live on each variant.',
+              child: _VariantsSection(controller: controller),
             ),
+            gap,
+            SellerFormSection(
+              title: 'Discovery',
+              child: FormFieldSection(
+                label: 'Tags',
+                hint: 'Optional, comma-separated',
+                child: SellerInput(controller: controller.tagsCtrl, onChanged: (v) => controller.tags.value = v, hintText: 'clothing, cotton, summer'),
+              ),
+            ),
+            gap,
           ],
           if (controller.isDigital) ...[
-            const SizedBox(height: 16),
             _DigitalExtraFields(controller: controller),
+            gap,
           ],
-          const SizedBox(height: 16),
-          Obx(() => ProductPublishModeSelector(
-                mode: controller.publishMode.value,
-                onModeChanged: (m) => controller.publishMode.value = m,
-                scheduledAt: controller.scheduledAt.value,
-                onScheduledAtChanged: (dt) => controller.scheduledAt.value = dt,
-              )),
+          SellerFormSection(
+            title: 'Availability',
+            child: Obx(() => ProductPublishModeSelector(
+                  mode: controller.publishMode.value,
+                  onModeChanged: (m) => controller.publishMode.value = m,
+                  scheduledAt: controller.scheduledAt.value,
+                  onScheduledAtChanged: (dt) => controller.scheduledAt.value = dt,
+                )),
+          ),
         ],
       ),
     );
@@ -123,58 +156,41 @@ class _VariantsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FormFieldSection(
-      label: 'Variants',
-      required: true,
-      hint: 'Add one card per option combination (e.g. color/size)',
-      child: Obx(() {
-        if (controller.isLoadingVariants.value) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          );
-        }
-        return Column(
-          children: [
-            ...List.generate(controller.variants.length, (i) => VariantCard(
-                  key: ValueKey(controller.variants[i].remoteId ?? 'new_$i'),
-                  index: i,
-                  entry: controller.variants[i],
-                  canRemove: controller.variants.length > 1,
-                  onRemove: () => controller.removeVariant(i),
-                  onSetDefault: () => controller.setDefaultVariant(i),
-                  onAddImage: () => controller.pickAndUploadVariantImage(i),
-                  onRemoveImage: (imgIdx) => controller.removeVariantImage(i, imgIdx),
-                )),
-            GestureDetector(
-              onTap: controller.addVariant,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primaryColor.withOpacity(0.4)),
-                  borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                  color: AppColors.primaryColor.withOpacity(0.04),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.add_rounded, size: 18, color: AppColors.primaryColor),
-                    SizedBox(width: 6),
-                    CustomText(
-                      text: 'Add Variant',
-                      fontSize: AppFontSize.verySmall,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+    return Obx(() {
+      if (controller.isLoadingVariants.value) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 20),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Luxe.goldDeep)),
         );
-      }),
-    );
+      }
+      if (controller.detailsLoadFailed.value && controller.variants.isEmpty) {
+        return SellerNoteCard(
+          key: const Key('variantsError'),
+          tone: LuxeTone.bad,
+          icon: Icons.cloud_off_rounded,
+          title: 'Could not load the variants',
+          text: 'Your price, stock and weight are not shown so nothing is overwritten. Try again.',
+          action: LuxeButton(key: const Key('variantsRetry'), label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: controller.loadDetails),
+        );
+      }
+      return Column(
+        children: [
+          ...List.generate(
+              controller.variants.length,
+              (i) => VariantCard(
+                    key: ValueKey(controller.variants[i].remoteId ?? 'new_$i'),
+                    index: i,
+                    entry: controller.variants[i],
+                    canRemove: controller.variants.length > 1,
+                    onRemove: () => controller.removeVariant(i),
+                    onSetDefault: () => controller.setDefaultVariant(i),
+                    onAddImage: () => controller.pickAndUploadVariantImage(i),
+                    onRemoveImage: (imgIdx) => controller.removeVariantImage(i, imgIdx),
+                  )),
+          SellerAddButton(label: 'Add Variant', onTap: controller.addVariant),
+        ],
+      );
+    });
   }
 }
 
@@ -186,347 +202,112 @@ class _DigitalExtraFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const gap = SizedBox(height: 14);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Compare At Price
-        const _FieldLabel(label: 'Compare At Price', optional: true),
-        const SizedBox(height: 6),
-        CustomTextField(
-          controller: controller.compareAtPriceCtrl,
-          onChanged: (v) => controller.compareAtPrice.value = v,
-          hintText: '0.00',
-          isborder: true,
-          fillColor: AppColors.textfldFillColor,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          prefixIcon: const StoreCurrencyPrefix(),
-        ),
-        const SizedBox(height: 16),
-
-        // Downloadable Files
-        const _FieldLabel(label: 'Downloadable Files', optional: true),
-        const SizedBox(height: 6),
-        Obx(() => Column(
-              children: [
-                ...List.generate(controller.digitalFiles.length, (i) {
-                  return DigitalFileUploadTile(
-                    key: ValueKey(i),
-                    entry: controller.digitalFiles[i],
-                    onPickFile: () => controller.pickAndUploadDigitalFile(i),
-                    onRemove: () => controller.removeDigitalFile(i),
-                  );
-                }),
-                GestureDetector(
-                  onTap: controller.addDigitalFile,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: AppColors.primaryColor.withOpacity(0.4),
-                      ),
-                      borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                      color: AppColors.primaryColor.withOpacity(0.04),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_rounded,
-                            size: 18, color: AppColors.primaryColor),
-                        SizedBox(width: 6),
-                        CustomText(
-                          text: 'Add File',
-                          fontSize: AppFontSize.verySmall,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryColor,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            )),
-        const SizedBox(height: 16),
-
-        // Free sample — required to publish digital (docs Part B 2.9)
-        FormFieldSection(
-          label: 'Free sample',
-          required: true,
-          hint: 'Needed to publish. A short part of your file; buyers see a protected preview, not a download.',
-          child: DigitalFileUploadTile(
-            entry: controller.sample,
-            onPickFile: controller.pickAndUploadSample,
-            onRemove: controller.removeSample,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Download Limit
-        const _FieldLabel(label: 'Download Limit'),
-        const SizedBox(height: 6),
-        Obx(() => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!controller.unlimitedDownload.value)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: CustomTextField(
-                      controller: controller.downloadLimitCountCtrl,
-                      onChanged: (v) => controller.downloadLimitCount.value = v,
-                      hintText: 'e.g. 5',
-                      isborder: true,
-                      fillColor: AppColors.textfldFillColor,
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                GestureDetector(
-                  onTap: () => controller.unlimitedDownload.toggle(),
-                  child: Row(
+        SellerFormSection(
+          title: 'Files',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FormFieldSection(
+              label: 'Downloadable Files',
+              hint: 'Optional',
+              child: Obx(() => Column(
                     children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: controller.unlimitedDownload.value
-                              ? AppColors.primaryColor
-                              : AppColors.white,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: controller.unlimitedDownload.value
-                                ? AppColors.primaryColor
-                                : AppColors.lightGrey2,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: controller.unlimitedDownload.value
-                            ? const Icon(Icons.check_rounded,
-                                size: 13, color: AppColors.white)
-                            : null,
-                      ),
-                      const SizedBox(width: 10),
-                      const CustomText(
-                        text: 'Unlimited downloads',
-                        fontSize: AppFontSize.verySmall,
-                        color: AppColors.black2,
-                      ),
+                      ...List.generate(controller.digitalFiles.length, (i) {
+                        return DigitalFileUploadTile(
+                          key: ValueKey(i),
+                          entry: controller.digitalFiles[i],
+                          onPickFile: () => controller.pickAndUploadDigitalFile(i),
+                          onRemove: () => controller.removeDigitalFile(i),
+                        );
+                      }),
+                      SellerAddButton(label: 'Add File', onTap: controller.addDigitalFile),
                     ],
-                  ),
-                ),
-              ],
-            )),
-        const SizedBox(height: 16),
-
-        // Link Expiry Days
-        const _FieldLabel(label: 'Link Expiry Days', optional: true),
-        const SizedBox(height: 6),
-        CustomTextField(
-          controller: controller.linkExpiryDaysCtrl,
-          onChanged: (v) => controller.linkExpiryDays.value = v,
-          hintText: 'e.g. 30',
-          isborder: true,
-          fillColor: AppColors.textfldFillColor,
-          keyboardType: TextInputType.number,
-        ),
-        const SizedBox(height: 16),
-
-        // License Type
-        const _FieldLabel(label: 'License Type'),
-        const SizedBox(height: 6),
-        Obx(() => Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.lightGrey2),
-                borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                color: AppColors.textfldFillColor,
+                  )),
+            ),
+            gap,
+            // Free sample — required to publish digital (docs Part B 2.9)
+            FormFieldSection(
+              label: 'Free sample',
+              required: true,
+              hint: 'Needed to publish. A short part of your file; buyers see a protected preview, not a download.',
+              child: DigitalFileUploadTile(
+                entry: controller.sample,
+                onPickFile: controller.pickAndUploadSample,
+                onRemove: controller.removeSample,
               ),
-              child: Row(
-                children: [
-                  _LicenseChip(
-                    label: 'Personal',
-                    selected: controller.licenseType.value == 'personal',
-                    onTap: () => controller.licenseType.value = 'personal',
-                  ),
-                  _LicenseChip(
-                    label: 'Commercial',
-                    selected: controller.licenseType.value == 'commercial',
-                    onTap: () => controller.licenseType.value = 'commercial',
-                  ),
-                ],
+            ),
+          ]),
+        ),
+        gap,
+        SellerFormSection(
+          title: 'Delivery & license',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            FormFieldSection(
+              label: 'Download Limit',
+              child: Obx(() => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!controller.unlimitedDownload.value)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: SellerInput(controller: controller.downloadLimitCountCtrl, onChanged: (v) => controller.downloadLimitCount.value = v, hintText: 'e.g. 5', keyboardType: TextInputType.number),
+                        ),
+                      SellerCheckRow(label: 'Unlimited downloads', value: controller.unlimitedDownload.value, onChanged: controller.unlimitedDownload.toggle),
+                    ],
+                  )),
+            ),
+            gap,
+            FormFieldSection(
+              label: 'Link Expiry Days',
+              hint: 'Leave empty for no expiry',
+              child: SellerInput(controller: controller.linkExpiryDaysCtrl, onChanged: (v) => controller.linkExpiryDays.value = v, hintText: 'e.g. 30', keyboardType: TextInputType.number),
+            ),
+            gap,
+            FormFieldSection(
+              label: 'License Type',
+              child: Obx(() => LuxeSegmented(
+                    items: const ['Personal', 'Commercial'],
+                    index: controller.licenseType.value == 'commercial' ? 1 : 0,
+                    onChanged: (i) => controller.licenseType.value = i == 1 ? 'commercial' : 'personal',
+                  )),
+            ),
+            gap,
+            Obx(() => SellerToggleTile(
+                  icon: Icons.picture_as_pdf_rounded,
+                  title: 'PDF Stamping',
+                  subtitle: "Stamp buyer's name/email on each page",
+                  value: controller.pdfStampingEnabled.value,
+                  onChanged: controller.pdfStampingEnabled.toggle,
+                )),
+            const SizedBox(height: 10),
+            // Buyer preview toggle — a watermarked/trimmed sample before
+            // purchase. Never exposes the original file.
+            Obx(() => SellerToggleTile(
+                  icon: Icons.visibility_outlined,
+                  title: 'Let buyers preview before buying',
+                  subtitle: 'Shows a watermarked sample of your first file',
+                  value: controller.previewEnabled.value,
+                  onChanged: controller.previewEnabled.toggle,
+                )),
+            gap,
+            FormFieldSection(
+              label: 'Buyer Delivery Message',
+              hint: 'Optional note shown to the buyer after purchase',
+              child: SellerInput(
+                controller: controller.buyerDeliveryMsgCtrl,
+                onChanged: (v) => controller.buyerDeliveryMessage.value = v,
+                hintText: 'Thank you! Here are your download instructions...',
+                maxLines: 3,
               ),
-            )),
-        const SizedBox(height: 16),
-
-        // PDF Stamping toggle
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-            border: Border.all(color: AppColors.lightGrey2),
-          ),
-          child: Obx(() => Row(
-                children: [
-                  const Icon(Icons.picture_as_pdf_rounded,
-                      size: 20, color: AppColors.grey),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomText(
-                          text: 'PDF Stamping',
-                          fontSize: AppFontSize.verySmall,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black2,
-                        ),
-                        CustomText(
-                          text: "Stamp buyer's name/email on each page",
-                          fontSize: AppFontSize.tiny,
-                          color: AppColors.grey,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: controller.pdfStampingEnabled.value,
-                    onChanged: (_) => controller.pdfStampingEnabled.toggle(),
-                    activeColor: AppColors.primaryColor,
-                  ),
-                ],
-              )),
-        ),
-        const SizedBox(height: 16),
-
-        // Buyer preview toggle — lets buyers view a watermarked/trimmed
-        // sample (first pages/seconds) before purchasing, using the first
-        // uploaded file as the source. Never exposes the original file.
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-            border: Border.all(color: AppColors.lightGrey2),
-          ),
-          child: Obx(() => Row(
-                children: [
-                  const Icon(Icons.visibility_outlined,
-                      size: 20, color: AppColors.grey),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomText(
-                          text: 'Let buyers preview before buying',
-                          fontSize: AppFontSize.verySmall,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black2,
-                        ),
-                        CustomText(
-                          text: 'Shows a watermarked sample of your first file',
-                          fontSize: AppFontSize.tiny,
-                          color: AppColors.grey,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: controller.previewEnabled.value,
-                    onChanged: (_) => controller.previewEnabled.toggle(),
-                    activeColor: AppColors.primaryColor,
-                  ),
-                ],
-              )),
-        ),
-        const SizedBox(height: 16),
-
-        // Buyer Delivery Message
-        const _FieldLabel(label: 'Buyer Delivery Message', optional: true),
-        const SizedBox(height: 6),
-        CustomTextField(
-          controller: controller.buyerDeliveryMsgCtrl,
-          onChanged: (v) => controller.buyerDeliveryMessage.value = v,
-          hintText: 'Thank you! Here are your download instructions...',
-          isborder: true,
-          fillColor: AppColors.textfldFillColor,
-          maxLines: 3,
+            ),
+          ]),
         ),
       ],
     );
   }
 }
-
-class _LicenseChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  const _LicenseChip(
-      {required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryColor : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-          ),
-          alignment: Alignment.center,
-          child: CustomText(
-            text: label,
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w600,
-            color: selected ? AppColors.white : AppColors.grey,
-            fontFamily: AppTextStyles.monoFontFamily,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  final String label;
-  final bool required;
-  final bool optional;
-
-  const _FieldLabel({
-    required this.label,
-    this.required = false,
-    this.optional = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        CustomText(
-          text: label,
-          fontSize: AppFontSize.verySmall,
-          fontWeight: FontWeight.w600,
-          color: AppColors.black2,
-        ),
-        if (required)
-          const CustomText(
-            text: ' *',
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w600,
-            color: AppColors.red,
-          ),
-        if (optional)
-          const CustomText(
-            text: ' (optional)',
-            fontSize: AppFontSize.tiny,
-            color: AppColors.grey,
-          ),
-      ],
-    );
-  }
-}
-
 
 /// Card style + class range, loaded from the full product (skeleton while
 /// loading, error + Retry if the product could not be read).
@@ -536,20 +317,14 @@ class _PublishFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Obx(() {
       if (controller.isLoadingDetails.value) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final h in const [18.0, 48.0, 18.0, 48.0]) ...[
-              Container(
-                height: h,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+              Container(height: h, decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(12))),
               const SizedBox(height: 8),
             ],
           ],
@@ -558,16 +333,8 @@ class _PublishFields extends StatelessWidget {
       if (controller.detailsLoadFailed.value) {
         return Row(
           children: [
-            Expanded(
-              child: Text('Could not load card style and class range.',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.error)),
-            ),
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-              onPressed: controller.loadDetails,
-              child: const Text('Retry'),
-            ),
+            Expanded(child: Text('Could not load card style and class range.', style: TextStyle(fontSize: 13, color: cs.error))),
+            LuxeButton(label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: controller.loadDetails),
           ],
         );
       }

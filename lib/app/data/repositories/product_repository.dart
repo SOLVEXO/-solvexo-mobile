@@ -21,10 +21,12 @@ class ProductRepository {
     double? minRating,
     String? sortBy,
     String? classLevel,
+    String? campaignId,
   }) async {
     try {
       final url = ApiConstants.getProductsByCategory(
         classLevel: classLevel,
+        campaignId: campaignId,
         categoryId: categoryId,
         page: page,
         limit: limit,
@@ -43,6 +45,18 @@ class ProductRepository {
       DioExceptionHandler.handleDioException(e);
       return null;
     }
+  }
+
+  /// GET /api/products/bestsellers -> { data: { products: [...] } }. Empty
+  /// list on any failure (the rail simply hides).
+  Future<List<ProductModel>> getBestsellers({int limit = 10}) async {
+    try {
+      final response = await _baseClient.get(ApiConstants.bestsellers(limit: limit));
+      if (response.data['success'] == true) {
+        return ProductListResponse.fromJson(Map<String, dynamic>.from(response.data['data'] as Map)).products;
+      }
+    } on DioException catch (_) {}
+    return const [];
   }
 
   /// Get all products with filters

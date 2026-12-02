@@ -1,20 +1,18 @@
+import 'package:book_store_app/app/modules/checkout/widgets/pay_buttons.dart';
+import 'package:book_store_app/app/data/services/currency_controller.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/base_view/base_view_screen.dart';
-import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/skeleton.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
+import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/coupon_code_list_tile.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/modules/map_picker/controllers/mappicker_controller.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/checkout_controller.dart';
@@ -44,7 +42,7 @@ class CheckoutView extends StatelessWidget {
     final size = MediaQuery.of(context).size;
     return BaseViewScreen(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       screenName: "Checkout",
       showCustomAppBar: true,
       customBottomBar: _BottomBar(
@@ -65,10 +63,11 @@ class CheckoutView extends StatelessWidget {
             // scroll view's content area extends behind `customBottomBar`
             // rather than being resized around it — without this, the last
             // couple of summary rows render underneath the fixed bottom bar.
-            padding: EdgeInsets.only(bottom: _BottomBar.height + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.only(bottom: _BottomBar.heightFor(controller.paymentButtonCount, context) + MediaQuery.of(context).padding.bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _stepper(),
                 if (!controller.isAllDigital) _deliveryAddress(),
                 _voucherSection(size),
                 _orderList(),
@@ -84,99 +83,91 @@ class CheckoutView extends StatelessWidget {
     );
   }
 
+  // ── Stepper (reflects real state: address chosen, delivery chosen) ─────────
+
+  Widget _stepper() {
+    return Obx(() {
+      final digital = controller.isAllDigital;
+      final addressDone = digital || controller.addressController.defaultAddress.value != null;
+      final shippingDone = digital || controller.selectedShipping.value != null;
+      final steps = digital ? ['Review'.tr, 'Pay'.tr] : ['Address'.tr, 'Delivery'.tr, 'Pay'.tr];
+      final done = <int>{
+        if (!digital && addressDone) 0,
+        if (!digital && shippingDone) 1,
+      };
+      final current = digital ? 0 : (!addressDone ? 0 : (!shippingDone ? 1 : 2));
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 4),
+        child: LuxeRise(child: LuxeStepper(steps: steps, current: current, done: done)),
+      );
+    });
+  }
+
   // ── Delivery Address ─────────────────────────────────────────────────────
 
   Widget _deliveryAddress() {
     return _section(
-      title: "Delivery Address",
+      title: "Where should we deliver?",
       child: Obx(() {
         final address = controller.addressController.defaultAddress.value;
+        final cs = Theme.of(Get.context!).colorScheme;
 
         if (address == null) {
           return Container(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.sm, 0, BaseSpacing.sm, BaseSpacing.sm),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              border: Border.all(width: 0.3),
-              borderRadius: BorderRadius.circular(BaseRadius.lg),
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
-                  child: CustomText(
-                    text: "Please select the address",
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.extraSmall,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(left: BaseSpacing.xxl - 2),
-                    child: OutlineButton(
-                      onPressed: () {
-                        controller.addressController.clearForm();
-                        Get.toNamed(Routes.addAddressView);
-                      },
-                      label: "Add",
-                      compact: true,
-                    ),
-                  ),
+                Expanded(child: Text('Please select the address'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant))),
+                LuxeButton(
+                  label: 'Add'.tr,
+                  icon: Icons.add_rounded,
+                  expand: false,
+                  height: 46,
+                  onPressed: () {
+                    controller.addressController.clearForm();
+                    Get.toNamed(Routes.addAddressView);
+                  },
                 ),
               ],
             ),
           );
         }
 
-        return Container(
-          padding: EdgeInsets.fromLTRB(BaseSpacing.sm, 0, BaseSpacing.sm, BaseSpacing.sm),
-          decoration: BoxDecoration(
-            border: Border.all(width: 0.3),
-            borderRadius: BorderRadius.circular(BaseRadius.lg),
-          ),
+        return LuxeOptionCard(
+          selected: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: BaseSpacing.xxs + 2,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    spacing: BaseSpacing.xxs + 2,
-                    children: [
-                      SvgIcon(assetName: AppIcons.locationIcon, size: 16),
-                      CustomText(
-                        text: address.label,
-                        color: AppColors.black,
-                        fontSize: AppFontSize.extraSmall,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ],
+                  Expanded(
+                    child: Text('${address.label} · ${address.recipientName}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   ),
-                  GhostButton(
-                    label: "Change",
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                     onPressed: () => Get.toNamed(Routes.addressView),
+                    child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
-              CustomText(
-                text: address.recipientName,
-                color: AppColors.black,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.w600,
-              ),
-              CustomText(text: address.phoneNumber, color: AppColors.gray600, fontSize: AppFontSize.tiny),
-              CustomText(
-                text: [
+              Text(
+                [
                   address.addressLine1,
                   if (address.addressLine2 != null && address.addressLine2!.isNotEmpty) address.addressLine2!,
                   address.city,
                   address.state,
                   address.zipCode,
                 ].join(', '),
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
+                style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant),
               ),
+              const SizedBox(height: 2),
+              Text(address.phoneNumber, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
             ],
           ),
         );
@@ -190,24 +181,17 @@ class CheckoutView extends StatelessWidget {
     return _section(
       title: "Voucher and reward points",
       child: Column(
-        spacing: BaseSpacing.sm,
         children: [
           Obx(
             () => CouponCodeListTile(
               isSubtitle: controller.hasCouponApplied,
-              subTitle: "You saved ${CurrencyFormatter.amount(controller.couponDiscountUSD.value, controller.currency.value)} — tap to remove",
-              title: controller.hasCouponApplied ? controller.appliedCouponCode.value : "Use Voucher",
+              subTitle: "You saved ${CheckoutMoney.summary(controller.couponDiscountUSD.value, controller.currency.value)} — tap to remove",
+              title: controller.hasCouponApplied ? controller.appliedCouponCode.value : 'Use Voucher'.tr,
               onTap: () => controller.useVoucher(size),
             ),
           ),
-          Obx(
-            () => CouponCodeListTile(
-              isSubtitle: controller.rewardPointsUsed.value,
-              subTitle: "You have redeemed 150 points",
-              title: "Reward Points",
-              onTap: () => controller.useRewardPoints(size),
-            ),
-          ),
+          // The Reward Points tile is hidden: there is no points data source
+          // (its "150 points" text was a placeholder). Controller logic is kept.
         ],
       ),
     );
@@ -218,92 +202,75 @@ class CheckoutView extends StatelessWidget {
   Widget _orderList() {
     return _section(
       title: "Your Order",
-      child: Obx(
-        () => Column(
-          spacing: BaseSpacing.xxs / 2,
-          children: controller.orderItems
-              .map(
-                (item) => Container(
-                  padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.xxs + 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(BaseRadius.md),
-                  ),
-                  child: ListTile(
-                    leading: CommonImageView(url: item.image, width: 60),
-                    title: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CustomText(text: item.name, color: AppColors.black, fontSize: AppFontSize.extraSmall),
-                        if (item.sellerName?.isNotEmpty == true)
-                          Row(
-                            children: [
-                              Flexible(
-                                child: CustomText(
-                                  text: 'by ${item.sellerName!}',
-                                  color: AppColors.gray600,
-                                  fontSize: AppFontSize.tiny,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+      child: Obx(() {
+        final cs = Theme.of(Get.context!).colorScheme;
+        final items = controller.orderItems;
+        return Container(
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(width: 54, height: 70, child: LuxeProductCover(title: items[i].name, imageUrl: items[i].image, style: 'book', radius: 10)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(items[i].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                            if (items[i].sellerName?.isNotEmpty == true)
+                              Row(
+                                children: [
+                                  Flexible(child: Text('${'by'.tr} ${items[i].sellerName!}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
+                                  if (items[i].sellerVerified) ...[const SizedBox(width: 3), const Icon(Icons.verified_rounded, color: Luxe.royal, size: 12)],
+                                ],
                               ),
-                              if (item.sellerVerified) ...[
-                                const SizedBox(width: 3),
-                                const Icon(Icons.verified_rounded, color: AppColors.blue, size: 11),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                LuxeBadge('${'Qty'.tr} ${items[i].quantity}', tone: LuxeTone.muted),
+                                _ProductTypeBadge(type: items[i].productType),
+                                if (items[i].hasMemberDiscount) const _MemberPriceBadge(),
                               ],
-                            ],
-                          ),
-                      ],
-                    ),
-                    subtitle: Wrap(
-                      spacing: BaseSpacing.xxs + 2,
-                      runSpacing: BaseSpacing.xxs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        CustomText(
-                          text: "${item.quantity} Item",
-                          color: AppColors.black,
-                          fontSize: AppFontSize.extraSmall,
+                            ),
+                          ],
                         ),
-                        _ProductTypeBadge(type: item.productType),
-                        if (item.hasMemberDiscount) const _MemberPriceBadge(),
-                      ],
-                    ),
-                    trailing: item.hasMemberDiscount
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              CustomText(
-                                text: CurrencyFormatter.amount(item.originalPrice! * item.quantity, controller.currency.value),
-                                color: AppColors.gray600,
-                                fontSize: AppFontSize.tiny,
-                                textDecoration: TextDecoration.lineThrough,
-                                fontFamily: AppTextStyles.monoFontFamily,
-                              ),
-                              CustomText(
-                                text: CurrencyFormatter.amount(item.price * item.quantity, controller.currency.value),
-                                color: AppColors.primaryColor,
-                                fontSize: AppFontSize.extraSmall,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: AppTextStyles.monoFontFamily,
-                              ),
-                            ],
-                          )
-                        : CustomText(
-                            text: CurrencyFormatter.amount(item.price * item.quantity, controller.currency.value),
-                            color: AppColors.black,
-                            fontSize: AppFontSize.extraSmall,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: AppTextStyles.monoFontFamily,
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (items[i].hasMemberDiscount)
+                            Text(
+                              CheckoutMoney.line(items[i], controller.currency.value, original: true, fx: controller.fx),
+                              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, decoration: TextDecoration.lineThrough),
+                            ),
+                          Text(
+                            CheckoutMoney.line(items[i], controller.currency.value, fx: controller.fx),
+                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface),
                           ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              )
-              .toList(),
-        ),
-      ),
+                if (i < items.length - 1) Divider(height: 1, color: cs.outlineVariant),
+              ],
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -312,61 +279,60 @@ class CheckoutView extends StatelessWidget {
   Widget shippingSection(Size size) {
     return Obx(() {
       final shipping = controller.selectedShipping.value;
+      final cs = Theme.of(Get.context!).colorScheme;
 
       return _section(
         title: "Shipping Option",
-        child: Container(
-          padding: EdgeInsets.all(BaseSpacing.sm),
-          decoration: BoxDecoration(
-            border: Border.all(width: 0.3),
-            borderRadius: BorderRadius.circular(BaseRadius.lg),
-          ),
-          child: shipping == null
-              ? ListTile(
-                  title: CustomText(
-                    text: "Select Shipping Method",
-                    color: AppColors.black,
-                    fontSize: AppFontSize.extraSmall,
-                    fontWeight: FontWeight.w600,
+        child: shipping == null
+            ? GestureDetector(
+                onTap: () => controller.shippingOptionsBottomSheet(size),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: cs.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: cs.outlineVariant),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () => controller.shippingOptionsBottomSheet(size),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: BaseSpacing.xxs + 2,
+                  child: Row(
+                    children: [
+                      Icon(Icons.local_shipping_outlined, color: cs.onSurfaceVariant),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text('Select Shipping Method'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface))),
+                      Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                    ],
+                  ),
+                ),
+              )
+            : LuxeOptionCard(
+                selected: true,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomText(
-                          text: shipping.type,
-                          color: AppColors.black,
-                          fontSize: AppFontSize.extraSmall,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        GhostButton(
-                          label: "Change",
-                          onPressed: () => controller.shippingOptionsBottomSheet(size),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(shipping.type.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                          const SizedBox(height: 2),
+                          if (shipping.time.isNotEmpty) Text('${'Estimated delivery'.tr}: ${AppFormat.ltr(shipping.time)}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                        ],
+                      ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        CustomText(text: shipping.time, color: AppColors.gray600, fontSize: AppFontSize.tiny),
-                        CustomText(
-                          text: shipping.charges,
-                          color: AppColors.primaryColor,
-                          fontSize: AppFontSize.extraSmall,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: AppTextStyles.monoFontFamily,
+                        Text(CheckoutMoney.summary(controller.shippingCost.value, controller.currency.value), style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                        TextButton(
+                          style: TextButton.styleFrom(minimumSize: const Size(44, 36), padding: EdgeInsets.zero, foregroundColor: Luxe.goldDeep),
+                          onPressed: () => controller.shippingOptionsBottomSheet(size),
+                          child: Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
                   ],
                 ),
-        ),
+              ),
       );
     });
   }
@@ -378,47 +344,39 @@ class CheckoutView extends StatelessWidget {
   Widget _subscriptionUpsell() {
     return Obx(() {
       if (controller.savingsHints.isEmpty) return const SizedBox.shrink();
+      final cs = Theme.of(Get.context!).colorScheme;
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 20, vertical: 4),
         child: Column(
-          spacing: BaseSpacing.xs,
           children: controller.savingsHints
               .map(
                 (hint) => GestureDetector(
                   onTap: () => controller.openStoreFromHint(hint),
                   child: Container(
-                    padding: EdgeInsets.all(BaseSpacing.sm),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryColor.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(BaseRadius.md),
-                      border: Border.all(color: AppColors.primaryColor.withOpacity(0.25)),
+                      color: Luxe.gold.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Luxe.gold.withValues(alpha: .45)),
                     ),
                     child: Row(
-                      spacing: BaseSpacing.xs + 2,
                       children: [
-                        const Icon(Icons.workspace_premium_outlined, color: AppColors.primaryColor, size: 22),
+                        const Icon(Icons.workspace_premium_outlined, color: Luxe.goldDeep, size: 24),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CustomText(
-                                text:
-                                    "Save ${CurrencyFormatter.amount(hint.potentialSavingsUSD, controller.currency.value)} on this order",
-                                color: AppColors.black2,
-                                fontSize: AppFontSize.verySmall,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: AppTextStyles.monoFontFamily,
+                              Text(
+                                "Save ${CheckoutMoney.summary(hint.potentialSavingsUSD, controller.currency.value)} on this order",
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: cs.onSurface),
                               ),
-                              CustomText(
-                                text: "Join ${hint.storeName}'s ${hint.planName} plan for member pricing",
-                                color: AppColors.gray600,
-                                fontSize: AppFontSize.tiny,
-                              ),
+                              Text("Join ${hint.storeName}'s ${hint.planName} plan for member pricing", style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                             ],
                           ),
                         ),
-                        if (hint.storeSlug.isNotEmpty)
-                          const Icon(Icons.chevron_right_rounded, color: AppColors.primaryColor, size: 20),
+                        if (hint.storeSlug.isNotEmpty) Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -430,104 +388,125 @@ class CheckoutView extends StatelessWidget {
     });
   }
 
-  // ── Summary ───────────────────────────────────────────────────────────────
+  // ── Summary (server totals) ───────────────────────────────────────────────
 
   Widget _summary() {
     return _section(
       title: "Summary",
-      child: Obx(
-        () => Column(
-          children: [
-            _summaryRow("Subtotal (${controller.totalItems} items)", controller.subtotal.toStringAsFixed(2)),
-            if (!controller.isAllDigital)
-              _summaryRow("Shipping Cost", controller.shippingCost.value.toStringAsFixed(2)),
-            if (controller.hasCouponApplied)
-              _summaryRow(
-                "Discount (${controller.appliedCouponCode.value})",
-                "- ${controller.couponDiscountUSD.value.toStringAsFixed(2)}",
-              ),
-            const Divider(),
-            _summaryRow("Total", controller.total.toStringAsFixed(2), bold: true, color: AppColors.primaryColor),
-            // Mixed cart — "Split Payment" is one of two options below: it
-            // charges only the digital items online now and collects the
-            // physical items' cost in cash on delivery instead.
-            if (controller.canSplitPay) ...[
-              SizedBox(height: BaseSpacing.xxs),
-              _summaryRow("If Split Payment — Online now", controller.digitalSubtotal.value.toStringAsFixed(2)),
-              _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue.toStringAsFixed(2)),
-            ],
-            // Member savings are already baked into the item prices above —
-            // this is a "you saved" note, not another deduction.
-            if (controller.subscriberSavings.value > 0)
-              Padding(
-                padding: EdgeInsets.only(top: BaseSpacing.xs),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: BaseSpacing.xxs,
-                  children: [
-                    const Icon(Icons.workspace_premium_outlined, size: 15, color: AppColors.greenSuccess),
-                    CustomText(
-                      // Despite the "...USD" field name, CheckoutSummary.
-                      // subscriberSavingsUSD is actually computed from each
-                      // item's own price (see subscription-benefits.service.ts
-                      // resolveProductDiscount) — i.e. denominated the same as
-                      // the rest of this checkout's line items, not real USD.
-                      text:
-                          "You saved ${CurrencyFormatter.amount(controller.subscriberSavings.value, controller.currency.value)} with your membership",
-                      color: AppColors.greenSuccess,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppTextStyles.monoFontFamily,
-                    ),
-                  ],
+      child: Obx(() {
+        final cs = Theme.of(Get.context!).colorScheme;
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+          ),
+          child: Column(
+            children: [
+              _summaryRow("${'Subtotal'.tr} (${controller.totalItems} ${'items'.tr})", controller.subtotal),
+              if (!controller.isAllDigital) _summaryRow("Shipping Cost", controller.shippingCost.value),
+              if (controller.hasCouponApplied)
+                _summaryRow("Discount (${controller.appliedCouponCode.value})", controller.couponDiscountUSD.value, negative: true),
+              Divider(color: cs.outlineVariant),
+              _summaryRow("Total", controller.total, bold: true),
+              _approxLine(),
+              // Mixed cart — "Split Payment" charges only the digital items
+              // online now and collects the physical items in cash on delivery.
+              // These two amounts are in the lines' own currency; shown only when
+              // every line shares one (otherwise the currency would be a guess).
+              if (controller.canSplitPay && CheckoutMoney.sharedLineCurrency(controller.orderItems) != null) ...[
+                const SizedBox(height: 4),
+                _summaryRow("If Split Payment — Online now", controller.inCheckoutCurrency(controller.digitalSubtotal.value)),
+                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue),
+              ],
+              // Member savings are already baked into the item prices above —
+              // a "you saved" note, not another deduction.
+              if (controller.subscriberSavings.value > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.workspace_premium_outlined, size: 16, color: Color(0xFF17A07A)),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          "You saved ${CheckoutMoney.summary(controller.subscriberSavings.value, controller.currency.value)} with your membership",
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF17A07A)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('Totals are always confirmed by the server.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(text: "Get reward points 10", color: AppColors.lightGrey, fontSize: AppFontSize.extraSmall),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  Widget _section({required String title, required Widget child}) {
-    return Padding(
-      padding: EdgeInsets.all(BaseSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomText(
-            text: title,
-            color: AppColors.black,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: BaseSpacing.xs),
-          child,
-        ],
-      ),
-    );
+  /// "Approx. Rs X in your currency" when the buyer's display currency is not
+  /// the currency this order is charged in. Display rates are the server's.
+  Widget _approxLine() {
+    return Builder(builder: (context) {
+      final cs = Theme.of(context).colorScheme;
+      final display = Get.isRegistered<CurrencyController>() ? Get.find<CurrencyController>() : null;
+      final text = display == null
+          ? null
+          : CheckoutMoney.approxLine(controller.total, controller.currency.value, display.selectedCurrency.value, display.rates);
+      if (text == null) return const SizedBox.shrink();
+      return Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Text('Approx. @s in your currency'.trParams({'s': text}), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+      );
+    });
   }
 
-  Widget _summaryRow(String title, String value, {bool bold = false, Color? color}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: BaseSpacing.xxs),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomText(text: title, color: AppColors.black, fontSize: AppFontSize.extraSmall),
-          CustomText(
-            text: "${CurrencyFormatter.symbol(controller.currency.value)}$value",
-            color: color ?? AppColors.black,
-            fontSize: AppFontSize.extraSmall,
-            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            fontFamily: AppTextStyles.monoFontFamily,
-          ),
-        ],
-      ),
-    );
+  Widget _section({required String title, required Widget child}) {
+    return Builder(builder: (context) {
+      final cs = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, height: 1.2, fontWeight: FontWeight.w600, color: cs.onSurface)),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _summaryRow(String title, num value, {bool bold = false, bool negative = false, String? currency}) {
+    return Builder(builder: (context) {
+      final cs = Theme.of(context).colorScheme;
+      final text = '${negative ? '- ' : ''}${CheckoutMoney.summary(value, currency ?? controller.currency.value)}';
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(child: Text(title.tr, style: TextStyle(fontSize: bold ? 16 : 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w500, color: bold ? cs.onSurface : cs.onSurfaceVariant))),
+            Text(
+              text,
+              style: bold
+                  ? TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface)
+                  : TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -547,8 +526,10 @@ class _BottomBar extends StatelessWidget {
   // Vertical padding (top + bottom) below plus the buttons' fixed height —
   // kept in sync here so the scroll view above can reserve exactly this
   // much space instead of guessing.
-  static const double height =
-      (BaseSpacing.sm + 2) + 52 + (BaseSpacing.xxl - 8);
+  static double heightFor(int buttons, BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return PayButtons.heightFor(buttons, textScale: mq.textScaler.scale(1), width: mq.size.width);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -557,66 +538,50 @@ class _BottomBar extends StatelessWidget {
       final isPaying = paymentController.isProcessing.value;
       final busy = isPlacing || isPaying;
 
+      final cs = Theme.of(context).colorScheme;
       return Container(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.xl, BaseSpacing.sm + 2, BaseSpacing.xl, BaseSpacing.xxl - 8),
+        padding: EdgeInsetsDirectional.fromSTEB(20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, -3)),
-          ],
+          color: cs.surface,
+          border: Border(top: BorderSide(color: cs.outlineVariant)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, -8))],
         ),
-        child: Row(
-          spacing: BaseSpacing.sm,
-          children: [
-            if (controller.noPaymentMethod)
-              Expanded(
-                child: Text(
-                  'No payment method is available for this order right now.'.tr,
-                  key: const Key('noPaymentMethod'),
-                  textAlign: TextAlign.center,
-                ),
-              ),
+        child: PayButtons(
+          buttons: [
             if (controller.canPayFree)
-              Expanded(
-                child: PrimaryButton(
-                  key: const Key('placeFreeOrder'),
-                  label: 'Place free order'.tr,
-                  isLoading: isPlacing,
-                  onPressed: busy ? null : controller.placeFreeOrder,
-                ),
+              LuxeButton(
+                key: const Key('placeFreeOrder'),
+                label: 'Place free order'.tr,
+                loading: isPlacing,
+                onPressed: busy ? null : controller.placeFreeOrder,
               ),
             if (controller.canPayCOD)
-              Expanded(
-                child: OutlineButton(
-                  label: "Cash on Delivery",
-                  isLoading: isPlacing,
-                  onPressed: busy ? null : controller.placeCodOrder,
-                ),
+              LuxeButton(
+                label: 'Cash on Delivery'.tr,
+                style: LuxeButtonStyle.ghost,
+                loading: isPlacing,
+                onPressed: busy ? null : controller.placeCodOrder,
               ),
             if (controller.canPayOnline)
-              Expanded(
-                child: PrimaryButton(
-                  label: isPaying ? "Processing..." : "Pay Online",
-                  icon: isPaying ? null : const Icon(Icons.lock_outline_rounded),
-                  isLoading: isPaying,
-                  onPressed: busy ? null : paymentController.payWithStripe,
-                ),
+              LuxeButton(
+                label: (isPaying ? 'Processing...' : 'Pay Online').tr,
+                icon: isPaying ? null : Icons.lock_outline_rounded,
+                loading: isPaying,
+                onPressed: busy ? null : paymentController.payWithStripe,
               ),
             if (controller.canSplitPay)
-              Expanded(
-                child: OutlineButton(
-                  label: "Split Payment",
-                  isLoading: isPaying,
-                  onPressed: busy ? null : () => controller.placeSplitOrder(paymentController),
-                ),
+              LuxeButton(
+                label: 'Split Payment'.tr,
+                style: LuxeButtonStyle.ghost,
+                loading: isPaying,
+                onPressed: busy ? null : () => controller.placeSplitOrder(paymentController),
               ),
             if (controller.canPayManualBankTransfer)
-              Expanded(
-                child: OutlineButton(
-                  label: "Bank Transfer",
-                  icon: const Icon(Icons.account_balance_outlined),
-                  onPressed: busy ? null : controller.goToManualBankTransfer,
-                ),
+              LuxeButton(
+                label: 'Bank Transfer'.tr,
+                icon: Icons.account_balance_outlined,
+                style: LuxeButtonStyle.ghost,
+                onPressed: busy ? null : controller.goToManualBankTransfer,
               ),
           ],
         ),
@@ -631,22 +596,7 @@ class _MemberPriceBadge extends StatelessWidget {
   const _MemberPriceBadge();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs + 2, vertical: BaseSpacing.xxs / 2),
-      decoration: BoxDecoration(
-        color: AppColors.greenSuccess.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(BaseRadius.xs),
-      ),
-      child: const CustomText(
-        text: 'Member price',
-        color: AppColors.greenSuccess,
-        fontSize: AppFontSize.tiny,
-        fontWeight: FontWeight.w600,
-        fontFamily: AppTextStyles.monoFontFamily,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LuxeBadge('Member price'.tr, tone: LuxeTone.ok, icon: Icons.workspace_premium_rounded);
 }
 
 // ── Product type badge ────────────────────────────────────────────────────────
@@ -658,20 +608,7 @@ class _ProductTypeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDigital = type == 'digital';
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xxs + 2, vertical: BaseSpacing.xxs / 2),
-      decoration: BoxDecoration(
-        color: isDigital ? AppColors.primaryColor.withOpacity(0.1) : AppColors.darkGreen.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(BaseRadius.xs),
-      ),
-      child: CustomText(
-        text: isDigital ? 'Digital' : 'Physical',
-        color: isDigital ? AppColors.primaryColor : AppColors.darkGreen,
-        fontSize: AppFontSize.tiny,
-        fontWeight: FontWeight.w600,
-        fontFamily: AppTextStyles.monoFontFamily,
-      ),
-    );
+    return LuxeBadge((isDigital ? 'Digital' : 'Physical').tr, tone: isDigital ? LuxeTone.blue : LuxeTone.muted);
   }
 }
 
@@ -758,7 +695,7 @@ class _CheckoutShimmer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.md - 2),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.lightGrey2, width: 0.5),
+        border: Border.all(color: Get.theme.colorScheme.outlineVariant, width: 0.5),
         borderRadius: BorderRadius.circular(BaseRadius.md),
       ),
       child: Row(
@@ -775,7 +712,7 @@ class _CheckoutShimmer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Get.theme.scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(BaseRadius.md),
       ),
       child: Row(

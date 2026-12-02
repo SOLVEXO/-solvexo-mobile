@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/finance/tax_report_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_finance/controllers/seller_finance_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,11 +14,7 @@ class FinanceGenerateTaxReportSheet extends StatefulWidget {
   const FinanceGenerateTaxReportSheet({super.key, required this.controller});
 
   static void show(BuildContext context, SellerFinanceController controller) {
-    Get.bottomSheet(
-      FinanceGenerateTaxReportSheet(controller: controller),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(FinanceGenerateTaxReportSheet(controller: controller));
   }
 
   @override
@@ -56,76 +50,26 @@ class _FinanceGenerateTaxReportSheetState extends State<FinanceGenerateTaxReport
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36, height: 4,
-                      margin: const EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(text: 'Generate Tax Report', color: AppColors.black2, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
-                  const SizedBox(height: BaseSpacing.md),
-                  CustomTextField(label: 'Year', controller: _yearCtrl, isborder: true, keyboardType: TextInputType.number),
-                  const SizedBox(height: BaseSpacing.sm),
-                  CustomText(text: 'Period', color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8, runSpacing: 8,
-                    children: _periods.map((p) {
-                      final selected = _period == p;
-                      return GestureDetector(
-                        onTap: () => setState(() => _period = p),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                          decoration: BoxDecoration(
-                            color: selected ? AppColors.primaryColor : AppColors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: selected ? AppColors.primaryColor : AppColors.lightGrey11),
-                          ),
-                          child: CustomText(
-                            text: p == 'annual' ? 'Annual' : p.toUpperCase(),
-                            fontSize: AppFontSize.verySmall,
-                            fontWeight: FontWeight.w600,
-                            color: selected ? AppColors.white : AppColors.lightGrey5,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isGeneratingTaxReport.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(12)),
-                        child: widget.controller.isGeneratingTaxReport.value
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                            : CustomText(text: 'Generate', color: AppColors.white, fontSize: AppFontSize.small, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return SellerSheetFrame(
+      title: 'Generate Tax Report',
+      children: [
+        LuxeField(label: 'Year', controller: _yearCtrl, keyboardType: TextInputType.number),
+        const SizedBox(height: 14),
+        Text('Period', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final p in _periods) LuxeChip(label: p == 'annual' ? 'Annual' : p.toUpperCase(), selected: _period == p, onTap: () => setState(() => _period = p))],
         ),
-      ),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(
+              label: 'Generate',
+              height: 52,
+              loading: widget.controller.isGeneratingTaxReport.value,
+              onPressed: widget.controller.isGeneratingTaxReport.value ? null : _submit,
+            )),
+      ],
     );
   }
 }
@@ -138,9 +82,8 @@ void showTaxReportDetailDialog(BuildContext context, TaxReportModel report) {
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: CustomText(text: report.periodLabel, color: AppColors.black2, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(report.periodLabel, style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,15 +95,10 @@ void showTaxReportDetailDialog(BuildContext context, TaxReportModel report) {
           _ReportRow(label: 'Net Revenue', value: report.amountLabel(report.netRevenue)),
           _ReportRow(label: 'Estimated Tax', value: report.amountLabel(report.estimatedTax)),
           const SizedBox(height: 4),
-          CustomText(text: '${report.transactionCount} transactions', color: AppColors.lightGrey5, fontSize: AppFontSize.tiny),
+          Text('${report.transactionCount} transactions', style: TextStyle(fontSize: 12, color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: CustomText(text: 'Close', color: AppColors.primaryColor, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w700),
-        ),
-      ],
+      actions: [LuxeButton(label: 'Close', expand: false, height: 44, style: LuxeButtonStyle.ghost, onPressed: () => Navigator.pop(ctx))],
     ),
   );
 }
@@ -172,13 +110,15 @@ class _ReportRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CustomText(text: label, color: AppColors.lightGrey5, fontSize: AppFontSize.verySmall),
-          CustomText(text: value, color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w700, fontFamily: AppTextStyles.monoFontFamily),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant))),
+          const SizedBox(width: 8),
+          Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
         ],
       ),
     );

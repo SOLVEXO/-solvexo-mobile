@@ -21,7 +21,10 @@ class SellerRepository {
 
   // ─── GET /api/store/my-stores ─────────────────────────────────────────────
 
-  Future<List<StoreModel>> getMyStores() async {
+  /// The seller's stores. Returns null when the request FAILED (network,
+  /// 5xx, bad body) so callers can show an error; an empty list means the
+  /// API answered and the seller has no store.
+  Future<List<StoreModel>?> getMyStores() async {
     try {
       debugPrint('📤 getMyStores → ${ApiConstants.myStores}');
       final response = await _client.get(
@@ -34,13 +37,13 @@ class SellerRepository {
             .map((e) => StoreModel.fromJson(e as Map<String, dynamic>))
             .toList();
       }
-      return [];
+      return null;
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
-      return [];
+      return null;
     } catch (e) {
       debugPrint('❌ getMyStores error: $e');
-      return [];
+      return null;
     }
   }
 

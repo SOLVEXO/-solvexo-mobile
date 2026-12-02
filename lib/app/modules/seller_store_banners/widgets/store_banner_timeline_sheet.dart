@@ -1,10 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/data/models/activity_log/activity_log_model.dart';
 import 'package:book_store_app/app/modules/seller_activity_log/widgets/activity_log_tile.dart';
 import 'package:book_store_app/app/modules/seller_store_banners/controllers/seller_store_banners_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -34,8 +32,8 @@ class StoreBannerTimelineSheet extends StatelessWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
@@ -47,19 +45,14 @@ class StoreBannerTimelineSheet extends StatelessWidget {
                   child: Container(
                     width: 36,
                     height: 4,
-                    decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
+                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.md, BaseSpacing.lg, BaseSpacing.sm),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: CustomText(
-                      text: 'Banner Activity',
-                      color: AppColors.black2,
-                      fontSize: AppFontSize.small2,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    child: Text('Banner Activity', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.bold)),
                   ),
                 ),
                 Expanded(
@@ -67,17 +60,12 @@ class StoreBannerTimelineSheet extends StatelessWidget {
                     future: controller.loadTimeline(bannerId),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator(color: AppColors.primaryColor));
+                        return const Center(child: CircularProgressIndicator(color: Luxe.brand));
                       }
                       final logs = snapshot.data ?? const [];
                       if (logs.isEmpty) {
                         return Center(
-                          child: CustomText(
-                            text: 'No activity recorded for this banner yet.',
-                            color: AppColors.gray600,
-                            fontSize: AppFontSize.tiny,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          child: Text('No activity recorded for this banner yet.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                         );
                       }
                       return ListView.builder(

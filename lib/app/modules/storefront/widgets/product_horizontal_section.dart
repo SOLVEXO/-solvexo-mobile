@@ -1,11 +1,8 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/modules/home/widgets/horizontal_product_card.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,11 +13,13 @@ import 'package:get/get.dart';
 class ProductHorizontalSection extends StatelessWidget {
   final String title;
   final List<ProductModel> products;
+  final bool showSold;
 
   const ProductHorizontalSection({
     super.key,
     required this.title,
     required this.products,
+    this.showSold = false,
   });
 
   @override
@@ -32,31 +31,25 @@ class ProductHorizontalSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
-            child: CustomText(
-              text: title,
-              fontFamily: AppTextStyles.headingFontFamily,
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w700,
-              color: AppColors.black2,
-            ),
-          ),
-          SizedBox(height: BaseSpacing.sm),
+          if (title.isNotEmpty) LuxeSectionHeader(title, padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 10)),
           SizedBox(
-            height: 145,
+            // A horizontal list needs a bounded height, so it follows the text
+            // scale; Nastaliq (Urdu) lines are taller than Latin ones.
+            height: (145 + (Get.locale?.languageCode == 'ur' ? 44 : 0)) *
+                MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
               itemCount: products.length,
               itemBuilder: (_, i) {
                 final product = products[i];
                 return Padding(
-                  padding: EdgeInsets.only(right: BaseSpacing.sm),
+                  padding: const EdgeInsetsDirectional.only(end: 12),
                   child: SizedBox(
                     width: 280,
                     child: HorizontalProductCard(
                       prod: product,
+                      showSold: showSold,
                       onTap: () => Get.toNamed(
                         Routes.productDetailsView,
                         arguments: {'productId': product.id},

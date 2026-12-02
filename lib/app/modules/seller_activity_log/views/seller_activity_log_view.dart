@@ -1,16 +1,10 @@
-import 'package:book_store_app/app/components/app_search_field.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/data/models/activity_log/activity_log_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_activity_log/controllers/seller_activity_log_controller.dart';
 import 'package:book_store_app/app/modules/seller_activity_log/widgets/activity_log_tile.dart';
-import 'package:book_store_app/app/modules/seller_activity_log/widgets/seller_activity_log_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -23,39 +17,25 @@ class SellerActivityLogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppBarTwo(
-        title: 'Activity Log',
-        color: AppColors.black2,
+        title: 'Activity log',
         actions: [
-          Obx(
-            () => GestureDetector(
-              onTap: c.isExporting.value ? null : c.exportCsv,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: c.isExporting.value
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primaryColor,
-                        ),
-                      )
-                    : const SvgIcon(
-                        assetName: AppIcons.downloadIcon,
-                        color: AppColors.primaryColor,
-                      ),
-              ),
-            ),
-          ),
+          Obx(() => IconButton(
+                key: const Key('export_csv'),
+                tooltip: 'Export CSV',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: c.isExporting.value ? null : c.exportCsv,
+                icon: c.isExporting.value
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.file_download_outlined),
+              )),
         ],
       ),
       body: Obx(() {
         if (c.isLoading.value && c.logs.isEmpty && c.stats.value == null) {
-          return const SellerActivityLogShimmer();
+          return const ListSkeleton(rows: 5, rowHeight: 84);
         }
-        return CustomRefreshWrapper(
+        return RefreshIndicator(
           onRefresh: c.refreshData,
           child: CustomScrollView(
             controller: c.scrollController,
@@ -63,28 +43,17 @@ class SellerActivityLogView extends StatelessWidget {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppDimen.allPadding,
-                    AppDimen.allPadding,
-                    AppDimen.allPadding,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _StatsGrid(c: c),
-                      const SizedBox(height: 16),
-                      _LastLoginCard(c: c),
-                      const SizedBox(height: 16),
-                      _SearchField(c: c),
-                      const SizedBox(height: 10),
-                      _CategoryChips(c: c),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _Stats(c: c),
+                    const SizedBox(height: 12),
+                    _LastLogin(c: c),
+                    _Filters(c: c),
+                    const SizedBox(height: 12),
+                  ]),
                 ),
               ),
-              _LogsSliver(c: c),
+              _Logs(c: c),
             ],
           ),
         );
@@ -93,435 +62,168 @@ class SellerActivityLogView extends StatelessWidget {
   }
 }
 
-// ── Stats grid ───────────────────────────────────────────────────────────────
-
-class _StatsGrid extends StatelessWidget {
+class _Stats extends StatelessWidget {
   final SellerActivityLogController c;
-  const _StatsGrid({required this.c});
+  const _Stats({required this.c});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final s = c.stats.value;
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.history_rounded,
-                  iconColor: const Color(0xFF2563EB),
-                  iconBg: const Color(0xFFDBEAFE),
-                  label: 'Events (90d)',
-                  value: '${s?.totalEvents ?? 0}',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.bolt_rounded,
-                  iconColor: const Color(0xFFD97706),
-                  iconBg: const Color(0xFFFEF3C7),
-                  label: 'Actions Today',
-                  value: '${s?.staffActionsToday ?? 0}',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.people_alt_outlined,
-                  iconColor: const Color(0xFF16A34A),
-                  iconBg: const Color(0xFFDCFCE7),
-                  label: 'Active Staff Today',
-                  value: '${s?.activeStaffToday ?? 0}',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.shield_outlined,
-                  iconColor: const Color(0xFFDC2626),
-                  iconBg: const Color(0xFFFEE2E2),
-                  label: 'Security Alerts',
-                  value: '${s?.securityAlerts ?? 0}',
-                  highlight: (s?.securityAlerts ?? 0) > 0,
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
+      if (s == null) return const SizedBox.shrink();
+      Widget row(Widget a, Widget b) => IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]),
+          );
+      return Column(children: [
+        row(SellerStatCard(label: 'Events (90 days)', valueText: '${s.totalEvents}'),
+            SellerStatCard(label: 'Actions today', valueText: '${s.staffActionsToday}')),
+        const SizedBox(height: 10),
+        row(SellerStatCard(label: 'Active staff today', valueText: '${s.activeStaffToday}'),
+            SellerStatCard(label: 'Security alerts', valueText: '${s.securityAlerts}')),
+      ]);
     });
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String label;
-  final String value;
-  final bool highlight;
-
-  const _StatCard({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.label,
-    required this.value,
-    this.highlight = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: highlight ? const Color(0xFFFCA5A5) : AppColors.lightGrey11,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, size: 15, color: iconColor),
-          ),
-          const SizedBox(height: 14),
-          CustomText(
-            text: value,
-            fontSize: AppFontSize.medium,
-            fontWeight: FontWeight.w800,
-            color: AppColors.black2,
-          ),
-          const SizedBox(height: 3),
-          CustomText(
-            text: label,
-            fontSize: AppFontSize.tiny,
-            color: AppColors.lightGrey5,
-            fontWeight: FontWeight.w500,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Last login card ────────────────────────────────────────────────────────
-
-class _LastLoginCard extends StatelessWidget {
+class _LastLogin extends StatelessWidget {
   final SellerActivityLogController c;
-  const _LastLoginCard({required this.c});
+  const _LastLogin({required this.c});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Obx(() {
       final login = c.stats.value?.lastLogin;
       if (login == null || login.at == null) return const SizedBox.shrink();
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.lightGrey11),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const Icon(
-                Icons.login_rounded,
-                size: 15,
-                color: AppColors.primaryColor,
-              ),
-            ),
-            const SizedBox(width: 10),
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: LuxeSurface(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Icon(Icons.login_rounded, color: cs.primary),
+            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(
-                    text: 'Last login · ${login.actorName ?? 'Unknown'}',
-                    fontSize: AppFontSize.verySmall,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.black2,
-                  ),
-                  const SizedBox(height: 2),
-                  CustomText(
-                    text:
-                        '${DateFormat('MMM d, h:mm a').format(login.at!.toLocal())}${login.ip != null ? ' · ${login.ip}' : ''}',
-                    fontSize: AppFontSize.tiny,
-                    color: AppColors.lightGrey5,
-                  ),
-                ],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Last login · ${login.actorName ?? 'Unknown'}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                Text('${DateFormat('MMM d, h:mm a').format(login.at!.toLocal())}${login.ip != null ? ' · ${login.ip}' : ''}',
+                    style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              ]),
             ),
-          ],
+          ]),
         ),
       );
     });
   }
 }
 
-// ── Search + date range ───────────────────────────────────────────────────────
-
-class _SearchField extends StatelessWidget {
+class _Filters extends StatelessWidget {
   final SellerActivityLogController c;
-  const _SearchField({required this.c});
+  const _Filters({required this.c});
 
-  Future<void> _pickDateRange(BuildContext context) async {
+  Future<void> _pickRange(BuildContext context) async {
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now(),
-      initialDateRange: c.from.value != null && c.to.value != null
-          ? DateTimeRange(start: c.from.value!, end: c.to.value!)
-          : null,
+      initialDateRange: c.from.value != null && c.to.value != null ? DateTimeRange(start: c.from.value!, end: c.to.value!) : null,
     );
     if (picked != null) c.setDateRange(picked.start, picked.end);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Obx(
-                () => AppSearchField(
-                  controller: c.searchController,
-                  onChanged: c.onSearchChanged,
-                  staticHint: 'Search activity...',
-                  suffixIcon: c.searchQuery.value.isNotEmpty
-                      ? GestureDetector(
-                          onTap: () {
-                            c.searchController.clear();
-                            c.onSearchChanged('');
-                          },
-                          child: SvgIcon(
-                            assetName: AppIcons.cross,
-                            color: AppColors.textPrimary,
-                          ),
-                        )
-                      : null,
-                ),
-              ),
+    final cs = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: TextField(
+            key: const Key('activity_search'),
+            controller: c.searchController,
+            onChanged: c.onSearchChanged,
+            decoration: InputDecoration(
+              hintText: 'Search activity',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: Obx(() => c.searchQuery.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () {
+                        c.searchController.clear();
+                        c.onSearchChanged('');
+                      },
+                    )),
+              filled: true,
+              fillColor: cs.surfaceContainerHighest,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
             ),
-            const SizedBox(width: 10),
-            GestureDetector(
-              onTap: () => _pickDateRange(context),
-              child: Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: (c.from.value != null)
-                      ? AppColors.primaryColor
-                      : AppColors.white,
-                  borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                  border: Border.all(
-                    color: (c.from.value != null)
-                        ? AppColors.primaryColor
-                        : AppColors.lightGrey11,
-                  ),
-                ),
-                child: SvgIcon(
-                  assetName: AppIcons.calenderIcon,
-                  size: 30,
-                  color: (c.from.value != null)
-                      ? AppColors.white
-                      : AppColors.lightGrey5,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-        Obx(() {
-          if (c.from.value == null || c.to.value == null) {
-            return const SizedBox.shrink();
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: GestureDetector(
-              onTap: () => c.setDateRange(null, null),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomText(
-                      text:
-                          '${DateFormat('MMM d').format(c.from.value!)} — ${DateFormat('MMM d, y').format(c.to.value!)}',
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
-                    ),
-                    const SizedBox(width: 6),
-                    const SvgIcon(
-                      assetName: AppIcons.cross,
-                      size: 13,
-                      color: AppColors.primaryColor,
-                    ),
-                  ],
-                ),
-              ),
+        const SizedBox(width: 8),
+        Obx(() => IconButton.filledTonal(
+              key: const Key('date_range'),
+              tooltip: 'Filter by date',
+              constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+              onPressed: () => _pickRange(context),
+              isSelected: c.from.value != null,
+              icon: const Icon(Icons.calendar_month_outlined),
+            )),
+      ]),
+      Obx(() {
+        if (c.from.value == null || c.to.value == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              label: Text('${DateFormat('MMM d').format(c.from.value!)} – ${DateFormat('MMM d, y').format(c.to.value!)}'),
+              onDeleted: () => c.setDateRange(null, null),
             ),
-          );
-        }),
-      ],
-    );
+          ),
+        );
+      }),
+      const SizedBox(height: 10),
+      Obx(() => SellerFilterChipRow<String?>(
+            values: const [null, ...kActivityLogCategories],
+            selected: c.selectedCategory.value,
+            labelOf: (v) => v == null ? 'All' : activityLogCategoryLabel(v),
+            onSelected: c.setCategory,
+            padding: EdgeInsets.zero,
+          )),
+    ]);
   }
 }
 
-// ── Category chips ────────────────────────────────────────────────────────────
-
-class _CategoryChips extends StatelessWidget {
+class _Logs extends StatelessWidget {
   final SellerActivityLogController c;
-  const _CategoryChips({required this.c});
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(
-      () => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [null, ...kActivityLogCategories].map((category) {
-            final active = c.selectedCategory.value == category;
-            final label = category == null
-                ? 'All'
-                : activityLogCategoryLabel(category);
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () => c.setCategory(category),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.primaryColor : AppColors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: active
-                          ? AppColors.primaryColor
-                          : AppColors.lightGrey11,
-                    ),
-                    boxShadow: active
-                        ? [
-                            BoxShadow(
-                              color: AppColors.primaryColor.withOpacity(0.25),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : [],
-                  ),
-                  child: CustomText(
-                    text: label,
-                    fontSize: AppFontSize.verySmall,
-                    fontWeight: FontWeight.w600,
-                    color: active ? AppColors.white : AppColors.lightGrey5,
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Logs list ─────────────────────────────────────────────────────────────────
-
-class _LogsSliver extends StatelessWidget {
-  final SellerActivityLogController c;
-  const _LogsSliver({required this.c});
+  const _Logs({required this.c});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       if (c.isLoading.value) {
-        return SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            AppDimen.allPadding,
-            0,
-            AppDimen.allPadding,
-            AppDimen.allPadding,
-          ),
-          sliver: const SliverToBoxAdapter(child: ActivityLogListShimmer()),
+        return const SliverToBoxAdapter(child: SizedBox(height: 360, child: ListSkeleton(rows: 4, rowHeight: 84)));
+      }
+      if (c.loadFailed.value) {
+        return SliverToBoxAdapter(
+          child: SizedBox(height: 320, child: ErrorRetry(message: 'Could not load the activity log.', onRetry: c.loadLogs)),
         );
       }
       if (c.logs.isEmpty) {
         return SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 60),
-            child: Center(
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.history_toggle_off_rounded,
-                    size: 40,
-                    color: AppColors.lightGrey7,
-                  ),
-                  const SizedBox(height: 10),
-                  CustomText(
-                    text: c.hasActiveFilters
-                        ? 'No activity matches these filters.'
-                        : 'No activity recorded yet.',
-                    fontSize: AppFontSize.small2,
-                    color: AppColors.lightGrey5,
-                  ),
-                ],
-              ),
-            ),
+          child: EmptyMessage(
+            icon: Icons.history_toggle_off_rounded,
+            title: c.hasActiveFilters ? 'No activity matches these filters' : 'No activity recorded yet',
           ),
         );
       }
       return SliverPadding(
-        padding: const EdgeInsets.fromLTRB(
-          AppDimen.allPadding,
-          0,
-          AppDimen.allPadding,
-          AppDimen.allPadding,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         sliver: SliverList.builder(
           itemCount: c.logs.length + (c.hasMore ? 1 : 0),
           itemBuilder: (_, i) {
             if (i >= c.logs.length) {
-              return const ActivityLogListShimmer(itemCount: 2);
+              return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
             }
             return ActivityLogTile(log: c.logs[i]);
           },

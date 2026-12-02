@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/app/network/api_error.dart';
 
 import 'package:book_store_app/app/data/models/promotions/promotion_analytics_model.dart';
@@ -59,7 +60,7 @@ class PromotionsRepository {
 
   // ─── GET /api/promotions/:storeId ───────────────────────────────────────────
 
-  Future<List<PromotionRequestModel>> list(String storeId) async {
+  Future<List<PromotionRequestModel>> list(String storeId, {void Function(Object error)? onError}) async {
     try {
       final response = await _client.get(ApiConstants.promotionsList(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -68,10 +69,14 @@ class PromotionsRepository {
       }
       return const [];
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      // 403 = the plan has no promotions: the screen shows the locked card.
+      final lock = PlanLockedException.from(e);
+      if (lock == null) DioExceptionHandler.handleDioException(e);
+      onError?.call(lock ?? e);
       return const [];
     } catch (e) {
       debugPrint('❌ promotions list error: $e');
+      onError?.call(e);
       return const [];
     }
   }

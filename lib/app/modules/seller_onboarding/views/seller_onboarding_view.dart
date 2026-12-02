@@ -1,4 +1,3 @@
-import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/controllers/seller_onboarding_controller.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/widgets/onboarding_bottom_bar.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/widgets/onboarding_step_bar.dart';
@@ -6,9 +5,7 @@ import 'package:book_store_app/app/modules/seller_onboarding/widgets/step2_store
 import 'package:book_store_app/app/modules/seller_onboarding/widgets/step3_seller_type_grid.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/widgets/step4_what_you_sell_grid.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/widgets/step5_go_live.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_images.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,16 +19,28 @@ class SellerOnboardingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
         children: [
-          _TopHeader(context: context, controller: controller),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Set up your store',
+                  style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
+            ),
+          ),
           OnboardingStepBar(controller: controller),
-          const Divider(height: 1, color: AppColors.lightGrey2),
           Expanded(
             child: Obx(() {
               return AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
+                // Top-aligned: short steps must not float in the middle of the screen.
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, if (current != null) current],
+                ),
                 transitionBuilder: (child, anim) => FadeTransition(
                   opacity: anim,
                   child: SlideTransition(
@@ -50,7 +59,7 @@ class SellerOnboardingView extends StatelessWidget {
             }),
           ),
         ],
-      ),
+      )),
       bottomNavigationBar: OnboardingBottomBar(controller: controller),
     );
   }
@@ -79,55 +88,3 @@ class SellerOnboardingView extends StatelessWidget {
 }
 
 // ── Top header (logo + sign-in link) ─────────────────────────────────────────
-
-class _TopHeader extends StatelessWidget {
-  final BuildContext context;
-  final SellerOnboardingController controller;
-
-  const _TopHeader({required this.context, required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.white,
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 8,
-        left: AppDimen.allPadding,
-        right: AppDimen.allPadding,
-        // bottom: 10,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CommonImageView(imagePath: AppImages.fullLogo, width: 150),
-          // SvgIcon(assetName: AppImages.fullLogo, size: 100),
-
-          // Row(
-          //   children: [
-          //     const CustomText(
-          //       text: 'Edu',
-          //       fontFamily: AppTextStyles.headingFontFamily,
-          //       fontSize: AppFontSize.medium,
-          //       fontWeight: FontWeight.bold,
-          //       color: AppColors.primaryColor,
-          //     ),
-          //     const CustomText(
-          //       text: 'Deen',
-          //       fontFamily: AppTextStyles.headingFontFamily,
-          //       fontSize: AppFontSize.medium,
-          //       fontWeight: FontWeight.bold,
-          //       color: AppColors.accentColor,
-          //     ),
-          //   ],
-          // ),
-          // const Spacer(),
-          // const CustomText(
-          //   text: 'Set up your store',
-          //   fontSize: AppFontSize.tiny,
-          //   color: AppColors.grey,
-          // ),
-        ],
-      ),
-    );
-  }
-}

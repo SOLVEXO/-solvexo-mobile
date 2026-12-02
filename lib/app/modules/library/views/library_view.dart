@@ -1,60 +1,57 @@
 import 'package:book_store_app/app/bottom_bar/controllers/bottom_navbar_controller.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
-import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/modules/library/controllers/library_controller.dart';
 import 'package:book_store_app/app/modules/library/models/library_models.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/core/theme/base_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/core/widgets/base_error_view.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 /// Library tab (docs §5.9): Files | Courses, each with loading skeleton,
 /// error + Retry, empty and signed-out states.
-class LibraryView extends StatelessWidget {
+class LibraryView extends StatefulWidget {
   const LibraryView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = Get.isRegistered<LibraryController>()
-        ? Get.find<LibraryController>()
-        : Get.put(LibraryController());
-    final theme = Theme.of(context);
+  State<LibraryView> createState() => _LibraryViewState();
+}
 
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text('Library'.tr, style: theme.textTheme.headlineMedium),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  BaseSpacing.md, 0, BaseSpacing.md, BaseSpacing.xs),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                ),
-                child: TabBar(
-                  tabs: [
-                    Tab(text: 'Files'.tr),
-                    Tab(text: 'Courses'.tr),
-                  ],
-                ),
+class _LibraryViewState extends State<LibraryView> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.isRegistered<LibraryController>() ? Get.find<LibraryController>() : Get.put(LibraryController());
+    final cs = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Library'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                  const SizedBox(height: 14),
+                  LuxeSegmented(items: ['Files'.tr, 'Courses'.tr], index: _tab, onChanged: (i) => setState(() => _tab = i)),
+                ],
               ),
             ),
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            _FilesTab(c: c),
-            _CoursesTab(c: c),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: KeyedSubtree(key: ValueKey(_tab), child: _tab == 0 ? _FilesTab(c: c) : _CoursesTab(c: c)),
+              ),
+            ),
           ],
         ),
       ),
@@ -104,7 +101,7 @@ class _ListSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(BaseSpacing.md),
       itemCount: 6,
       separatorBuilder: (_, __) => const SizedBox(height: BaseSpacing.sm),
-      itemBuilder: (_, __) => Card(
+      itemBuilder: (_, __) => LuxeSurface(
         child: Padding(
           padding: const EdgeInsets.all(BaseSpacing.sm),
           child: Row(
@@ -129,18 +126,11 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
-Widget _thumb(BuildContext context, String? url, IconData fallback) {
-  final scheme = Theme.of(context).colorScheme;
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(BaseRadius.sm),
-    child: Container(
-      width: 56,
-      height: 72,
-      color: scheme.surfaceContainerHighest,
-      child: (url == null || url.isEmpty)
-          ? Icon(fallback, color: scheme.onSurfaceVariant)
-          : CommonImageView(url: url, width: 56, height: 72, fit: BoxFit.contain),
-    ),
+Widget _thumb(BuildContext context, String? url, IconData fallback, {String title = ''}) {
+  return SizedBox(
+    width: 58,
+    height: 76,
+    child: LuxeProductCover(title: title, imageUrl: url, style: 'book', radius: 12),
   );
 }
 
@@ -172,19 +162,14 @@ class _FilesTab extends StatelessWidget {
         onRefresh: c.loadFiles,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
-              BaseSpacing.md, AppNavBar.contentBottomInset),
+          padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
+              BaseSpacing.md, AppNavBar.bottomInset(context)),
           children: [
             Row(
               children: [
-                FilterChip(
-                  label: Text('Last 30 days'.tr),
-                  selected: c.recentOnly.value,
-                  onSelected: (v) => c.recentOnly.value = v,
-                ),
+                LuxeChip(label: 'Last 30 days'.tr, selected: c.recentOnly.value, onTap: () => c.recentOnly.value = !c.recentOnly.value),
                 const Spacer(),
-                Text('${files.length}',
-                    style: Theme.of(context).textTheme.labelMedium),
+                LuxeBadge('${files.length}', tone: LuxeTone.muted),
               ],
             ),
             const SizedBox(height: BaseSpacing.sm),
@@ -220,80 +205,74 @@ class _FileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final date = DateFormat('d MMM yyyy').format(file.purchasedAt);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        onTap: () => Get.toNamed(Routes.productDetailsView,
-            arguments: {'productId': file.productId}),
+    final cs = Theme.of(context).colorScheme;
+    final date = AppFormat.date('d MMM yyyy', file.purchasedAt);
+    return LuxeSurface(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Get.toNamed(Routes.productDetailsView, arguments: {'productId': file.productId}),
         child: Padding(
-          padding: const EdgeInsets.all(BaseSpacing.sm),
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              _thumb(context, file.image, Icons.description_outlined),
-              const SizedBox(width: BaseSpacing.sm),
+              _thumb(context, file.image, Icons.description_outlined, title: file.name),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(file.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        if ((file.storeName ?? '').isNotEmpty)
-                          file.storeName!,
-                        date,
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    Text('#${file.orderNumber}',
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    const SizedBox(height: 3),
+                    Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),
-              const SizedBox(width: BaseSpacing.xs),
+              const SizedBox(width: 8),
               if (file.canDownload)
                 Obx(() {
                   final busy = c.downloads.isBusy(file.key);
                   final zipping = c.zipBusy.value == file.key;
                   return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    FilledButton.tonalIcon(
-                      onPressed: busy ? null : () => c.download(file),
-                      icon: busy
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.download_rounded, size: 18),
-                      label: Text(busy ? 'Preparing…'.tr : 'Download'.tr),
+                    // 44 px gold download button; the behaviour is unchanged.
+                    Semantics(
+                      button: true,
+                      label: busy ? 'Preparing…'.tr : 'Download'.tr,
+                      child: GestureDetector(
+                        onTap: busy ? null : () => c.download(file),
+                        behavior: HitTestBehavior.opaque,
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(15), boxShadow: Luxe.shadowGold),
+                              child: busy
+                                  ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.onGold)))
+                                  : const Icon(Icons.download_rounded, color: Luxe.onGold),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     // Several files -> one ZIP (B8).
                     if (file.fileCount > 1)
                       TextButton(
                         key: Key('downloadAll_${file.key}'),
-                        style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                        style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
                         onPressed: zipping ? null : () => c.downloadAll(file),
-                        child: Text(zipping ? 'Preparing…'.tr : '${'Download all'.tr} (${file.fileCount})'),
+                        child: Text(zipping ? 'Preparing…'.tr : '${'Download all'.tr} (${file.fileCount})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                   ]);
                 })
               else if (file.unavailable == 'expired')
-                Chip(label: Text('Download period ended'.tr))
+                LuxeBadge('Download period ended'.tr, tone: LuxeTone.bad)
               else if (!file.available)
-                Chip(label: Text('No longer available'.tr))
+                LuxeBadge('No longer available'.tr, tone: LuxeTone.muted)
               else
-                Chip(
-                  label: Text('Awaiting payment'.tr),
-                  backgroundColor: BaseColors.gold.withValues(alpha: 0.18),
-                ),
+                LuxeBadge('Awaiting payment'.tr, tone: LuxeTone.warn),
             ],
           ),
         ),
@@ -349,8 +328,8 @@ class _CoursesTab extends StatelessWidget {
         onRefresh: c.loadCourses,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
-              BaseSpacing.md, AppNavBar.contentBottomInset),
+          padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm,
+              BaseSpacing.md, AppNavBar.bottomInset(context)),
           children: [
             if (resume != null) ...[
               _ResumeCard(course: resume),
@@ -381,50 +360,33 @@ class _ResumeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        gradient: BaseColors.heroGradient,
-        borderRadius: BorderRadius.circular(BaseRadius.xl),
-      ),
-      padding: const EdgeInsets.all(BaseSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Continue learning'.tr,
-              style: theme.textTheme.labelMedium
-                  ?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
-          const SizedBox(height: 6),
-          Text(course.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
-          if (course.progress != null) ...[
-            const SizedBox(height: BaseSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(BaseRadius.pill),
-              child: LinearProgressIndicator(
-                value: course.progress! / 100,
-                color: BaseColors.gold,
-                backgroundColor: Colors.white.withValues(alpha: 0.25),
+    return LuxeRise(
+      child: LuxeHeroCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('CONTINUE LEARNING'.tr, style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Luxe.goldLight)),
+                  const SizedBox(height: 6),
+                  Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white)),
+                  const SizedBox(height: 14),
+                  if (course.slug != null)
+                    LuxeButton(label: 'Continue learning'.tr, icon: Icons.play_arrow_rounded, expand: false, height: 46, onPressed: () => _openCourse(course)),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text('${course.progress!.round()}% ${'complete'.tr}',
-                style: theme.textTheme.labelSmall?.copyWith(color: Colors.white)),
+            if (course.progress != null) ...[
+              const SizedBox(width: 12),
+              // Real progress only; the ring is on a dark card so it is drawn white-labelled.
+              Theme(
+                data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(onSurface: Colors.white, outlineVariant: Colors.white24)),
+                child: LuxeProgressRing(percent: course.progress!, size: 64, stroke: 6),
+              ),
+            ],
           ],
-          const SizedBox(height: BaseSpacing.sm),
-          if (course.slug != null)
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: BaseColors.ink,
-              ),
-              onPressed: () => _openCourse(course),
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text('Continue learning'.tr),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -436,56 +398,37 @@ class _CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        onTap: course.slug == null || course.accessExpired
-            ? null
-            : () => _openCourse(course),
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: course.slug == null || course.accessExpired ? null : () => _openCourse(course),
         child: Padding(
-          padding: const EdgeInsets.all(BaseSpacing.sm),
+          padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              _thumb(context, course.image, Icons.play_lesson_outlined),
-              const SizedBox(width: BaseSpacing.sm),
+              _thumb(context, course.image, Icons.play_lesson_outlined, title: course.title),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(course.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall),
-                    if (course.accessExpired) ...[
-                      const SizedBox(height: BaseSpacing.xs),
-                      Text('Access ended'.tr,
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: theme.colorScheme.error)),
-                    ] else if (course.progress != null) ...[
-                      const SizedBox(height: BaseSpacing.xs),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(BaseRadius.pill),
-                        child: LinearProgressIndicator(value: course.progress! / 100),
-                      ),
-                      const SizedBox(height: 4),
-                      Text('${course.progress!.round()}% ${'complete'.tr}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                    ],
+                    Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    const SizedBox(height: 6),
+                    if (course.accessExpired)
+                      LuxeBadge('Access ended'.tr, tone: LuxeTone.bad)
+                    else if (course.progress != null)
+                      Text('${course.progress!.round()}% ${'complete'.tr}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ],
                 ),
               ),
-              const SizedBox(width: BaseSpacing.xs),
-              Icon(
-                course.accessExpired
-                    ? Icons.lock_clock_outlined
-                    : course.started
-                    ? Icons.play_circle_fill_rounded
-                    : Icons.play_circle_outline_rounded,
-                size: 32,
-                color: theme.colorScheme.primary,
-              ),
+              const SizedBox(width: 8),
+              if (course.accessExpired)
+                Icon(Icons.lock_clock_outlined, size: 30, color: cs.onSurfaceVariant)
+              else if (course.progress != null)
+                LuxeProgressRing(percent: course.progress!, size: 52)
+              else
+                Icon(course.started ? Icons.play_circle_fill_rounded : Icons.play_circle_outline_rounded, size: 34, color: Luxe.goldDeep),
             ],
           ),
         ),

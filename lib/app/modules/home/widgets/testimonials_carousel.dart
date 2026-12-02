@@ -1,7 +1,7 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/store/testimonial_model.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
@@ -47,7 +47,7 @@ class _TestimonialCard extends StatelessWidget {
       width: 260,
       padding: EdgeInsets.all(BaseSpacing.sm + 2),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: Get.theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(BaseRadius.lg),
         boxShadow: BaseShadows.forLevel(BaseElevation.level1),
       ),
@@ -60,7 +60,7 @@ class _TestimonialCard extends StatelessWidget {
               (i) => Icon(
                 i < testimonial.rating ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: 14,
-                color: AppColors.primaryColor,
+                color: Luxe.goldDeep,
               ),
             ),
           ),
@@ -68,7 +68,7 @@ class _TestimonialCard extends StatelessWidget {
           Expanded(
             child: CustomText(
               text: testimonial.text,
-              color: AppColors.black2,
+              color: Get.theme.colorScheme.onSurface,
               fontSize: AppFontSize.tiny,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
@@ -83,7 +83,7 @@ class _TestimonialCard extends StatelessWidget {
                   text: testimonial.storeName != null
                       ? '${testimonial.name} · ${testimonial.storeName}'
                       : testimonial.name,
-                  color: AppColors.gray600,
+                  color: Get.theme.colorScheme.onSurfaceVariant,
                   fontSize: AppFontSize.tiny,
                   fontWeight: FontWeight.w600,
                   maxLines: 1,
@@ -95,7 +95,7 @@ class _TestimonialCard extends StatelessWidget {
                 const Icon(
                   Icons.verified_rounded,
                   size: 13,
-                  color: AppColors.secondryColor,
+                  color: Color(0xFF2E9B6B),
                 ),
               ],
             ],

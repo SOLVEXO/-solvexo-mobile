@@ -1,53 +1,33 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/settings/controllers/settings_controller.dart';
 import 'package:book_store_app/app/modules/settings/widgets/settings_tile_widget.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+/// A labelled group of settings rows on one raised surface.
 class SettingsSectionWidget extends StatelessWidget {
   final SettingsSection section;
   const SettingsSectionWidget({super.key, required this.section});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: CustomText(
-            text: section.header,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w700,
-            color: AppColors.grey,
-            letterSpacing: 0.8,
-          ),
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Text(section.header.tr.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 1.5, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withOpacity(0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
+        LuxeSurface(
+          child: Column(
+            children: [
+              for (var i = 0; i < section.tiles.length; i++) ...[
+                SettingsTileWidget(tile: section.tiles[i]),
+                if (i < section.tiles.length - 1) Divider(height: 1, indent: 62, color: cs.outlineVariant),
+              ],
             ],
-          ),
-          child: ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: section.tiles.length,
-            separatorBuilder: (_, __) => const Divider(
-              height: 1,
-              indent: 54,
-              color: AppColors.lightGrey2,
-            ),
-            itemBuilder: (_, i) => SettingsTileWidget(tile: section.tiles[i]),
           ),
         ),
       ]),

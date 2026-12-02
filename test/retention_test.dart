@@ -45,9 +45,12 @@ void main() {
 
   testWidgets('referrals enabled shows code, reward and apply box', (t) async {
     await t.pumpWidget(_app(ReferralsView(repo: _FakeRepo(referral: {..._live, 'enabled': true, 'code': 'ABC123', 'shareUrl': 'https://x/r/ABC123'}))));
-    await t.pumpAndSettle();
+    // The gold button's sheen animation never settles: pump a fixed time.
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('referralCode')), findsOneWidget);
     expect(find.textContaining('10% off'), findsOneWidget);
+    await t.ensureVisible(find.text('Apply'));
     await t.tap(find.text('Apply'));
     await t.pump();
     expect(find.text('Enter a code.'), findsOneWidget);

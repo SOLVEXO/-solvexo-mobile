@@ -10,12 +10,13 @@ import 'package:book_store_app/app/modules/search/controllers/search_controller.
 import 'package:book_store_app/app/modules/stores/widgets/store_card.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -56,14 +57,15 @@ class SearchView extends StatelessWidget {
     double w = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
       body: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimen.allPadding),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // A little air under the status bar (edge-to-edge on Android).
+              const SizedBox(height: 8),
               Obx(
                 () => AppSearchField(
                   controller: c.textController,
@@ -75,7 +77,7 @@ class SearchView extends StatelessWidget {
                   suffixIcon: c.searchText.isNotEmpty
                       ? SvgIcon(
                           assetName: AppIcons.cross,
-                          color: AppColors.black,
+                          color: Get.theme.colorScheme.onSurface,
                           onTap: c.clearSearch,
                         )
                       : null,
@@ -113,7 +115,7 @@ class SearchView extends StatelessWidget {
                               ? "No Stores Found"
                               : "No Products Found",
                           textAlign: TextAlign.center,
-                          color: AppColors.black,
+                          color: Get.theme.colorScheme.onSurface,
                           fontSize: AppFontSize.small2,
                           fontWeight: FontWeight.w600,
                         ),
@@ -121,7 +123,7 @@ class SearchView extends StatelessWidget {
                           text:
                               "Try different keywords or check our recommendations",
                           textAlign: TextAlign.center,
-                          color: AppColors.gray600,
+                          color: Get.theme.colorScheme.onSurfaceVariant,
                           fontSize: AppFontSize.tiny,
                         ),
                       ],
@@ -163,16 +165,12 @@ class SearchView extends StatelessWidget {
                       key: const Key('trendingSearches'),
                       padding: EdgeInsets.only(top: BaseSpacing.sm),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Trending searches'.tr, style: Theme.of(context).textTheme.titleSmall),
-                        const SizedBox(height: 6),
-                        Wrap(spacing: 8, runSpacing: 4, children: [
+                        Text('TRENDING'.tr,
+                            style: const TextStyle(fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
                           for (final q in c.popularSearches)
-                            ActionChip(
-                              avatar: const Icon(Icons.trending_up_rounded, size: 16),
-                              label: Text(q),
-                              materialTapTargetSize: MaterialTapTargetSize.padded,
-                              onPressed: () => c.searchTerm(q),
-                            ),
+                            LuxeChip(label: q, selected: false, icon: Icons.trending_up_rounded, onTap: () => c.searchTerm(q)),
                         ]),
                       ]),
                     )
@@ -197,9 +195,9 @@ class SearchView extends StatelessWidget {
                       ? c.storeResults.length
                       : c.resultsCount;
                   final label = c.searchTab.value == 1 ? 'Stores' : 'Products';
-                  return _sectionHeader("$label ($count)");
+                  return _sectionHeader("${label.tr} ($count)");
                 } else if (c.searchText.value.isEmpty &&
-                    c.lastSeenProducts.isNotEmpty) {
+                    _seenWithImages.isNotEmpty) {
                   return _sectionHeader("Recently Viewed");
                 } else if (c.showSuggestions.value && !c.hasResults) {
                   return _sectionHeader("Recommended Products");
@@ -212,7 +210,7 @@ class SearchView extends StatelessWidget {
               // Main Content Area
               Obx(() {
                 if (c.showResults.value) {
-                  return Expanded(child: _resultsBody());
+                  return Expanded(child: _resultsBody(context));
                 } else if (c.searchText.value.isEmpty) {
                   return _lastSeenList(w);
                 } else if (c.showSuggestions.value) {
@@ -228,11 +226,11 @@ class SearchView extends StatelessWidget {
   }
 
   /// Results body — branches on the Products/Stores tab.
-  Widget _resultsBody() {
+  Widget _resultsBody(BuildContext context) {
     return Obx(() {
       if (c.searchTab.value == 1) {
         return ListView.builder(
-          padding: EdgeInsets.only(bottom: AppNavBar.contentBottomInset),
+          padding: EdgeInsets.only(bottom: AppNavBar.bottomInset(context)),
           itemCount: c.storeResults.length,
           itemBuilder: (_, i) => Padding(
             padding: EdgeInsets.only(bottom: BaseSpacing.sm),
@@ -249,7 +247,7 @@ class SearchView extends StatelessWidget {
               ),
             )
           : ListView.builder(
-              padding: EdgeInsets.only(bottom: AppNavBar.contentBottomInset),
+              padding: EdgeInsets.only(bottom: AppNavBar.bottomInset(context)),
               itemCount: c.filteredProducts.length,
               itemBuilder: (_, i) {
                 final prod = c.filteredProducts[i];
@@ -274,44 +272,13 @@ class SearchView extends StatelessWidget {
   /// Products / Stores segmented toggle shown above the results list.
   Widget _searchTypeTabs() {
     return Padding(
-      padding: EdgeInsets.only(bottom: BaseSpacing.sm),
-      child: Row(
-        children: [
-          _typeTab(label: 'Products', index: 0),
-          SizedBox(width: BaseSpacing.md),
-          _typeTab(label: 'Stores', index: 1),
-        ],
-      ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Obx(() => LuxeSegmented(
+            items: ['Products'.tr, 'Stores'.tr],
+            index: c.searchTab.value,
+            onChanged: c.switchSearchTab,
+          )),
     );
-  }
-
-  Widget _typeTab({required String label, required int index}) {
-    return Obx(() {
-      final selected = c.searchTab.value == index;
-      return GestureDetector(
-        onTap: () => c.switchSearchTab(index),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            vertical: BaseSpacing.xxs,
-            horizontal: BaseSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                width: 2,
-                color: selected ? AppColors.primaryColor : AppColors.background,
-              ),
-            ),
-          ),
-          child: CustomText(
-            text: label,
-            color: selected ? AppColors.primaryColor : AppColors.gray600,
-            fontSize: AppFontSize.extraSmall,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          ),
-        ),
-      );
-    });
   }
 
   /// Recent searches header
@@ -319,14 +286,10 @@ class SearchView extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        CustomText(
-          text: "Recent Searches",
-          color: AppColors.black,
-          fontSize: AppFontSize.small2,
-          fontWeight: FontWeight.bold,
-        ),
+        Text('Recent Searches'.tr,
+            style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface)),
         if (c.recentSearches.isNotEmpty)
-          GhostButton(label: 'Clear All', onPressed: c.clearRecentSearches),
+          TextButton(style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep), onPressed: c.clearRecentSearches, child: Text('Clear All'.tr)),
       ],
     );
   }
@@ -339,7 +302,7 @@ class SearchView extends StatelessWidget {
         child: Center(
           child: CustomText(
             text: "No recent searches",
-            color: AppColors.gray600,
+            color: Get.theme.colorScheme.onSurfaceVariant,
             fontSize: AppFontSize.extraSmall,
           ),
         ),
@@ -358,12 +321,12 @@ class SearchView extends StatelessWidget {
             padding: EdgeInsets.only(bottom: BaseSpacing.lg - 5),
             child: Row(
               children: [
-                Icon(Icons.access_time, size: 20, color: AppColors.gray600),
+                Icon(Icons.access_time, size: 20, color: Get.theme.colorScheme.onSurfaceVariant),
                 SizedBox(width: BaseSpacing.xs + 2),
                 Expanded(
                   child: CustomText(
                     text: item,
-                    color: AppColors.black,
+                    color: Get.theme.colorScheme.onSurface,
                     fontSize: AppFontSize.extraSmall,
                   ),
                 ),
@@ -381,7 +344,7 @@ class SearchView extends StatelessWidget {
                       child: Icon(
                         Icons.close,
                         size: 22,
-                        color: AppColors.greyDefault,
+                        color: Get.theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -398,8 +361,10 @@ class SearchView extends StatelessWidget {
   Widget _seeMoreButton() {
     return Obx(
       () => c.recentSearches.length > 4
-          ? OutlineButton(
-              label: c.showAll.value ? "See less" : "See more",
+          ? LuxeButton(
+              label: (c.showAll.value ? 'See less' : 'See more').tr,
+              style: LuxeButtonStyle.ghost,
+              height: 46,
               onPressed: () => c.toggleSeeMore(),
             )
           : const SizedBox(),
@@ -408,45 +373,44 @@ class SearchView extends StatelessWidget {
 
   /// Section header
   Widget _sectionHeader(String text) {
-    return CustomText(
-      text: text,
-      color: AppColors.black,
-      fontSize: AppFontSize.small2,
-      fontWeight: FontWeight.bold,
-    );
+    return Text(text.tr,
+        style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface));
   }
 
   /// Last seen/recently viewed list — hidden entirely until there is real
   /// history (no placeholder thumbnails).
-  Widget _lastSeenList(double w) {
-    if (c.lastSeenProducts.isEmpty) return const SizedBox();
+  /// Recently viewed products that have a real image: items without one are
+  /// hidden instead of showing a grey placeholder.
+  List<ProductModel> get _seenWithImages => c.lastSeenProducts.where((p) => p.images.isNotEmpty).toList();
 
-    // Real backend products
+  Widget _lastSeenList(double w) {
+    final seen = _seenWithImages;
+    if (seen.isEmpty) return const SizedBox();
+    final size = (w / 5).clamp(64.0, 96.0);
     return SizedBox(
-      height: 80,
+      height: size,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: c.lastSeenProducts.length,
-        separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
+        itemCount: seen.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, index) {
-          final product = c.lastSeenProducts[index];
+          final product = seen[index];
           return Semantics(
             button: true,
             label: product.name,
             child: GestureDetector(
-              // Was a no-op (only a commented-out navigation line) —
-              // tapping a recently-viewed thumbnail did nothing at all.
               onTap: () => productController.openProductDetails(product),
               child: Container(
-                width: w / 5,
+                width: size,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(BaseRadius.md),
-                  color: AppColors.shimmerHighlight,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: Luxe.shadowSoft(false),
                 ),
                 child: CommonImageView(
-                  url: product.images.isNotEmpty ? product.images.first : null,
+                  url: product.images.first,
                   fit: BoxFit.cover,
-                  radius: BorderRadius.circular(BaseRadius.md),
+                  radius: BorderRadius.circular(18),
                 ),
               ),
             ),
@@ -461,16 +425,16 @@ class SearchView extends StatelessWidget {
     return Container(
       margin: EdgeInsets.only(top: BaseSpacing.xs),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.md),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level2),
+        color: Get.theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: Luxe.shadowSoft(false),
       ),
       child: ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: c.suggestions.length,
         separatorBuilder: (_, __) =>
-            const Divider(height: 1, color: AppColors.background, thickness: 1),
+            Divider(height: 1, color: Get.theme.scaffoldBackgroundColor, thickness: 1),
         itemBuilder: (_, i) {
           final item = c.suggestions[i];
           return InkWell(
@@ -490,7 +454,7 @@ class SearchView extends StatelessWidget {
                       children: [
                         CustomText(
                           text: item.name,
-                          color: AppColors.black,
+                          color: Get.theme.colorScheme.onSurface,
                           fontSize: AppFontSize.extraSmall,
                           fontWeight: FontWeight.w500,
                         ),
@@ -498,7 +462,7 @@ class SearchView extends StatelessWidget {
                           SizedBox(height: BaseSpacing.xxs / 2),
                           CustomText(
                             text: item.category!.name,
-                            color: AppColors.gray600,
+                            color: Get.theme.colorScheme.onSurfaceVariant,
                             fontSize: AppFontSize.tiny,
                           ),
                         ],
@@ -508,7 +472,7 @@ class SearchView extends StatelessWidget {
                   Icon(
                     Icons.north_west,
                     size: 20,
-                    color: AppColors.greySwatch400,
+                    color: Get.theme.colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),

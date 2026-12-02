@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
@@ -45,7 +47,7 @@ class RecentOrder extends StatelessWidget {
             ),
           ],
         ),
-        CustomText(text: order.createdAt.toString(), color: AppColors.greyDefault),
+        CustomText(text: order.createdAt.toString(), color: Get.theme.colorScheme.onSurfaceVariant),
 
         Row(
           children: [
@@ -60,7 +62,7 @@ class RecentOrder extends StatelessWidget {
                 subtitle: CustomText(
                   text: "${orderItem.quantity} item",
                   fontSize: AppFontSize.small2,
-                  color: AppColors.gray600,
+                  color: Get.theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -71,12 +73,12 @@ class RecentOrder extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            CustomText(text: "Total Transaction", color: AppColors.greyDefault),
+            CustomText(text: "Total Transaction", color: Get.theme.colorScheme.onSurfaceVariant),
             CustomText(
               text: "\$${orderItem.price}",
-              fontSize: 18,
+              fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryColor,
+              color: Luxe.goldDeep,
             ),
           ],
         ),

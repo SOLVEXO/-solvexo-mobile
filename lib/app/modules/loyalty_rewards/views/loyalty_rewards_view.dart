@@ -37,7 +37,7 @@ class LoyaltyRewardsView extends StatelessWidget {
                 children: [
                   Container(width: 4, height: 16, decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(4))),
                   SizedBox(width: BaseSpacing.xs),
-                  CustomText(text: 'Redeem Your Points', color: AppColors.black2, fontSize: AppFontSize.extraSmall, fontWeight: FontWeight.w700),
+                  CustomText(text: 'Redeem Your Points', color: AppColors.black2, fontSize: AppFontSize.extraSmall, fontWeight: FontWeight.w600),
                 ],
               ),
               SizedBox(height: BaseSpacing.sm),

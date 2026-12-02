@@ -1,14 +1,12 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/analytics/customer_analytics_model.dart';
 import 'package:book_store_app/app/modules/seller_analytics/controllers/seller_analytics_controller.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -37,26 +35,16 @@ class CustomersTab extends StatelessWidget {
             SizedBox(height: BaseSpacing.md),
             _SectionCard(
               title: 'Average Lifetime Value',
-              child: CustomText(
-                text: CurrencyFormatter.amount(
+              child: Text(CurrencyFormatter.amount(
                   data.averageLifetimeValue,
                   controller.currency,
-                ),
-                color: AppColors.primaryColor,
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-              ),
+                ), style: TextStyle(color: Luxe.brand, fontSize: 26, fontWeight: FontWeight.w800)),
             ),
             SizedBox(height: BaseSpacing.md),
             _SectionCard(
               title: 'Top Customers by Lifetime Value',
               child: data.topCustomersByLtv.isEmpty
-                  ? CustomText(
-                      text: 'No customers yet',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                    )
+                  ? Text('No customers yet', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600))
                   : Column(
                       children: data.topCustomersByLtv
                           .map(
@@ -82,19 +70,8 @@ class CustomersTab extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              CustomText(
-                                text: g.state,
-                                color: AppColors.black2,
-                                fontSize: AppFontSize.tiny,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              CustomText(
-                                text:
-                                    '${g.orders} orders · ${CurrencyFormatter.amount(g.revenue, controller.currency, decimals: 0)}',
-                                color: AppColors.gray600,
-                                fontSize: AppFontSize.tiny,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              Text(g.state, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
+                              Text('${g.orders} orders · ${CurrencyFormatter.amount(g.revenue, controller.currency, decimals: 0)}', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                             ],
                           ),
                         ),
@@ -125,29 +102,16 @@ class _NewVsReturningCard extends StatelessWidget {
         .fold<int>(0, (a, b) => a > b ? a : b)
         .toDouble();
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
+    return LuxeSurface(padding: const EdgeInsets.all(16), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CustomText(
-                text: 'New vs Returning',
-                color: AppColors.black2,
-                fontSize: AppFontSize.extraSmall,
-                fontWeight: FontWeight.w700,
-              ),
+              Text('New vs Returning', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w700)),
               const Spacer(),
-              _Dot(color: AppColors.primaryColor, label: 'New'),
+              _Dot(color: Luxe.brand, label: 'New'),
               SizedBox(width: BaseSpacing.sm),
-              _Dot(color: AppColors.lightGrey, label: 'Returning'),
+              _Dot(color: Theme.of(context).colorScheme.outlineVariant, label: 'Returning'),
             ],
           ),
           SizedBox(height: BaseSpacing.md),
@@ -155,12 +119,7 @@ class _NewVsReturningCard extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(vertical: BaseSpacing.xl),
               child: Center(
-                child: CustomText(
-                  text: 'No customer activity in this period',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
+                child: Text('No customer activity in this period', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             )
           else
@@ -173,7 +132,7 @@ class _NewVsReturningCard extends StatelessWidget {
                     show: true,
                     drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) =>
-                        FlLine(color: AppColors.lightGrey2, strokeWidth: 1),
+                        FlLine(color: Theme.of(context).colorScheme.outlineVariant, strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
                   titlesData: const FlTitlesData(
@@ -197,13 +156,13 @@ class _NewVsReturningCard extends StatelessWidget {
                       barRods: [
                         BarChartRodData(
                           toY: e.value.newCustomers.toDouble(),
-                          color: AppColors.primaryColor,
+                          color: Luxe.brand,
                           width: 8,
                           borderRadius: BorderRadius.circular(3),
                         ),
                         BarChartRodData(
                           toY: e.value.returningCustomers.toDouble(),
-                          color: AppColors.lightGrey,
+                          color: Theme.of(context).colorScheme.outlineVariant,
                           width: 8,
                           borderRadius: BorderRadius.circular(3),
                         ),
@@ -235,12 +194,7 @@ class _Dot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         SizedBox(width: BaseSpacing.xxs),
-        CustomText(
-          text: label,
-          color: AppColors.gray600,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w600,
-        ),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -253,23 +207,10 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
+    return LuxeSurface(padding: const EdgeInsets.all(16), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: title,
-            color: AppColors.black2,
-            fontSize: AppFontSize.extraSmall,
-            fontWeight: FontWeight.w700,
-          ),
+          Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w700)),
           SizedBox(height: BaseSpacing.sm),
           child,
         ],
@@ -296,47 +237,27 @@ class _CustomerRow extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppColors.primaryColor.withOpacity(0.1),
+              color: Luxe.brand.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: CustomText(
-              text: initials,
-              color: AppColors.primaryColor,
-              fontSize: AppFontSize.tiny,
-              fontWeight: FontWeight.bold,
-            ),
+            child: Text(initials, style: TextStyle(color: Luxe.brand, fontSize: 12, fontWeight: FontWeight.bold)),
           ),
           SizedBox(width: BaseSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: customer.name,
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-                CustomText(
-                  text: '${customer.totalOrders} orders',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
+                Text(customer.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('${customer.totalOrders} orders', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
-          CustomText(
-            text: CurrencyFormatter.amount(
+          Text(CurrencyFormatter.amount(
               customer.lifetimeValue,
               currency,
               decimals: 0,
-            ),
-            color: AppColors.black2,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w800,
-          ),
+            ), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w800)),
         ],
       ),
     );

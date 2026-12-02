@@ -5,7 +5,7 @@ import 'package:book_store_app/app/modules/profile/controllers/profile_controlle
 import 'package:book_store_app/app/modules/profile/widgets/profile_hero.dart';
 import 'package:book_store_app/app/modules/profile/widgets/profile_stats_strip.dart';
 import 'package:book_store_app/app/modules/settings/widgets/settings_section_widget.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/base/base_view.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
@@ -28,8 +28,9 @@ class ProfileView extends BaseView<ProfileController> {
     return Get.find<ProfileController>();
   }
 
+  // Theme background (ivory in light mode).
   @override
-  Color? get backgroundColor => AppColors.background;
+  Color? get backgroundColor => null;
 
   // `BaseView`'s default `SafeArea` reserves bottom padding matching the
   // floating bottom-nav bar's full height, leaving an empty painted strip
@@ -48,38 +49,23 @@ class ProfileView extends BaseView<ProfileController> {
         return CustomRefreshWrapper(
           onRefresh: controller.refreshProfile,
           child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             child: Column(
               children: [
+                const SizedBox(height: 8),
                 ProfileHero(controller: controller),
-                Transform.translate(
-                  offset: const Offset(0, -24),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(BaseRadius.xxl),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(height: BaseSpacing.xl),
-                        if (controller.isLoggedIn) ...[
-                          ProfileStatsStrip(controller: controller),
-                          SizedBox(height: BaseSpacing.xl + BaseSpacing.xxs),
-                        ],
-                        ...controller.sections.map(
-                          (s) => Padding(
-                            padding: EdgeInsets.only(
-                              bottom: BaseSpacing.xl + BaseSpacing.xxs,
-                            ),
-                            child: SettingsSectionWidget(section: s),
-                          ),
-                        ),
-                        SizedBox(height: AppNavBar.contentBottomInset),
-                      ],
-                    ),
+                const SizedBox(height: 16),
+                if (controller.isLoggedIn) ...[
+                  ProfileStatsStrip(controller: controller),
+                  const SizedBox(height: 24),
+                ],
+                ...controller.sections.map(
+                  (s) => Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: SettingsSectionWidget(section: s),
                   ),
                 ),
+                SizedBox(height: AppNavBar.bottomInset(context)),
               ],
             ),
           ),
@@ -101,7 +87,7 @@ class _LoadingBody extends StatelessWidget {
         children: [
           Container(
             height: topPad + 200,
-            decoration: const BoxDecoration(gradient: AppColors.appbarGradient),
+            decoration: const BoxDecoration(gradient: Luxe.heroGradient),
           ),
           Padding(
             padding: const EdgeInsets.all(AppDimen.allPadding),

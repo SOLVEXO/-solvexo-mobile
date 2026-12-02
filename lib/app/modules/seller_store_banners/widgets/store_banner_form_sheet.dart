@@ -1,15 +1,13 @@
 import 'dart:io';
-
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/store_banner/store_banner_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_store_banners/controllers/seller_store_banners_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -33,11 +31,7 @@ class StoreBannerFormSheet extends StatefulWidget {
   const StoreBannerFormSheet({super.key, required this.controller, this.existing});
 
   static void show(BuildContext context, SellerStoreBannersController controller, {StoreBannerModel? existing}) {
-    Get.bottomSheet(
-      StoreBannerFormSheet(controller: controller, existing: existing),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(StoreBannerFormSheet(controller: controller, existing: existing));
   }
 
   @override
@@ -61,6 +55,9 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
   DateTime? _endAt;
 
   File? _mainFile;
+
+  /// Inline validation message (same rules as the toasts it replaces).
+  String? _error;
   File? _mobileFile;
 
   bool get _isEdit => widget.existing != null;
@@ -100,15 +97,13 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
       ToastUtil.showToast(isProduct ? 'You have no live products to link to yet.' : 'You have no active collections yet.');
       return;
     }
-    final picked = await Get.bottomSheet<({String id, String name})>(
-      SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          for (final i in items)
-            ListTile(minTileHeight: 48, title: Text(i.name, maxLines: 2), onTap: () => Get.back(result: i)),
-        ]),
+    final picked = await showSellerSheet<({String id, String name})>(
+      SellerSheetFrame(
+        title: isProduct ? 'Link to a product' : 'Link to a collection',
+        children: [
+          for (final i in items) SellerSectionRow(icon: isProduct ? Icons.inventory_2_outlined : Icons.collections_bookmark_outlined, title: i.name, onTap: () => Get.back(result: i)),
+        ],
       ),
-      backgroundColor: Get.theme.colorScheme.surface,
-      isScrollControlled: true,
     );
     if (picked != null) {
       setState(() {
@@ -146,20 +141,20 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
 
   Future<void> _submit() async {
     if (!_isEdit && _mainFile == null) {
-      ToastUtil.showToast('Choose a banner image');
+      setState(() => _error = 'Choose a banner image');
       return;
     }
 
     if (_linkType != 'none' && _linkTargetId == null) {
-      ToastUtil.showToast('Choose the ${_linkType == 'product' ? 'product' : 'collection'} to link to, or pick "No link".');
+      setState(() => _error = 'Choose the ${_linkType == 'product' ? 'product' : 'collection'} to link to, or pick "None".');
       return;
     }
     // A new slide is active or scheduled, and both take a slot.
     if (!_isEdit && widget.controller.slotsFull) {
-      ToastUtil.showToast('A store can show at most ${SellerStoreBannersController.maxSlides} banner slides at once. '
-          'Pause or delete one first.');
+      setState(() => _error = 'A store can show at most ${SellerStoreBannersController.maxSlides} banner slides at once. Pause or delete one first.');
       return;
     }
+    setState(() => _error = null);
     final ctaLabel = _ctaLabelCtrl.text.trim();
     // '' clears a link on update; on create no target = no link.
     final linkTarget = _linkType == 'none' ? '' : _linkTargetId!;
@@ -198,165 +193,107 @@ class _StoreBannerFormSheetState extends State<StoreBannerFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(
-                    text: _isEdit ? 'Edit Banner' : 'Create Banner',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  SizedBox(height: BaseSpacing.md),
-                  if (_isEdit) ...[
-                    CustomText(
-                      text: 'The image can\'t be changed after creation — delete and recreate this banner for a new image.',
-                      color: AppColors.gray600,
-                      fontSize: AppFontSize.tiny,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    SizedBox(height: BaseSpacing.sm),
-                    Row(
-                      children: [
-                        _ImagePreview(url: widget.existing!.imageUrl, label: 'Main'),
-                        if (widget.existing!.mobileImageUrl != null && widget.existing!.mobileImageUrl!.isNotEmpty) ...[
-                          SizedBox(width: BaseSpacing.sm),
-                          _ImagePreview(url: widget.existing!.mobileImageUrl, label: 'Mobile'),
-                        ],
-                      ],
-                    ),
-                  ] else ...[
-                    Row(
-                      children: [
-                        _ImagePickerSlot(
-                          label: 'Main Image',
-                          file: _mainFile,
-                          onTap: () => AppImagePicker.show(
-                            title: 'Banner Image',
-                            canRemove: _mainFile != null,
-                            onPicked: (file) => setState(() => _mainFile = file),
-                            onRemove: () => setState(() => _mainFile = null),
-                          ),
-                        ),
-                        SizedBox(width: BaseSpacing.sm),
-                        _ImagePickerSlot(
-                          label: 'Mobile (optional)',
-                          file: _mobileFile,
-                          onTap: () => AppImagePicker.show(
-                            title: 'Mobile Banner Image',
-                            canRemove: _mobileFile != null,
-                            onPicked: (file) => setState(() => _mobileFile = file),
-                            onRemove: () => setState(() => _mobileFile = null),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  SizedBox(height: BaseSpacing.sm),
-                  _LabeledDropdown(
-                    label: 'Type',
-                    value: _type,
-                    items: kBannerTypes,
-                    onChanged: (v) => setState(() => _type = v),
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(label: 'CTA Label (optional)', hintText: 'e.g. Shop Now', controller: _ctaLabelCtrl, isborder: true),
-                  SizedBox(height: BaseSpacing.sm),
-                  _LabeledDropdown(
-                    label: 'Links to',
-                    value: _linkType,
-                    items: kBannerLinkTypes,
-                    onChanged: (v) => setState(() {
-                      _linkType = v;
-                      _linkTargetId = null;
-                      _linkTargetName = null;
-                    }),
-                  ),
-                  if (_legacyLink != null && _linkType == 'none') ...[
-                    SizedBox(height: BaseSpacing.xs),
-                    Text('Old link ($_legacyLink) is no longer allowed. Saving removes it unless you choose a product or collection.',
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.error)),
-                  ],
-                  if (_linkType != 'none') ...[
-                    SizedBox(height: BaseSpacing.sm),
-                    OutlinedButton.icon(
-                      key: const Key('pickLinkTarget'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      onPressed: _pickTarget,
-                      icon: Icon(_linkType == 'product' ? Icons.inventory_2_outlined : Icons.collections_bookmark_outlined),
-                      label: Text(_linkTargetName ?? 'Choose a ${_linkType == 'product' ? 'live product' : 'collection'}',
-                          overflow: TextOverflow.ellipsis),
-                    ),
-                  ],
-                  SizedBox(height: BaseSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CustomTextField(
-                          label: 'Order (optional)',
-                          controller: _orderCtrl,
-                          isborder: true,
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                      SizedBox(width: BaseSpacing.sm),
-                      Expanded(
-                        child: CustomTextField(
-                          label: 'Priority (optional)',
-                          controller: _priorityCtrl,
-                          isborder: true,
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(child: _DatePickerField(label: 'Starts', value: _startAt, onTap: () => _pickDate(isStart: true), onClear: () => setState(() => _startAt = null))),
-                      SizedBox(width: BaseSpacing.sm),
-                      Expanded(child: _DatePickerField(label: 'Ends', value: _endAt, onTap: () => _pickDate(isStart: false), onClear: () => setState(() => _endAt = null))),
-                    ],
-                  ),
-                  SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isSaving.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(BaseRadius.md)),
-                        child: widget.controller.isSaving.value
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                            : CustomText(text: _isEdit ? 'Save Changes' : 'Create Banner', color: AppColors.white, fontSize: AppFontSize.small, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ],
+    const gap = SizedBox(height: 14);
+    final cs = Theme.of(context).colorScheme;
+    return SellerSheetFrame(
+      title: _isEdit ? 'Edit Banner' : 'Create Banner',
+      subtitle: _isEdit ? "The image can't be changed after creation — delete and recreate this banner for a new image." : null,
+      children: [
+        if (_isEdit)
+          Row(children: [
+            _ImagePreview(url: widget.existing!.imageUrl, label: 'Main'),
+            if (widget.existing!.mobileImageUrl != null && widget.existing!.mobileImageUrl!.isNotEmpty) ...[
+              const SizedBox(width: 12),
+              _ImagePreview(url: widget.existing!.mobileImageUrl, label: 'Mobile'),
+            ],
+          ])
+        else
+          Row(children: [
+            _ImagePickerSlot(
+              label: 'Main Image',
+              file: _mainFile,
+              onTap: () => AppImagePicker.show(
+                title: 'Banner Image',
+                maxSide: 2560,
+                canRemove: _mainFile != null,
+                onPicked: (file) => setState(() {
+                  _mainFile = file;
+                  _error = null;
+                }),
+                onRemove: () => setState(() => _mainFile = null),
               ),
             ),
-          ),
+            const SizedBox(width: 12),
+            _ImagePickerSlot(
+              label: 'Mobile (optional)',
+              file: _mobileFile,
+              onTap: () => AppImagePicker.show(
+                title: 'Mobile Banner Image',
+                maxSide: 2560,
+                canRemove: _mobileFile != null,
+                onPicked: (file) => setState(() => _mobileFile = file),
+                onRemove: () => setState(() => _mobileFile = null),
+              ),
+            ),
+          ]),
+        gap,
+        SellerFormSection(
+          title: 'Type',
+          child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in kBannerTypes) LuxeChip(label: t[0].toUpperCase() + t.substring(1), selected: _type == t, onTap: () => setState(() => _type = t))]),
         ),
-      ),
+        gap,
+        LuxeField(label: 'CTA Label (optional, e.g. Shop Now)', controller: _ctaLabelCtrl),
+        gap,
+        SellerFormSection(
+          title: 'Links to',
+          hint: 'Only your own live product or collection.',
+          child: Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final t in kBannerLinkTypes)
+              LuxeChip(
+                label: t == 'none' ? 'None' : t[0].toUpperCase() + t.substring(1),
+                selected: _linkType == t,
+                onTap: () => setState(() {
+                  _linkType = t;
+                  _linkTargetId = null;
+                  _linkTargetName = null;
+                }),
+              ),
+          ]),
+        ),
+        if (_legacyLink != null && _linkType == 'none') ...[
+          const SizedBox(height: 8),
+          Text('Old link ($_legacyLink) is no longer allowed. Saving removes it unless you choose a product or collection.', style: TextStyle(fontSize: 12, color: cs.error)),
+        ],
+        if (_linkType != 'none') ...[
+          const SizedBox(height: 10),
+          SellerPickerField(
+            key: const Key('pickLinkTarget'),
+            text: _linkTargetName ?? '',
+            placeholder: 'Choose a ${_linkType == 'product' ? 'live product' : 'collection'}',
+            onTap: _pickTarget,
+          ),
+        ],
+        gap,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: LuxeField(label: 'Order', controller: _orderCtrl, keyboardType: TextInputType.number)),
+          const SizedBox(width: 10),
+          Expanded(child: LuxeField(label: 'Priority', controller: _priorityCtrl, keyboardType: TextInputType.number)),
+        ]),
+        gap,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _DatePickerField(label: 'Starts', value: _startAt, onTap: () => _pickDate(isStart: true), onClear: () => setState(() => _startAt = null))),
+          const SizedBox(width: 10),
+          Expanded(child: _DatePickerField(label: 'Ends', value: _endAt, onTap: () => _pickDate(isStart: false), onClear: () => setState(() => _endAt = null))),
+        ]),
+        if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: SellerNoteCard(tone: LuxeTone.bad, icon: Icons.error_outline_rounded, text: _error!)),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(
+              label: _isEdit ? 'Save Changes' : 'Create Banner',
+              height: 52,
+              loading: widget.controller.isSaving.value,
+              onPressed: widget.controller.isSaving.value ? null : _submit,
+            )),
+      ],
     );
   }
 }
@@ -371,30 +308,29 @@ class _ImagePickerSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-            SizedBox(height: BaseSpacing.xxs),
-            Container(
-              height: 84,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.lightGrey2),
-                borderRadius: BorderRadius.circular(BaseRadius.md),
-                color: AppColors.background,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+              const SizedBox(height: 6),
+              Container(
+                height: 90,
+                width: double.infinity,
+                decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: Luxe.gold.withValues(alpha: .6))),
+                child: file != null
+                    ? ClipRRect(borderRadius: BorderRadius.circular(15), child: CommonImageView(file: file, fit: BoxFit.cover, height: 90, width: double.infinity))
+                    : const Icon(Icons.add_photo_alternate_outlined, color: Luxe.goldDeep, size: 28),
               ),
-              child: file != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(BaseRadius.md),
-                      child: CommonImageView(file: file, fit: BoxFit.cover, height: 84, width: double.infinity),
-                    )
-                  : Icon(Icons.add_photo_alternate_outlined, color: AppColors.gray600, size: 26),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -408,64 +344,16 @@ class _ImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-          SizedBox(height: BaseSpacing.xxs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(BaseRadius.md),
-            child: CommonImageView(url: url, fit: BoxFit.cover, height: 84, width: double.infinity),
-          ),
+          Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+          const SizedBox(height: 6),
+          ClipRRect(borderRadius: BorderRadius.circular(16), child: CommonImageView(url: url, fit: BoxFit.cover, height: 90, width: double.infinity)),
         ],
       ),
-    );
-  }
-}
-
-// ── Dropdown ─────────────────────────────────────────────────────────────────
-
-class _LabeledDropdown extends StatelessWidget {
-  final String label;
-  final String value;
-  final List<String> items;
-  final ValueChanged<String> onChanged;
-  const _LabeledDropdown({required this.label, required this.value, required this.items, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-        SizedBox(height: BaseSpacing.xxs),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm),
-          decoration: BoxDecoration(border: Border.all(color: AppColors.lightGrey2), borderRadius: BorderRadius.circular(BaseRadius.md)),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              icon: Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.gray600),
-              onChanged: (v) {
-                if (v != null) onChanged(v);
-              },
-              items: items
-                  .map((i) => DropdownMenuItem(
-                        value: i,
-                        child: CustomText(
-                          text: i[0].toUpperCase() + i.substring(1),
-                          fontSize: AppFontSize.verySmall,
-                          color: AppColors.black2,
-                        ),
-                      ))
-                  .toList(),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -481,32 +369,17 @@ class _DatePickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(text: label, color: AppColors.gray600, fontSize: AppFontSize.tiny, fontWeight: FontWeight.w600),
-        SizedBox(height: BaseSpacing.xxs),
-        PressableScale(
-          onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: BaseSpacing.sm, vertical: BaseSpacing.sm),
-            decoration: BoxDecoration(border: Border.all(color: AppColors.lightGrey2), borderRadius: BorderRadius.circular(BaseRadius.md)),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CustomText(
-                    text: value != null ? DateFormat('MMM d, y').format(value!) : '—',
-                    color: value != null ? AppColors.black2 : AppColors.lightGrey7,
-                    fontSize: AppFontSize.tiny,
-                  ),
-                ),
-                if (value != null)
-                  GestureDetector(onTap: onClear, child: Icon(Icons.close_rounded, size: 15, color: AppColors.gray600)),
-              ],
-            ),
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(child: SellerPickerField(text: value != null ? DateFormat('MMM d, y').format(value!) : '', placeholder: '—', onTap: onTap)),
+          if (value != null)
+            Semantics(button: true, label: 'Clear $label', child: GestureDetector(onTap: onClear, behavior: HitTestBehavior.opaque, child: SizedBox(width: 44, height: 48, child: Icon(Icons.close_rounded, size: 18, color: cs.onSurfaceVariant)))),
+        ]),
       ],
     );
   }

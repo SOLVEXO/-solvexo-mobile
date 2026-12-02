@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TextFormField;
 // ignore_for_file: avoid_print
 // End-to-end pass for the guest-mode onboarding flow (Phases 2-6): fresh
 // install -> onboarding carousel -> guest browse/cart -> protected action
@@ -18,7 +19,6 @@
 
 import 'package:book_store_app/app/bottom_bar/controllers/bottom_navbar_controller.dart';
 import 'package:book_store_app/app/components/wishlist_heart_button.dart';
-import 'package:book_store_app/app/modules/auth/controller/auth_controller.dart';
 import 'package:book_store_app/app/modules/cart/controllers/cart_controller.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/app/modules/home/widgets/icon_badge.dart';
@@ -175,9 +175,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await pumpUntil(tester, () => Get.currentRoute == Routes.authTabView);
 
-    final authController = Get.find<AuthController>();
-    authController.loginEmailController.text = _buyerEmail;
-    authController.loginPasswordController.text = _buyerPassword;
+    await tester.enterText(find.byType(TextFormField).at(0), _buyerEmail);
+    await tester.enterText(find.byType(TextFormField).at(1), _buyerPassword);
     await tester.pump();
     await tester.tap(find.widgetWithText(PrimaryButton, 'Log in'));
 
@@ -233,9 +232,8 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await pumpUntil(tester, () => Get.currentRoute == Routes.authTabView);
 
-    final authController2 = Get.find<AuthController>();
-    authController2.loginEmailController.text = _sellerEmail;
-    authController2.loginPasswordController.text = _sellerPassword;
+    await tester.enterText(find.byType(TextFormField).at(0), _sellerEmail);
+    await tester.enterText(find.byType(TextFormField).at(1), _sellerPassword);
     await tester.pump();
     await tester.tap(find.widgetWithText(PrimaryButton, 'Log in'));
 

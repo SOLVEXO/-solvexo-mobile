@@ -31,6 +31,11 @@ class AuthController extends BaseController {
        _uploadRepository = uploadRepository ?? UploadRepository(),
        _socialAuth = socialAuthService ?? SocialAuthService();
 
+  /// The one AuthController: created once and kept for the whole app session
+  /// (registered at startup; this accessor registers it if a test or an early
+  /// caller gets there first). Nothing else calls `Get.put(AuthController())`.
+  static AuthController get to => Get.isRegistered<AuthController>() ? Get.find<AuthController>() : Get.put(AuthController(), permanent: true);
+
   final AuthRepository _authRepository;
   final UploadRepository _uploadRepository;
   final SocialAuthService _socialAuth;
@@ -42,23 +47,6 @@ class AuthController extends BaseController {
   final RxString activeSocialProvider = ''.obs;
   final RxBool isPasswordVisible = false.obs;
   final RxBool isConfirmPasswordVisible = false.obs;
-  // Text Controllers for Login
-  final TextEditingController loginEmailController = TextEditingController();
-  final TextEditingController loginPasswordController = TextEditingController();
-  // Text Controllers for Register
-  final TextEditingController registerEmailController = TextEditingController();
-  final TextEditingController registerFirstNameController =
-      TextEditingController();
-  final TextEditingController registerLastNameController =
-      TextEditingController();
-  final TextEditingController registerPhoneController = TextEditingController();
-  final TextEditingController registerAddressController =
-      TextEditingController();
-  final TextEditingController registerPasswordController =
-      TextEditingController();
-  final TextEditingController registerConfirmPasswordController =
-      TextEditingController();
-
   // Profile photo picked at signup time — the upload endpoint requires a
   // bearer token the user doesn't have yet at this point (registration is
   // OTP-gated), so this is only uploaded once OTP verification hands back
@@ -66,28 +54,26 @@ class AuthController extends BaseController {
   final Rx<File?> registerProfileImage = Rx<File?>(null);
   final RxBool isPickingRegisterImage = false.obs;
 
-  // Form Keys
-  final GlobalKey<FormState> loginFormKey = GlobalKey<FormState>();
-  final GlobalKey<FormState> registerFormKey = GlobalKey<FormState>();
+  /// The login form is in "Seller login" mode (intent role = seller).
+  final RxBool sellerIntent = false.obs;
+
+  /// A buyer-role login was refused. Shown as a gentle pointer to the Seller
+  /// login. The API never says whether an email belongs to a seller (that
+  /// would let anyone probe accounts), so the hint is not email-specific.
+  final RxBool sellerLoginHint = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     checkAuthStatus();
+    AppPreferences.getIntentRole().then((r) => sellerIntent.value = r == 'seller');
   }
 
-  @override
-  void onClose() {
-    loginEmailController.dispose();
-    loginPasswordController.dispose();
-    registerEmailController.dispose();
-    registerFirstNameController.dispose();
-    registerLastNameController.dispose();
-    registerPhoneController.dispose();
-    registerAddressController.dispose();
-    registerPasswordController.dispose();
-    registerConfirmPasswordController.dispose();
-    super.onClose();
+  /// Switch this login to the Seller login (same form, role = seller).
+  Future<void> useSellerLogin() async {
+    await AppPreferences.saveIntentRole('seller');
+    sellerIntent.value = true;
+    sellerLoginHint.value = false;
   }
 
   /// Check if user is already logged in
@@ -148,12 +134,12 @@ class AuthController extends BaseController {
   String? validateNewPassword(String? value) => PasswordRules.validateNew(value);
 
   /// Validate confirm password
-  String? validateConfirmPassword(String? value) {
+  String? validateConfirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
       return 'Please confirm your password';
     }
 
-    if (value != registerPasswordController.text) {
+    if (value != password) {
       return 'Passwords do not match';
     }
 
@@ -261,28 +247,28 @@ class AuthController extends BaseController {
   }
 
   /// Register new user
-  Future<void> register() async {
-    if (!registerFormKey.currentState!.validate()) {
-      return;
-    }
-
+  /// The signup form validates itself, then passes its values in.
+  Future<void> register({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    String phone = '',
+    String address = '',
+  }) async {
     isLoading.value = true;
 
     try {
       // Combine first and last name
       final fullName =
-          '${registerFirstNameController.text.trim()} ${registerLastNameController.text.trim()}';
+          '${firstName.trim()} ${lastName.trim()}';
       final role = await AppPreferences.getIntentRole();
       final success = await _authRepository.register(
         name: fullName,
-        email: registerEmailController.text.trim().toLowerCase(),
-        password: registerPasswordController.text,
-        phone: registerPhoneController.text.trim().isNotEmpty
-            ? registerPhoneController.text.trim()
-            : null,
-        address: registerAddressController.text.trim().isNotEmpty
-            ? registerAddressController.text.trim()
-            : null,
+        email: email.trim().toLowerCase(),
+        password: password,
+        phone: phone.trim().isNotEmpty ? phone.trim() : null,
+        address: address.trim().isNotEmpty ? address.trim() : null,
         role: role ?? "user",
       );
       if (success) {
@@ -291,7 +277,7 @@ class AuthController extends BaseController {
         Get.toNamed(
           Routes.otpView,
           arguments: {
-            'email': registerEmailController.text.trim(),
+            'email': email.trim(),
             'type': 'verify_email',
           },
         );
@@ -305,21 +291,20 @@ class AuthController extends BaseController {
   }
 
   /// Login user
-  Future<void> login() async {
-    if (!loginFormKey.currentState!.validate()) {
-      return;
-    }
-
+  /// The login form validates itself, then passes its values in.
+  Future<void> login({required String email, required String password}) async {
     isLoading.value = true;
 
     try {
       final role = await AppPreferences.getIntentRole();
       final authResponse = await _authRepository.login(
-        email: loginEmailController.text.trim().toLowerCase(),
-        password: loginPasswordController.text,
+        email: email.trim().toLowerCase(),
+        password: password,
         role: role ?? "user",
       );
       debugPrint("auth response: $authResponse");
+      sellerIntent.value = role == 'seller';
+      sellerLoginHint.value = authResponse == null && role != 'seller';
 
       if (authResponse != null) {
         currentUser.value = authResponse.user;
@@ -346,33 +331,38 @@ class AuthController extends BaseController {
     }
   }
 
+  /// Clears the signed-in user and makes the next login form open in Buyer
+  /// mode. Shared by buyer and seller sign-out.
+  Future<void> resetToBuyerAfterSignOut() async {
+    currentUser.value = null;
+    sellerIntent.value = false;
+    sellerLoginHint.value = false;
+    await AppPreferences.saveIntentRole('user');
+  }
+
   /// Logout user
   Future<void> logout() async {
-    // Clear user data
-    currentUser.value = null;
+    // Clear user data. The next login form opens in Buyer mode (a seller
+    // chooses the Seller login again on purpose).
+    await resetToBuyerAfterSignOut();
 
     await _authRepository.logout();
+    // Home / Account read the permanent ProfileController: clear it so the
+    // previous buyer's name (and personal rails) never show to a guest.
+    ProfileController.onSessionChanged(null);
     // Logout returns to guest-mode Home, not a login wall.
     Get.offAllNamed(Routes.mainHome);
     ToastUtil.showToast('Logged out successfully');
   }
 
-  /// Clear login form
+  /// Reset what the controller keeps for the login form (the text fields
+  /// belong to the screen and go with it).
   void clearLoginForm() {
-    loginEmailController.clear();
-    loginPasswordController.clear();
     isPasswordVisible.value = false;
   }
 
-  /// Clear register form
+  /// Reset what the controller keeps for the register form.
   void clearRegisterForm() {
-    registerEmailController.clear();
-    registerFirstNameController.clear();
-    registerLastNameController.clear();
-    registerPhoneController.clear();
-    registerAddressController.clear();
-    registerPasswordController.clear();
-    registerConfirmPasswordController.clear();
     registerProfileImage.value = null;
     isPasswordVisible.value = false;
     isConfirmPasswordVisible.value = false;

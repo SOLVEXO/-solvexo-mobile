@@ -77,7 +77,7 @@ class BaseTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: border),
         ),
       ),
@@ -160,7 +160,7 @@ class BaseTheme {
             (textTheme.labelSmall ?? const TextStyle()).copyWith(
               color: states.contains(WidgetState.selected) ? onSurface : muted,
               fontWeight: states.contains(WidgetState.selected)
-                  ? FontWeight.w700
+                  ? FontWeight.w600
                   : FontWeight.w500,
             )),
       ),
@@ -187,25 +187,45 @@ class BaseTheme {
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: BaseColors.primary,
+        color: Color(0xFFD4A017),
         linearMinHeight: 6,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(BaseRadius.xl)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BaseRadius.xl)),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: TextStyle(fontFamily: BaseTypography.displayFamily, fontSize: 17, fontWeight: FontWeight.w600, color: onSurface),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: muted),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        headerBackgroundColor: BaseColors.primary,
+        headerForegroundColor: Colors.white,
+        todayBorder: const BorderSide(color: Color(0xFFD4A017)),
+        dayShape: WidgetStateProperty.all(const CircleBorder()),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        dialHandColor: const Color(0xFFD4A017),
+        hourMinuteShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: onSurface,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: surface),
+        backgroundColor: const Color(0xFF0B1020),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
+        actionTextColor: const Color(0xFFD4A017),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BaseRadius.md)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     );
   }

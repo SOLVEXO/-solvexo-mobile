@@ -1,5 +1,5 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/config/resources/app_images.dart';
 import 'package:flutter/material.dart';
 
@@ -162,11 +162,11 @@ class _CustomRefreshWrapperState extends State<CustomRefreshWrapper>
                       startAngle: 0,
                       endAngle: 6.28,
                       colors: const [
-                        AppColors.primaryColor,
-                        AppColors.primaryColorLight,
-                        AppColors.accentColor,
-                        AppColors.primaryColorLight,
-                        AppColors.primaryColor,
+                        Luxe.goldDeep,
+                        Luxe.goldLight,
+                        Luxe.gold,
+                        Luxe.goldLight,
+                        Luxe.goldDeep,
                       ],
                       stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
                     ).createShader(rect),
@@ -177,7 +177,7 @@ class _CustomRefreshWrapperState extends State<CustomRefreshWrapper>
                         strokeWidth: 2,
                         value: _isRefreshing ? null : progress,
                         // color is masked by ShaderMask
-                        color: AppColors.background,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -188,11 +188,11 @@ class _CustomRefreshWrapperState extends State<CustomRefreshWrapper>
                     height: 35,
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.black.withOpacity(0.12),
+                          color: Colors.black.withValues(alpha: 0.12),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),

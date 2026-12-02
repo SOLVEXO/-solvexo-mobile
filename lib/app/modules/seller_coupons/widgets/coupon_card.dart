@@ -1,12 +1,7 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/marketing/coupon_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -16,170 +11,77 @@ class CouponCard extends StatelessWidget {
   final VoidCallback onToggleActive;
   final VoidCallback onDelete;
 
-  const CouponCard({
-    super.key,
-    required this.coupon,
-    required this.onEdit,
-    required this.onToggleActive,
-    required this.onDelete,
-  });
+  const CouponCard({super.key, required this.coupon, required this.onEdit, required this.onToggleActive, required this.onDelete});
 
   bool get _isLive => coupon.isActive && !coupon.isExpired;
 
   @override
   Widget build(BuildContext context) {
-    return PressableScale(
+    final cs = Theme.of(context).colorScheme;
+    final muted = TextStyle(fontSize: 12, color: cs.onSurfaceVariant);
+    return GestureDetector(
       onTap: onEdit,
+      behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: EdgeInsets.all(BaseSpacing.sm + 2),
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-          border: Border.all(
-            color: _isLive ? AppColors.primaryColor.withOpacity(0.15) : AppColors.transparent,
-          ),
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _isLive ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: _isLive ? 1.4 : 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                _CodeChip(code: coupon.code, dimmed: !_isLive),
-                SizedBox(width: BaseSpacing.xs),
-                Expanded(
-                  child: CustomText(
-                    text: coupon.discountLabel,
-                    color: _isLive ? AppColors.primaryColor : AppColors.gray600,
-                    fontSize: AppFontSize.extraSmall,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(color: _isLive ? Luxe.gold.withValues(alpha: .2) : cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
+                    child: Text(coupon.code, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: .6, color: _isLive ? Luxe.goldDeep : cs.onSurfaceVariant)),
                   ),
                 ),
-                _StatusBadge(isLive: _isLive, isExpired: coupon.isExpired),
+                const SizedBox(width: 8),
+                Expanded(child: Text(coupon.discountLabel, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: _isLive ? cs.onSurface : cs.onSurfaceVariant))),
+                LuxeBadge(_isLive ? 'Active' : (coupon.isExpired ? 'Expired' : 'Inactive'), tone: _isLive ? LuxeTone.ok : (coupon.isExpired ? LuxeTone.bad : LuxeTone.muted)),
                 PopupMenuButton<String>(
-                  padding: EdgeInsets.zero,
-                  icon: Icon(Icons.more_vert_rounded, size: 20, color: AppColors.gray600),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BaseRadius.md)),
+                  tooltip: 'Actions',
+                  style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                  icon: Icon(Icons.more_vert_rounded, size: 20, color: cs.onSurfaceVariant),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   onSelected: (v) {
                     if (v == 'edit') onEdit();
                     if (v == 'toggle') onToggleActive();
                     if (v == 'delete') onDelete();
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: CustomText(text: 'Edit')),
-                    PopupMenuItem(value: 'toggle', child: CustomText(text: coupon.isActive ? 'Deactivate' : 'Activate')),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: CustomText(text: 'Delete', color: AppColors.red),
-                    ),
+                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                    PopupMenuItem(value: 'toggle', child: Text(coupon.isActive ? 'Deactivate' : 'Activate')),
+                    const PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: Color(0xFFDE4560)))),
                   ],
                 ),
               ],
             ),
-            SizedBox(height: BaseSpacing.sm),
-            Wrap(
-              spacing: BaseSpacing.sm,
-              runSpacing: BaseSpacing.xxs,
-              children: [
-                _InfoChip(
-                  icon: Icons.confirmation_number_outlined,
-                  label: coupon.usageLimit != null
-                      ? '${coupon.usageCount}/${coupon.usageLimit} used'
-                      : '${coupon.usageCount} used',
-                ),
-                if (coupon.minOrderAmount != null)
-                  _InfoChip(
-                    icon: Icons.shopping_bag_outlined,
-                    label: 'Min ${StoreCurrency.format(coupon.minOrderAmount)}',
-                  ),
-                if (coupon.expiresAt != null)
-                  _InfoChip(
-                    icon: Icons.event_outlined,
-                    label: coupon.isExpired
-                        ? 'Expired ${DateFormat('MMM d, yyyy').format(coupon.expiresAt!)}'
-                        : 'Expires ${DateFormat('MMM d, yyyy').format(coupon.expiresAt!)}',
-                    warn: coupon.isExpired,
-                  ),
-              ],
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  Text(coupon.usageLimit != null ? '${coupon.usageCount}/${coupon.usageLimit} used' : '${coupon.usageCount} used', style: muted),
+                  if (coupon.minOrderAmount != null) Text('Min ${StoreCurrency.format(coupon.minOrderAmount)}', style: muted),
+                  if (coupon.expiresAt != null)
+                    Text(
+                      '${coupon.isExpired ? 'Expired' : 'Expires'} ${DateFormat('MMM d, yyyy').format(coupon.expiresAt!)}',
+                      style: muted.copyWith(color: coupon.isExpired ? const Color(0xFFDE4560) : cs.onSurfaceVariant),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CodeChip extends StatelessWidget {
-  final String code;
-  final bool dimmed;
-  const _CodeChip({required this.code, required this.dimmed});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs + 2, vertical: BaseSpacing.xxs),
-      decoration: BoxDecoration(
-        color: dimmed ? AppColors.lightGrey.withOpacity(0.4) : AppColors.primaryColor.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(BaseRadius.sm),
-      ),
-      child: CustomText(
-        text: code,
-        color: dimmed ? AppColors.gray600 : AppColors.primaryColor,
-        fontSize: AppFontSize.tiny,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.5,
-        fontFamily: AppTextStyles.monoFontFamily,
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final bool isLive;
-  final bool isExpired;
-  const _StatusBadge({required this.isLive, required this.isExpired});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = isLive ? 'Active' : (isExpired ? 'Expired' : 'Inactive');
-    final color = isLive ? AppColors.greenSuccess : (isExpired ? AppColors.red : AppColors.gray600);
-    return Container(
-      margin: EdgeInsets.only(right: BaseSpacing.xxs),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 3),
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(BaseRadius.pill)),
-      child: CustomText(
-        text: label,
-        color: color,
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-        fontFamily: AppTextStyles.monoFontFamily,
-      ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool warn;
-  const _InfoChip({required this.icon, required this.label, this.warn = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = warn ? AppColors.red : AppColors.gray600;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: color),
-        SizedBox(width: BaseSpacing.xxs / 2),
-        CustomText(
-          text: label,
-          color: color,
-          fontSize: AppFontSize.tiny,
-          fontWeight: FontWeight.w500,
-          fontFamily: AppTextStyles.monoFontFamily,
-        ),
-      ],
     );
   }
 }

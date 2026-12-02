@@ -25,7 +25,7 @@ class ProductsGrid extends StatelessWidget {
       crossAxisCount: cols,
       mainAxisSpacing: BaseSpacing.md - 2,
       crossAxisSpacing: _crossGap,
-      mainAxisExtent: cellWidth * 1.55,
+      mainAxisExtent: cellWidth * 1.68,
     );
   }
 
@@ -62,7 +62,7 @@ class ProductsGrid extends StatelessWidget {
         final double cellWidth = (gridWidth - _crossGap * (cols - 1)) / cols;
 
         // Card height = 1.55× width → image occupies exactly 50% via Expanded
-        final double cellHeight = cellWidth * 1.55;
+        final double cellHeight = cellWidth * 1.68;
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: _gridHPad),

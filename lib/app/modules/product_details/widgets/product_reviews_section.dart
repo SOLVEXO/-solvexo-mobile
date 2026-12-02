@@ -6,11 +6,12 @@ import 'package:book_store_app/app/modules/product_details/widgets/product_secti
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/app/modules/my_reviews/my_reviews_view.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -66,7 +67,7 @@ class ProductReviewsSection extends StatelessWidget {
           padding: EdgeInsets.only(bottom: BaseSpacing.sm),
           child: CustomText(
             text: "You've reviewed this product.",
-            color: AppColors.gray600,
+            color: Get.theme.colorScheme.onSurfaceVariant,
             fontSize: AppFontSize.tiny,
           ),
         );
@@ -74,9 +75,11 @@ class ProductReviewsSection extends StatelessWidget {
       if (controller.canReview.value != true) return const SizedBox.shrink();
       return Padding(
         padding: EdgeInsets.only(bottom: BaseSpacing.sm),
-        child: OutlineButton(
-          label: 'Write a review',
-          compact: true,
+        child: LuxeButton(
+          label: 'Write a review'.tr,
+          icon: Icons.edit_outlined,
+          style: LuxeButtonStyle.ghost,
+          height: 46,
           expand: false,
           onPressed: () => Get.toNamed(
             Routes.reviewsView,
@@ -117,7 +120,7 @@ class ProductReviewsSection extends StatelessWidget {
               child: CustomText(
                 text: 'No reviews yet. Be the first to review this product!',
                 textAlign: TextAlign.center,
-                color: AppColors.gray600,
+                color: Get.theme.colorScheme.onSurfaceVariant,
                 fontSize: AppFontSize.tiny,
               ),
             ),
@@ -145,30 +148,12 @@ class ProductReviewsSection extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: ProductDetailController.reviewSortOptions.map((sort) {
-          final selected = controller.reviewSort.value == sort;
           return Padding(
-            padding: EdgeInsets.only(right: BaseSpacing.xs),
-            child: GestureDetector(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: LuxeChip(
+              label: (_sortLabels[sort] ?? sort).tr,
+              selected: controller.reviewSort.value == sort,
               onTap: () => controller.changeReviewSort(sort),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: BaseSpacing.sm,
-                  vertical: BaseSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primaryColor : AppColors.white,
-                  borderRadius: BorderRadius.circular(BaseRadius.lg),
-                  border: Border.all(
-                    color: selected ? AppColors.primaryColor : AppColors.greySwatch400,
-                  ),
-                ),
-                child: CustomText(
-                  text: _sortLabels[sort] ?? sort,
-                  color: selected ? AppColors.white : AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ),
           );
         }).toList(),
@@ -188,7 +173,7 @@ class _CenteredSpinner extends StatelessWidget {
         child: SizedBox(
           width: 20,
           height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
+          child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.gold)),
         ),
       ),
     );
@@ -208,123 +193,102 @@ class _ReviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: BaseSpacing.xs),
+    final cs = Theme.of(context).colorScheme;
+    final name = review.customerName.isEmpty ? 'Anonymous'.tr : review.customerName;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const CircleAvatar(child: Icon(Icons.person)),
-            title: Row(
-              children: [
-                Expanded(
-                  child: CustomText(
-                    text: review.customerName.isEmpty ? 'Anonymous' : review.customerName,
-                    color: AppColors.black,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(13)),
+                alignment: Alignment.center,
+                child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600, fontSize: 17, color: Luxe.onGold)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    if (review.rating != null) CustomRatingBar(rating: review.rating!, itemSize: 15, ignoreGestures: true),
+                  ],
                 ),
-                if (review.isVerifiedPurchase)
-                  CustomText(
-                    text: 'Verified Purchase',
-                    color: AppColors.green2,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
-              ],
-            ),
-            subtitle: review.rating != null
-                ? Padding(
-                    padding: EdgeInsets.only(top: BaseSpacing.xxs),
-                    child: CustomRatingBar(rating: review.rating!, itemSize: 15, ignoreGestures: true),
-                  )
-                : null,
-          ),
-          if (review.commentText.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(left: BaseSpacing.md, right: BaseSpacing.md, bottom: BaseSpacing.xxs),
-              child: CustomText(
-                text: review.commentText,
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
               ),
-            ),
-          Padding(
-            padding: EdgeInsets.only(left: BaseSpacing.md, bottom: BaseSpacing.xxs),
-            child: GestureDetector(
-              onTap: () {
-                if (profileController.user.value.isNull) {
-                  Get.toNamed(Routes.authTabView);
-                  return;
-                }
-                controller.toggleReviewHelpful(review);
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    review.helpfulByMe ? Icons.thumb_up_alt : Icons.thumb_up_alt_outlined,
-                    size: 16,
-                    color: review.helpfulByMe ? AppColors.primaryColor : AppColors.gray600,
-                  ),
-                  SizedBox(width: BaseSpacing.xxs),
-                  CustomText(
-                    text: review.helpfulCount > 0 ? 'Helpful (${review.helpfulCount})' : 'Helpful',
-                    color: review.helpfulByMe ? AppColors.primaryColor : AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ],
-              ),
-            ),
+              if (review.isVerifiedPurchase) LuxeBadge('Verified Purchase'.tr, tone: LuxeTone.ok, icon: Icons.verified_rounded),
+            ],
           ),
-          if (!review.isOwn)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: Key('reportReview_${review.reviewId}'),
-                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                onPressed: () {
+          if (review.commentText.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(review.commentText, style: TextStyle(fontSize: 14, height: 1.5, color: cs.onSurface)),
+          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
                   if (profileController.user.value.isNull) {
                     Get.toNamed(Routes.authTabView);
                     return;
                   }
-                  ReportReviewSheet.open(review);
+                  controller.toggleReviewHelpful(review);
                 },
-                icon: const Icon(Icons.flag_outlined, size: 16),
-                label: Text('Report'.tr),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(review.helpfulByMe ? Icons.thumb_up_alt : Icons.thumb_up_alt_outlined, size: 17, color: review.helpfulByMe ? Luxe.goldDeep : cs.onSurfaceVariant),
+                      const SizedBox(width: 6),
+                      Text(review.helpfulCount > 0 ? '${'Helpful'.tr} (${review.helpfulCount})' : 'Helpful'.tr,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: review.helpfulByMe ? Luxe.goldDeep : cs.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              const Spacer(),
+              if (!review.isOwn)
+                TextButton.icon(
+                  key: Key('reportReview_${review.reviewId}'),
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: cs.onSurfaceVariant),
+                  onPressed: () {
+                    if (profileController.user.value.isNull) {
+                      Get.toNamed(Routes.authTabView);
+                      return;
+                    }
+                    ReportReviewSheet.open(review);
+                  },
+                  icon: const Icon(Icons.flag_outlined, size: 16),
+                  label: Text('Report'.tr),
+                ),
+            ],
+          ),
           if (review.sellerReply != null)
             Container(
-              margin: EdgeInsets.only(left: BaseSpacing.xxl, right: BaseSpacing.md, bottom: BaseSpacing.sm),
-              padding: EdgeInsets.all(BaseSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(BaseRadius.sm),
-              ),
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .5), borderRadius: BorderRadius.circular(14)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CustomText(
-                    text: 'Seller response',
-                    color: AppColors.primaryColor,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  SizedBox(height: BaseSpacing.xxs / 2),
-                  CustomText(
-                    text: review.sellerReply!.text,
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  Text('Seller response'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                  const SizedBox(height: 2),
+                  Text(review.sellerReply!.text, style: TextStyle(fontSize: 14, height: 1.45, color: cs.onSurface)),
                 ],
               ),
             ),
-          const Divider(),
         ],
       ),
     );

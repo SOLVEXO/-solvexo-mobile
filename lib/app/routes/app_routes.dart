@@ -45,6 +45,7 @@ abstract class Routes {
   static const notifications = '/notifications';
   static const notificationPreferences = '/notifications/preferences';
   static const trendingProducts = '/trending-products';
+  static const campaignProducts = '/campaign-products';
   static const messagesView = '/messages';
   static const chatView = '/messages/chat';
 

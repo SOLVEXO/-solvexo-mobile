@@ -4,6 +4,7 @@ import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/app/services/account_switch_service.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -31,23 +32,11 @@ class AccountSwitchPrompt {
     }
     if (_dialogOpen) return;
     _dialogOpen = true;
-    final go = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text('This is your seller account'.tr),
-        content: Text('Buying needs your buyer account. Switch to it to continue.'.tr),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Get.back(result: true),
-            child: Text('Switch to your buyer account'.tr),
-          ),
-        ],
-      ),
+    final go = await LuxeDialog.show(
+      icon: Icons.swap_horiz_rounded,
+      title: 'This is your seller account',
+      message: 'Buying needs your buyer account. Switch to it to continue.',
+      confirmLabel: 'Switch to your buyer account',
     );
     _dialogOpen = false;
     if (go == true) await toBuyer();
@@ -84,25 +73,13 @@ class AccountSwitchPrompt {
     final s = service ?? AccountSwitchService();
     final elig = await s.eligibility();
     final hasSeller = elig?.hasSellerAccount ?? false;
-    final go = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text(hasSeller ? 'Open your seller account?'.tr : 'Start selling on Edudeen?'.tr),
-        content: Text(hasSeller
-            ? 'You will switch to your seller account. You can switch back any time.'.tr
-            : 'A seller account will be made with this email and password. Then set up your store.'.tr),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Get.back(result: false),
-            child: Text('Cancel'.tr),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Get.back(result: true),
-            child: Text('Continue'.tr),
-          ),
-        ],
-      ),
+    final go = await LuxeDialog.show(
+      icon: Icons.storefront_outlined,
+      title: hasSeller ? 'Open your seller account?' : 'Start selling on Edudeen?',
+      message: hasSeller
+          ? 'You will switch to your seller account. You can switch back any time.'
+          : 'A seller account will be made with this email and password. Then set up your store.',
+      confirmLabel: 'Continue',
     );
     if (go != true) return;
     _busy = true;

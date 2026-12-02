@@ -4,25 +4,28 @@ import 'package:flutter/material.dart';
 
 class AuthOrRow extends StatelessWidget {
   final String label;
-  const AuthOrRow({super.key, this.label = "Or continue with Socials"});
+
+  /// Light-on-dark variant for the Luxe night auth screens.
+  final bool dark;
+  const AuthOrRow({super.key, this.label = "Or continue with Socials", this.dark = false});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(
-          child: Divider(color: AppColors.textPrimary, thickness: 0.5),
+        Expanded(
+          child: Divider(color: dark ? const Color(0x33FFFFFF) : AppColors.textPrimary, thickness: 0.5),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: CustomText(
             text: label,
-            color: AppColors.textPrimary,
+            color: dark ? const Color(0xFF9FB0CC) : AppColors.textPrimary,
             fontSize: 14,
           ),
         ),
-        const Expanded(
-          child: Divider(color: AppColors.textPrimary, thickness: 0.5),
+        Expanded(
+          child: Divider(color: dark ? const Color(0x33FFFFFF) : AppColors.textPrimary, thickness: 0.5),
         ),
       ],
     );

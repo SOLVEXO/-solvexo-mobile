@@ -2,11 +2,8 @@
 
 import 'dart:io';
 import 'dart:math';
-import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
-import 'package:book_store_app/app/components/custom_divider.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 // import 'package:url_launcher/url_launcher.dart';
@@ -47,70 +44,20 @@ class Util {
     required Widget widget,
     required String title,
   }) {
-    showModalBottomSheet(
-      context: context,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      builder: (context) {
-        return CustomBottomSheet(widget: widget, title: title);
-      },
-    );
+    LuxeSheet.show(title: title, child: widget);
   }
 
   static showCustomSuccessDialogue(context, {String? text}) {
-    showDialog(
-      context: context,
+    LuxeDialog.show(
+      icon: Icons.check_circle_outline_rounded,
+      title: "${"success".tr}!",
+      message: text ?? '',
+      cancelLabel: null,
+      confirmLabel: 'okay',
       barrierDismissible: false,
-      builder: (context) => Dialog(
-        elevation: 0.4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 60),
-        alignment: Alignment.center,
-        backgroundColor: AppColors.white,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Center(
-                child: CustomText(
-                  text: "${"success".tr}!",
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: CustomText(
-                textAlign: TextAlign.center,
-                text: text ?? "",
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const CustomDivider(
-              dividerColor: AppColors.textFieldBorderColor,
-              bgColor: AppColors.white,
-            ),
-            GestureDetector(
-              onTap: () {
-                Get.back();
-                Get.back();
-              },
-              child: Center(
-                child: CustomText(
-                  text: "okay".tr,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.appBarColor,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    ).then((_) {
+      Get.back();
+    });
   }
 
   static Future<String> selectTime(
@@ -125,48 +72,6 @@ class Util {
         initialEntryMode: TimePickerEntryMode.dialOnly,
         context: context,
         initialTime: TimeOfDay.now(),
-        builder: (BuildContext? context, Widget? child) {
-          return Theme(
-            data: ThemeData.light().copyWith(
-              primaryColor: AppColors.appBarColor,
-              hintColor: AppColors.appBarColor,
-              colorScheme: const ColorScheme.light(
-                primary: AppColors.appBarColor,
-                surface: AppColors.white,
-                onSurface: AppColors.black,
-              ),
-              buttonTheme: const ButtonThemeData(
-                textTheme: ButtonTextTheme.primary,
-              ),
-              textButtonTheme: TextButtonThemeData(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.appBarColor,
-                ),
-              ),
-              timePickerTheme: TimePickerThemeData(
-                dayPeriodColor: WidgetStateColor.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? AppColors.appBarColor
-                      : AppColors.white,
-                ),
-                dayPeriodTextColor: WidgetStateColor.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? AppColors.white
-                      : AppColors.black,
-                ),
-                hourMinuteShape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-            child: MediaQuery(
-              data: MediaQuery.of(
-                context!,
-              ).copyWith(alwaysUse24HourFormat: false),
-              child: child!,
-            ),
-          );
-        },
       );
 
       if (picked != null) {
@@ -176,30 +81,11 @@ class Util {
                     picked.minute >= minTime.minute))) {
           isValid = true;
         } else {
-          await showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              title: CustomText(text: "invalid_time".tr, fontSize: 20),
-              content: CustomText(
-                text:
-                    "${'please_select_a_time_later_than'.tr} ${minTime.format(context)}.",
-                fontSize: 16,
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: CustomText(
-                    text: "okay".tr,
-                    fontSize: 16,
-                    color: AppColors.appBarColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+          await LuxeDialog.show(
+            title: "invalid_time",
+            message: "${'please_select_a_time_later_than'.tr} ${minTime.format(context)}.",
+            cancelLabel: null,
+            confirmLabel: 'okay',
           );
         }
       } else {

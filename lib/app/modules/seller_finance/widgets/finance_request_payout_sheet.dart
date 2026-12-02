@@ -1,11 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/finance/payout_method_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_finance/controllers/seller_finance_controller.dart';
 import 'package:book_store_app/app/modules/seller_finance/widgets/finance_payout_methods_sheet.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,11 +13,7 @@ class FinanceRequestPayoutSheet extends StatefulWidget {
   const FinanceRequestPayoutSheet({super.key, required this.controller});
 
   static void show(BuildContext context, SellerFinanceController controller) {
-    Get.bottomSheet(
-      FinanceRequestPayoutSheet(controller: controller),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(FinanceRequestPayoutSheet(controller: controller));
   }
 
   @override
@@ -83,101 +77,50 @@ class _FinanceRequestPayoutSheetState extends State<FinanceRequestPayoutSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Obx(() {
-                final methods = widget.controller.payoutMethods;
-                final wallets = widget.controller.availableCurrencies;
-                final currency = _currency.isNotEmpty ? _currency : (wallets.isNotEmpty ? wallets.first : '');
-                final activeMethods =
-                    methods.where((m) => m.isActive && m.currency == currency).toList();
-                if (!activeMethods.any((m) => m.id == _selectedMethodId)) {
-                  _selectedMethodId = activeMethods.isNotEmpty ? activeMethods.first.id : null;
-                }
-                final wallet = widget.controller.dashboard.value.walletFor(currency);
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36, height: 4,
-                        margin: const EdgeInsets.only(bottom: BaseSpacing.md),
-                        decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                      ),
-                    ),
-                    CustomText(text: 'Request Payout', color: AppColors.black2, fontSize: AppFontSize.small2, fontWeight: FontWeight.bold),
-                    if (wallets.length > 1) ...[
-                      const SizedBox(height: 8),
-                      Wrap(spacing: 8, children: [
-                        for (final c in wallets)
-                          ChoiceChip(
-                            key: Key('payoutWallet_$c'),
-                            materialTapTargetSize: MaterialTapTargetSize.padded,
-                            label: Text('$c wallet'),
-                            selected: c == currency,
-                            onSelected: (_) => setState(() => _currency = c),
-                          ),
-                      ]),
-                    ],
-                    const SizedBox(height: 4),
-                    CustomText(
-                      text: 'Available balance: ${wallet.amountLabel(wallet.availableBalance)}',
-                      color: AppColors.lightGrey5,
-                      fontSize: AppFontSize.tiny,
-                    ),
-                    const SizedBox(height: BaseSpacing.md),
-                    if (activeMethods.isEmpty)
-                      _NoMethodsPrompt(controller: widget.controller)
-                    else ...[
-                      CustomText(text: 'Payout Method', color: AppColors.black2, fontSize: AppFontSize.verySmall, fontWeight: FontWeight.w600),
-                      const SizedBox(height: 8),
-                      ...activeMethods.map((m) => _MethodRadioTile(
-                            method: m,
-                            selected: _selectedMethodId == m.id,
-                            onTap: () => setState(() => _selectedMethodId = m.id),
-                          )),
-                      const SizedBox(height: BaseSpacing.sm),
-                      CustomTextField(
-                        label: 'Amount ($currency)',
-                        hintText: '0.00',
-                        controller: _amountCtrl,
-                        isborder: true,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      ),
-                      const SizedBox(height: BaseSpacing.sm),
-                      CustomTextField(label: 'Notes (optional)', controller: _notesCtrl, isborder: true, maxLines: 2),
-                      const SizedBox(height: BaseSpacing.lg),
-                      Obx(
-                        () => GestureDetector(
-                          onTap: widget.controller.isRequestingPayout.value ? null : _submit,
-                          child: Container(
-                            width: double.infinity,
-                            constraints: const BoxConstraints(minHeight: 50),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(12)),
-                            child: widget.controller.isRequestingPayout.value
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                                : CustomText(text: 'Request Payout', color: AppColors.white, fontSize: AppFontSize.small, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
+    final cs = Theme.of(context).colorScheme;
+    return Obx(() {
+      final methods = widget.controller.payoutMethods;
+      final wallets = widget.controller.availableCurrencies;
+      final currency = _currency.isNotEmpty ? _currency : (wallets.isNotEmpty ? wallets.first : '');
+      final activeMethods = methods.where((m) => m.isActive && m.currency == currency).toList();
+      if (!activeMethods.any((m) => m.id == _selectedMethodId)) {
+        _selectedMethodId = activeMethods.isNotEmpty ? activeMethods.first.id : null;
+      }
+      final wallet = widget.controller.dashboard.value.walletFor(currency);
+      return SellerSheetFrame(
+        title: 'Request Payout',
+        subtitle: 'Available balance: ${wallet.amountLabel(wallet.availableBalance)}',
+        children: [
+          if (wallets.length > 1) ...[
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final c in wallets) LuxeChip(key: Key('payoutWallet_$c'), label: '$c wallet', selected: c == currency, onTap: () => setState(() => _currency = c)),
+            ]),
+            const SizedBox(height: 14),
+          ],
+          if (activeMethods.isEmpty)
+            _NoMethodsPrompt(controller: widget.controller)
+          else ...[
+            Text('Payout Method', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface)),
+            const SizedBox(height: 8),
+            ...activeMethods.map((m) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _MethodRadioTile(method: m, selected: _selectedMethodId == m.id, onTap: () => setState(() => _selectedMethodId = m.id)),
+                )),
+            const SizedBox(height: 6),
+            LuxeField(label: 'Amount ($currency)', controller: _amountCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            const SizedBox(height: 12),
+            LuxeField(label: 'Notes (optional)', controller: _notesCtrl, maxLines: 2),
+            const SizedBox(height: 18),
+            Obx(() => LuxeButton(
+                  label: 'Request Payout',
+                  height: 52,
+                  loading: widget.controller.isRequestingPayout.value,
+                  onPressed: widget.controller.isRequestingPayout.value ? null : _submit,
+                )),
+          ],
+        ],
+      );
+    });
   }
 }
 
@@ -189,41 +132,13 @@ class _MethodRadioTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return LuxeOptionCard(
+      selected: selected,
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryColor.withOpacity(0.06) : AppColors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? AppColors.primaryColor : AppColors.lightGrey11),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              size: 18,
-              color: selected ? AppColors.primaryColor : AppColors.lightGrey5,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: CustomText(
-                text: '${method.displayLabel} · ${method.currency}',
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w600,
-                color: AppColors.black2,
-              ),
-            ),
-            if (method.isDefault)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(color: AppColors.darkGreen.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
-                child: const CustomText(text: 'Default', fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.darkGreen),
-              ),
-          ],
-        ),
-      ),
+      child: Row(children: [
+        Expanded(child: Text('${method.displayLabel} · ${method.currency}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+        if (method.isDefault) const LuxeBadge('Default', tone: LuxeTone.ok),
+      ]),
     );
   }
 }
@@ -234,27 +149,19 @@ class _NoMethodsPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomText(
-          text: 'You need an active payout method before requesting a payout.',
-          color: AppColors.lightGrey5,
-          fontSize: AppFontSize.verySmall,
-        ),
-        const SizedBox(height: BaseSpacing.md),
-        GestureDetector(
-          onTap: () {
+        Text('You need an active payout method before requesting a payout.', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+        const SizedBox(height: 14),
+        LuxeButton(
+          label: 'Add Payout Method',
+          height: 52,
+          onPressed: () {
             Get.back();
             FinancePayoutMethodFormSheet.show(context, controller);
           },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 13),
-            decoration: BoxDecoration(color: AppColors.primaryColor, borderRadius: BorderRadius.circular(12)),
-            alignment: Alignment.center,
-            child: const CustomText(text: 'Add Payout Method', color: AppColors.white, fontSize: AppFontSize.small2, fontWeight: FontWeight.w700),
-          ),
         ),
       ],
     );

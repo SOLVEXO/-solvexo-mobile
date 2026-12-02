@@ -13,7 +13,7 @@ class SellerQuickActions extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: SizedBox(
-        height: 140,
+        height: MediaQuery.textScalerOf(context).scale(140),
         child: Row(
           children: [
             Expanded(

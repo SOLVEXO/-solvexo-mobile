@@ -1,13 +1,10 @@
-import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
+import 'package:book_store_app/app/modules/ai_studio/ai_tool_meta.dart';
 import 'package:book_store_app/app/modules/ai_studio/controllers/worksheet_builder_controller.dart';
 import 'package:book_store_app/app/modules/ai_studio/widgets/ai_form_widgets.dart';
-import 'package:book_store_app/app/modules/ai_studio/widgets/generation_output_view.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,114 +13,98 @@ class WorksheetBuilderView extends GetView<WorksheetBuilderController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: const CustomAppBarTwo(title: 'Worksheet Builder'),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, BaseSpacing.xxl * 2),
-        children: [
-          const AiFieldLabel('Subject'),
-          CustomTextField(controller: controller.subjectCtrl, hintText: 'e.g. Fractions'),
-          SizedBox(height: BaseSpacing.md),
-          const AiFieldLabel('Grade Level'),
-          CustomTextField(controller: controller.gradeLevelCtrl, hintText: 'e.g. Grade 4'),
-          SizedBox(height: BaseSpacing.md),
-          const AiFieldLabel('Topics (comma separated)'),
-          CustomTextField(controller: controller.topicsCtrl, hintText: 'e.g. adding fractions, simplifying', maxLines: 2),
-          SizedBox(height: BaseSpacing.md),
-          const AiFieldLabel('Number of questions'),
-          Obx(() => Row(
+    final cs = Theme.of(context).colorScheme;
+    return AiToolPage(
+      meta: AiToolMeta.worksheetBuilder,
+      state: controller,
+      onGenerate: controller.generate,
+      skeletonLabel: 'Building your worksheet…',
+      emptyText: 'Your worksheet questions and answer key will appear here.',
+      form: [
+        const AiFieldLabel('Subject'),
+        SellerInput(controller: controller.subjectCtrl, hintText: 'e.g. Fractions'),
+        const SizedBox(height: 16),
+        const AiFieldLabel('Grade Level'),
+        SellerInput(controller: controller.gradeLevelCtrl, hintText: 'e.g. Grade 4'),
+        const SizedBox(height: 16),
+        const AiFieldLabel('Topics (comma separated)'),
+        SellerInput(controller: controller.topicsCtrl, hintText: 'e.g. adding fractions, simplifying', maxLines: 2),
+        const SizedBox(height: 16),
+        LuxeSurface(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  _StepperButton(icon: Icons.remove, onTap: controller.decrementQuestions),
+                  Expanded(child: Text('Number of questions', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface))),
+                  _StepperButton(icon: Icons.remove, label: 'Fewer questions', onTap: controller.decrementQuestions),
                   SizedBox(
-                    width: 60,
+                    width: 52,
                     child: Center(
-                      child: CustomText(
-                        text: '${controller.questionCount.value}',
-                        color: AppColors.black2,
-                        fontSize: AppFontSize.medium,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      child: Obx(() => Text('${controller.questionCount.value}', style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface))),
                     ),
                   ),
-                  _StepperButton(icon: Icons.add, onTap: controller.incrementQuestions),
+                  _StepperButton(icon: Icons.add, label: 'More questions', onTap: controller.incrementQuestions),
                 ],
-              )),
-          SizedBox(height: BaseSpacing.md),
-          Obx(() => Row(
-                children: [
-                  Switch(
-                    value: controller.includeAnswerKey.value,
-                    onChanged: (v) => controller.includeAnswerKey.value = v,
-                    activeColor: AppColors.primaryColor,
-                  ),
-                  CustomText(text: 'Include answer key', color: AppColors.black2, fontSize: AppFontSize.verySmall),
-                ],
-              )),
-          SizedBox(height: BaseSpacing.lg),
-          Obx(() => PrimaryButton(
-                label: 'Generate with AI',
-                isLoading: controller.isGenerating.value,
-                onPressed: controller.generate,
-              )),
-          SizedBox(height: BaseSpacing.lg),
-          Obx(() {
-            final result = controller.result.value;
-            if (result == null) return const SizedBox.shrink();
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CustomText(text: 'Result', color: AppColors.black2, fontWeight: FontWeight.w700, fontSize: AppFontSize.small2),
-                SizedBox(height: BaseSpacing.sm),
-                GenerationOutputView(toolType: 'worksheet_builder', output: result.output),
-                SizedBox(height: BaseSpacing.sm),
-                Row(
+              ),
+              Divider(height: 22, color: cs.outlineVariant),
+              Obx(
+                () => Row(
                   children: [
-                    Expanded(
-                      child: OutlineButton(
-                        label: 'Regenerate',
-                        isLoading: controller.isGenerating.value,
-                        onPressed: controller.regenerate,
-                        compact: true,
-                      ),
-                    ),
-                    SizedBox(width: BaseSpacing.sm),
-                    Expanded(
-                      child: controller.accepted.value
-                          ? const AiAcceptedBadge()
-                          : PrimaryButton(
-                              label: 'Use This',
-                              isLoading: controller.isAccepting.value,
-                              onPressed: controller.accept,
-                              compact: true,
-                            ),
+                    Expanded(child: Text('Include answer key', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: cs.onSurface))),
+                    Switch(
+                      value: controller.includeAnswerKey.value,
+                      onChanged: (v) => controller.includeAnswerKey.value = v,
+                      activeColor: Luxe.onGold,
+                      activeTrackColor: Luxe.gold,
                     ),
                   ],
                 ),
-              ],
-            );
-          }),
-        ],
-      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      resultBuilder: () {
+        final result = controller.result.value;
+        if (result == null) return null;
+        return AiResultSection(
+          toolType: 'worksheet_builder',
+          output: result.output,
+          creditsCharged: result.creditsCharged,
+          isGenerating: controller.isGenerating.value,
+          accepted: controller.accepted.value,
+          isAccepting: controller.isAccepting.value,
+          onRegenerate: controller.regenerate,
+          onUse: controller.accept,
+        );
+      },
     );
   }
 }
 
 class _StepperButton extends StatelessWidget {
   final IconData icon;
+  final String label;
   final VoidCallback onTap;
-  const _StepperButton({required this.icon, required this.onTap});
+  const _StepperButton({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(color: AppColors.white2, borderRadius: BorderRadius.circular(10)),
-        child: Icon(icon, size: 18, color: AppColors.black2),
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(14)),
+          child: Icon(icon, size: 20, color: cs.onSurface),
+        ),
       ),
     );
   }

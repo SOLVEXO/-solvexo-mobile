@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:book_store_app/app/components/app_search_field.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/help_center_controller.dart';
@@ -47,11 +45,11 @@ class _HelpSearchBarState extends State<HelpSearchBar> {
   Widget build(BuildContext context) {
     final controller = Get.find<FaqController>();
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
       child: Obx(
         () => AppSearchField(
           controller: _searchController,
-          staticHint: 'Search an issue',
+          staticHint: 'Search an issue'.tr,
           onChanged: (v) => _onChanged(v, controller),
           suffixIcon: controller.searchQuery.value.isNotEmpty
               ? GestureDetector(
@@ -60,9 +58,9 @@ class _HelpSearchBarState extends State<HelpSearchBar> {
                     controller.searchFaqs('');
                     _searchController.clear();
                   },
-                  child: const SvgIcon(
+                  child: SvgIcon(
                     assetName: AppIcons.cross,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 )
               : null,

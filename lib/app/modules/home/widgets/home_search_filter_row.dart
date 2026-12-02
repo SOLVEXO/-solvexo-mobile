@@ -17,7 +17,7 @@ class HomeSearchFilterRow extends StatelessWidget {
     Get.bottomSheet(
       ProductFilterBottomSheet(
         minBound: HomeController.priceBoundMin,
-        maxBound: HomeController.priceBoundMax,
+        maxBound: controller.priceMax.value,
         initialMinPrice: controller.currentMinFilter.value,
         initialMaxPrice: controller.currentMaxFilter.value,
         initialRating: controller.selectedRating.value,

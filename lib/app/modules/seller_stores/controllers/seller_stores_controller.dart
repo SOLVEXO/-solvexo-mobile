@@ -57,6 +57,10 @@ class SellerStoresController extends GetxController {
   final _repo = SellerRepository();
 
   final RxBool isLoading = true.obs;
+
+  /// The stores request failed (not "no stores"): show an error + Retry and
+  /// never send the seller to onboarding.
+  final RxBool loadFailed = false.obs;
   final RxList<SellerStore> stores = <SellerStore>[].obs;
 
   // Profile — populated from preferences first, enriched from API response
@@ -113,9 +117,17 @@ class SellerStoresController extends GetxController {
 
   Future<void> _loadStores() async {
     isLoading.value = true;
+    loadFailed.value = false;
 
     final models = await _repo.getMyStores();
 
+    if (models == null) {
+      loadFailed.value = true;
+      isLoading.value = false;
+      return;
+    }
+
+    // Onboarding only when the API succeeded and returned 0 stores.
     if (models.isEmpty) {
       isLoading.value = false;
       Get.offAllNamed(Routes.sellerOnboarding);

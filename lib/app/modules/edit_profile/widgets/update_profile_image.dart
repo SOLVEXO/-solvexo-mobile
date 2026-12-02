@@ -1,6 +1,6 @@
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,7 +20,7 @@ class UpdateProfileImage extends StatelessWidget {
             height: 70,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              // border: Border.all(color: AppColors.primaryColor, width: 3),
+              // border: Border.all(color: Luxe.goldDeep, width: 3),
             ),
             child: ClipOval(
               child: controller.selectedImageFile.value != null
@@ -47,11 +47,11 @@ class UpdateProfileImage extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor,
+                    color: Luxe.goldDeep,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 2),
+                    border: Border.all(color: Get.theme.colorScheme.surface, width: 2),
                   ),
-                  child: Icon(Icons.camera_alt, color: AppColors.white, size: 10),
+                  child: Icon(Icons.camera_alt, color: Get.theme.colorScheme.surface, size: 10),
                 ),
               ),
             ),

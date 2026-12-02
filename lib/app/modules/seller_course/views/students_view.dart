@@ -1,19 +1,25 @@
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/data/repositories/seller_students_repository.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_course/controllers/students_controller.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Students (English, seller panel; checklist #14b).
+/// Students roster (English, seller panel; checklist #14b).
 class StudentsView extends GetView<StudentsController> {
   const StudentsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Students'),
+      appBar: CustomAppBarTwo(
+        title: 'Students',
         actions: [
           Obx(() => IconButton(
                 key: const Key('exportStudents'),
@@ -36,43 +42,41 @@ class StudentsView extends GetView<StudentsController> {
               return false;
             },
             child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Wrap(spacing: 8, runSpacing: 8, children: [
-                  _Stat('Students', '${p.totalStudents}'),
-                  _Stat('Avg. completion', p.avgCompletionPct == null ? '–' : '${p.avgCompletionPct!.round()}%'),
-                  _Stat('Active 7 d', '${p.active7d}'),
-                ]),
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(children: [
-                  for (final s in StudentStatus.values)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: ChoiceChip(
-                        key: Key('st_${s.name}'),
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        label: Text('${s.label} (${p.counts[s] ?? 0})'),
-                        selected: controller.status.value == s,
-                        onSelected: (_) => controller.setStatus(s),
-                      ),
-                    ),
-                ]),
+              if (!controller.failed.value)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: IntrinsicHeight(
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Expanded(child: SellerStatCard(label: 'Students', valueText: '${p.totalStudents}')),
+                      const SizedBox(width: 8),
+                      Expanded(child: SellerStatCard(label: 'Avg. completion', valueText: p.avgCompletionPct == null ? '–' : '${p.avgCompletionPct!.round()}%')),
+                      const SizedBox(width: 8),
+                      Expanded(child: SellerStatCard(label: 'Active 7 d', valueText: '${p.active7d}')),
+                    ]),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              SellerFilterChipRow<StudentStatus>(
+                values: StudentStatus.values,
+                selected: controller.status.value,
+                labelOf: (s) => s.label,
+                countOf: (s) => p.counts[s] ?? 0,
+                keyOf: (s) => Key('st_${s.name}'),
+                onSelected: controller.setStatus,
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                 child: Row(children: [
                   Expanded(
                     child: TextField(
                       key: const Key('studentSearch'),
                       onChanged: controller.onSearch,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search_rounded),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search_rounded),
                         hintText: 'Search students',
-                        border: OutlineInputBorder(),
-                        isDense: true,
+                        filled: true,
+                        fillColor: cs.surfaceContainerHighest,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
                       ),
                     ),
                   ),
@@ -89,10 +93,16 @@ class StudentsView extends GetView<StudentsController> {
               ),
               if (p.products.length > 1)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: DropdownButtonFormField<String?>(
                     initialValue: controller.productId.value,
-                    decoration: const InputDecoration(labelText: 'Product', border: OutlineInputBorder(), isDense: true),
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Product',
+                      filled: true,
+                      fillColor: cs.surfaceContainerHighest,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                    ),
                     items: [
                       const DropdownMenuItem<String?>(value: null, child: Text('All products')),
                       for (final pr in p.products)
@@ -101,14 +111,14 @@ class StudentsView extends GetView<StudentsController> {
                     onChanged: controller.setProduct,
                   ),
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               if (controller.isLoading.value)
                 const SizedBox(height: 400, child: ListSkeleton(rows: 5))
               else if (controller.failed.value)
                 SizedBox(height: 320, child: ErrorRetry(message: 'Could not load your students.', onRetry: controller.load))
               else if (controller.rows.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.only(top: 48),
+                  padding: EdgeInsets.only(top: 32),
                   child: EmptyMessage(
                     icon: Icons.school_outlined,
                     title: 'No students yet',
@@ -127,23 +137,12 @@ class StudentsView extends GetView<StudentsController> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value);
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: t.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(value, style: t.textTheme.titleMedium),
-        Text(label, style: t.textTheme.bodySmall),
-      ]),
-    );
-  }
-}
+LuxeTone _toneOf(StudentStatus s) => switch (s) {
+      StudentStatus.completed => LuxeTone.ok,
+      StudentStatus.inactive => LuxeTone.warn,
+      StudentStatus.notStarted => LuxeTone.muted,
+      _ => LuxeTone.gold,
+    };
 
 class _StudentTile extends StatelessWidget {
   const _StudentTile({required this.student, required this.controller});
@@ -153,43 +152,54 @@ class _StudentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = student;
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final df = DateFormat('d MMM y');
-    return ListTile(
+    final meta = [
+      if (s.lessonsDone != null) '${s.lessonsDone}${s.lessonsTotal != null ? '/${s.lessonsTotal}' : ''} lessons',
+      if (s.downloads != null) '${s.downloads} downloads',
+      if (s.isFree) 'Free',
+      if (s.enrolledAt != null) 'Joined ${df.format(s.enrolledAt!.toLocal())}',
+      if (s.lastActivityAt != null) 'Active ${df.format(s.lastActivityAt!.toLocal())}',
+    ].join(' · ');
+    return Padding(
       key: Key('student_${s.buyerId}_${s.productId}'),
-      minVerticalPadding: 10,
-      title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (s.maskedEmail != null) Text(StudentRow.mask(s.maskedEmail!)),
-        if (s.productName != null) Text(s.productName!, maxLines: 1, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 4),
-        if (s.progressPct != null)
-          Row(children: [
-            Expanded(child: LinearProgressIndicator(value: (s.progressPct!.clamp(0, 100)) / 100)),
-            const SizedBox(width: 8),
-            Text('${s.progressPct}%'),
-          ]),
-        Text(
-          [
-            if (s.status != null) s.status!.label,
-            if (s.lessonsDone != null) '${s.lessonsDone}${s.lessonsTotal != null ? '/${s.lessonsTotal}' : ''} lessons',
-            if (s.downloads != null) '${s.downloads} downloads',
-            if (s.isFree) 'Free',
-            if (s.enrolledAt != null) 'Joined ${df.format(s.enrolledAt!.toLocal())}',
-            if (s.lastActivityAt != null) 'Active ${df.format(s.lastActivityAt!.toLocal())}',
-          ].join(' · '),
-          style: t.textTheme.bodySmall,
-        ),
-      ]),
-      trailing: Obx(() => IconButton(
-            key: Key('msg_${s.buyerId}'),
-            tooltip: 'Message student',
-            style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: s.buyerId.isEmpty || controller.opening.contains(s.buyerId) ? null : () => controller.message(s),
-            icon: controller.opening.contains(s.buyerId)
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.chat_bubble_outline_rounded),
-          )),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: LuxeSurface(
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
+                if (s.status != null) ...[const SizedBox(width: 8), LuxeBadge(s.status!.label, tone: _toneOf(s.status!))],
+              ]),
+              if (s.maskedEmail != null) Text(StudentRow.mask(s.maskedEmail!), style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              if (s.productName != null) Text(s.productName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              if (s.progressPct != null) ...[
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(minHeight: 6, value: (s.progressPct!.clamp(0, 100)) / 100))),
+                  const SizedBox(width: 8),
+                  Text('${s.progressPct}%', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                ]),
+              ],
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(meta, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+              ],
+            ]),
+          ),
+          Obx(() => IconButton(
+                key: Key('msg_${s.buyerId}'),
+                tooltip: 'Message student',
+                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: s.buyerId.isEmpty || controller.opening.contains(s.buyerId) ? null : () => controller.message(s),
+                icon: controller.opening.contains(s.buyerId)
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.chat_bubble_outline_rounded),
+              )),
+        ]),
+      ),
     );
   }
 }

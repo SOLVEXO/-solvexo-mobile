@@ -1,13 +1,12 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_seo/controllers/seller_seo_controller.dart';
 import 'package:book_store_app/app/modules/seller_seo/widgets/seo_overview_widgets.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -17,76 +16,38 @@ class SellerSeoView extends GetView<SellerSeoController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: const CustomAppBarTwo(title: 'SEO'),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primaryColor),
-          );
-        }
+        if (controller.isLoading.value) return const ListSkeleton(rows: 4, rowHeight: 110);
+        final locked = controller.lockedMessage.value;
+        if (locked != null) return PlanLockedCard(title: 'SEO tools are not on your plan', message: locked);
         final dashboard = controller.dashboard.value;
+        if (controller.loadFailed.value && dashboard == null) {
+          return ErrorRetry(message: 'Could not load your SEO overview.', onRetry: controller.refresh);
+        }
         return CustomRefreshWrapper(
           onRefresh: controller.refresh,
           child: ListView(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, BaseSpacing.xxl * 2),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 48),
             children: [
-              if (dashboard != null) SeoCompletenessCard(data: dashboard),
-              SizedBox(height: BaseSpacing.sm),
+              if (dashboard != null) ...[SeoCompletenessCard(data: dashboard), const SizedBox(height: 12)],
               SeoStoreMetaCard(controller: controller),
-              SizedBox(height: BaseSpacing.sm),
+              const SizedBox(height: 12),
               SeoChecklistCard(controller: controller),
-              SizedBox(height: BaseSpacing.sm),
-              _ManageProductsCard(onTap: () => Get.toNamed(Routes.sellerSeoProducts)),
+              const SizedBox(height: 12),
+              LuxeSurface(
+                child: SellerSectionRow(
+                  icon: Icons.inventory_2_outlined,
+                  title: 'Product SEO',
+                  subtitle: 'Meta titles, bulk template, CSV export',
+                  onTap: () => Get.toNamed(Routes.sellerSeoProducts),
+                ),
+              ),
             ],
           ),
         );
       }),
-    );
-  }
-}
-
-class _ManageProductsCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _ManageProductsCard({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(BaseSpacing.sm + 2),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(
-                    text: 'Product SEO',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  SizedBox(height: 2),
-                  CustomText(
-                    text: 'Edit per-product meta titles, apply a bulk template, or export a CSV',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.tiny,
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.gray600),
-          ],
-        ),
-      ),
     );
   }
 }

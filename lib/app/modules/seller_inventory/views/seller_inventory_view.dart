@@ -1,8 +1,13 @@
 import 'package:book_store_app/app/data/repositories/seller_inventory_repository.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_inventory/controllers/seller_inventory_controller.dart';
 import 'package:book_store_app/app/modules/seller_products/controllers/seller_products_controller.dart';
 import 'package:book_store_app/app/modules/seller_products/widgets/product_list_actions.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -24,7 +29,7 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('Inventory')),
+            appBar: const CustomAppBarTwo(title: 'Inventory'),
             body: _body(context),
             bottomNavigationBar: _bottomBar(context),
           ),
@@ -32,10 +37,16 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
   }
 
   Widget _body(BuildContext context) {
-    if (controller.isLoading.value) return const ListSkeleton();
-    if (controller.failed.value) return ErrorRetry(message: 'Could not load your inventory.', onRetry: controller.load);
+    final firstLoad = controller.isLoading.value && controller.products.isEmpty && controller.query.value.isEmpty;
+    if (firstLoad) return const ListSkeleton();
+    if (controller.failed.value && controller.products.isEmpty && controller.query.value.isEmpty) {
+      return ErrorRetry(message: 'Could not load your inventory.', onRetry: controller.load);
+    }
     final s = controller.stats.value;
+    // The search box stays on screen while a search reloads the list.
+    final searching = controller.isLoading.value;
     return RefreshIndicator(
+      color: Luxe.goldDeep,
       onRefresh: controller.load,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
@@ -43,43 +54,52 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
           return false;
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                _Stat('In stock', s.inStock),
-                _Stat('Low', s.lowStock, warn: s.lowStock > 0),
-                _Stat('Out', s.outOfStock, warn: s.outOfStock > 0),
-                _Stat('Unlimited', s.unlimited),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Column(children: [
+                IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Expanded(child: SellerStatCard(label: 'In stock', count: s.inStock, icon: Icons.inventory_2_outlined)),
+                    const SizedBox(width: 10),
+                    Expanded(child: SellerStatCard(label: 'Low', count: s.lowStock, icon: Icons.warning_amber_rounded)),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Expanded(child: SellerStatCard(label: 'Out', count: s.outOfStock, icon: Icons.remove_shopping_cart_outlined)),
+                    const SizedBox(width: 10),
+                    Expanded(child: SellerStatCard(label: 'Unlimited', count: s.unlimited, icon: Icons.all_inclusive_rounded)),
+                  ]),
+                ),
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: TextField(
-                key: const Key('inventorySearch'),
-                onChanged: controller.onSearch,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Search products',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _InventorySearch(controller: controller),
             ),
-            if (controller.products.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 60),
-                child: EmptyMessage(
-                  icon: Icons.inventory_2_outlined,
-                  title: 'No physical products',
-                  body: 'Stock is tracked for physical products. Digital products have no stock.',
-                ),
+            if (searching)
+              const SizedBox(height: 260, child: ListSkeleton(rows: 3, rowHeight: 72))
+            else if (controller.failed.value)
+              SizedBox(height: 260, child: ErrorRetry(message: 'Could not load your inventory.', onRetry: controller.load))
+            else if (controller.products.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: controller.query.value.isNotEmpty
+                    ? const EmptyMessage(icon: Icons.search_off_rounded, title: 'No products match your search', body: 'Try a different keyword')
+                    : const EmptyMessage(
+                        icon: Icons.inventory_2_outlined,
+                        title: 'No physical products',
+                        body: 'Stock is tracked for physical products. Digital products have no stock.',
+                      ),
               )
             else
               for (final p in controller.products) _Row(product: p, controller: controller),
             if (controller.isLoadingMore.value)
-              const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+              const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(color: Luxe.goldDeep))),
           ],
         ),
       ),
@@ -87,57 +107,54 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
   }
 
   Widget? _bottomBar(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
+    final decoration = BoxDecoration(color: cs.surface, border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: .7))));
     if (controller.selectedIds.isNotEmpty) {
-      return Material(
-        color: scheme.secondaryContainer,
+      return Container(
+        decoration: decoration,
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
             child: Row(children: [
-              IconButton(
-                tooltip: 'Clear selection',
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: controller.selectedIds.clear,
-                icon: const Icon(Icons.close_rounded),
-              ),
-              Expanded(child: Text('${controller.selectedIds.length} selected')),
-              for (final m in BulkStockMode.values)
-                TextButton(
-                  key: Key('bulk_${m.name}'),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: controller.saving.value ? null : () => _bulk(m),
-                  child: Text(switch (m) { BulkStockMode.set => 'Set', BulkStockMode.add => 'Add', BulkStockMode.subtract => 'Subtract' }),
+              Semantics(
+                button: true,
+                label: 'Clear selection',
+                child: GestureDetector(
+                  onTap: controller.selectedIds.clear,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(width: 48, height: 48, child: Icon(Icons.close_rounded, color: cs.onSurface)),
                 ),
+              ),
+              Expanded(child: Text('${controller.selectedIds.length} selected', style: const TextStyle(fontWeight: FontWeight.w600))),
+              for (final m in BulkStockMode.values) ...[
+                LuxeButton(
+                  key: Key('bulk_${m.name}'),
+                  label: switch (m) { BulkStockMode.set => 'Set', BulkStockMode.add => 'Add', BulkStockMode.subtract => 'Subtract' },
+                  expand: false,
+                  height: 44,
+                  style: m == BulkStockMode.set ? LuxeButtonStyle.ink : LuxeButtonStyle.ghost,
+                  onPressed: controller.saving.value ? null : () => _bulk(m),
+                ),
+                const SizedBox(width: 6),
+              ],
             ]),
           ),
         ),
       );
     }
     if (!controller.dirty) return null;
-    return Material(
-      color: scheme.surfaceContainerHigh,
+    return Container(
+      decoration: decoration,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Row(children: [
-            Expanded(child: Text('${controller.pending.length} unsaved change${controller.pending.length == 1 ? '' : 's'}')),
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-              onPressed: controller.saving.value ? null : controller.discard,
-              child: const Text('Discard'),
-            ),
+            Expanded(child: Text('${controller.pending.length} unsaved change${controller.pending.length == 1 ? '' : 's'}', style: const TextStyle(fontWeight: FontWeight.w600))),
+            LuxeButton(label: 'Discard', expand: false, height: 48, style: LuxeButtonStyle.ghost, onPressed: controller.saving.value ? null : controller.discard),
             const SizedBox(width: 8),
-            FilledButton(
-              key: const Key('saveStock'),
-              style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
-              onPressed: controller.saving.value ? null : _save,
-              child: controller.saving.value
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Save'),
-            ),
+            LuxeButton(key: const Key('saveStock'), label: 'Save', expand: false, height: 48, loading: controller.saving.value, onPressed: controller.saving.value ? null : _save),
           ]),
         ),
       ),
@@ -156,19 +173,16 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
   }
 
   Future<void> _bulk(BulkStockMode m) async {
-    final value = await Get.bottomSheet<int>(
+    final value = await showSellerSheet<int>(
       _NumberSheet(
         title: switch (m) {
           BulkStockMode.set => 'Set stock to',
           BulkStockMode.add => 'Add to stock',
           BulkStockMode.subtract => 'Subtract from stock',
         },
-        label: 'Quantity',
-        helper: '0 to 100,000',
+        label: 'Quantity (0 to 100,000)',
         validate: SellerInventoryController.validateBulkValue,
       ),
-      isScrollControlled: true,
-      backgroundColor: Get.theme.colorScheme.surface,
     );
     if (value == null) return;
     if (m == BulkStockMode.set && value == 0) {
@@ -180,45 +194,44 @@ class SellerInventoryView extends GetView<SellerInventoryController> {
   }
 }
 
+/// Search box that owns its text (and keeps it while the list reloads).
+class _InventorySearch extends StatefulWidget {
+  const _InventorySearch({required this.controller});
+  final SellerInventoryController controller;
+
+  @override
+  State<_InventorySearch> createState() => _InventorySearchState();
+}
+
+class _InventorySearchState extends State<_InventorySearch> {
+  late final TextEditingController _c = TextEditingController(text: widget.controller.query.value);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SellerSearchField(
+        key: const Key('inventorySearch'),
+        controller: _c,
+        hint: 'Search products',
+        onChanged: widget.controller.onSearch,
+      );
+}
+
 Future<bool> _confirm(String title, String body, String action) async =>
     await Get.dialog<bool>(AlertDialog(
-      title: Text(title),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(title, style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600)),
       content: Text(body),
       actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: () => Get.back(result: false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: () => Get.back(result: true),
-          child: Text(action),
-        ),
+        LuxeButton(label: 'Cancel', expand: false, height: 44, style: LuxeButtonStyle.ghost, onPressed: () => Get.back(result: false)),
+        LuxeButton(label: action, expand: false, height: 44, onPressed: () => Get.back(result: true)),
       ],
     )) ??
     false;
-
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, {this.warn = false});
-  final String label;
-  final int value;
-  final bool warn;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: warn ? scheme.errorContainer : scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text('$label  $value',
-          style: TextStyle(fontWeight: FontWeight.w600, color: warn ? scheme.onErrorContainer : scheme.onSurface)),
-    );
-  }
-}
 
 class _Row extends StatelessWidget {
   const _Row({required this.product, required this.controller});
@@ -228,116 +241,151 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = product;
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final editable = SellerInventoryController.editable(p);
     return Obx(() {
       final selected = controller.selectedIds.contains(p.id);
       final changed = controller.pending.containsKey(p.id);
       final stock = controller.shownStock(p);
       final low = p.stock != null && stock <= p.lowStockThreshold;
-      return ListTile(
+      final note = [
+        'Low-stock limit ${p.lowStockThreshold}${p.hasCustomThreshold ? '' : ' (default)'}',
+        if (!editable && p.variantCount > 1) '${p.variantCount} variants – edit in the product',
+      ].join(' · ');
+      return Padding(
         key: Key('inv_${p.id}'),
-        minVerticalPadding: 10,
-        selected: selected,
-        onLongPress: () => controller.toggleSelect(p.id),
-        onTap: controller.selectedIds.isNotEmpty ? () => controller.toggleSelect(p.id) : null,
-        leading: selected ? Icon(Icons.check_circle_rounded, color: t.colorScheme.primary) : null,
-        title: Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          [
-            if (p.stock == null) 'Unlimited' else if (stock == 0) 'Out of stock' else if (low) 'Low stock',
-            'Low-stock limit ${p.lowStockThreshold}${p.hasCustomThreshold ? '' : ' (default)'}',
-            if (!editable && p.variantCount > 1) '${p.variantCount} variants – edit in the product',
-          ].join(' · '),
-          style: TextStyle(color: stock == 0 || low ? t.colorScheme.error : null),
-        ),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (editable) ...[
-            IconButton(
-              key: Key('minus_${p.id}'),
-              tooltip: 'Less',
-              style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-              onPressed: stock > 0 ? () => controller.bump(p, -1) : null,
-              icon: const Icon(Icons.remove_rounded),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: GestureDetector(
+          onLongPress: () => controller.toggleSelect(p.id),
+          onTap: controller.selectedIds.isNotEmpty ? () => controller.toggleSelect(p.id) : null,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: selected ? Luxe.gold : cs.outlineVariant.withValues(alpha: .7), width: selected ? 2 : 1),
             ),
-            InkWell(
-              onTap: () => _typeStock(p),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                child: Center(
-                  child: Text('$stock',
-                      key: Key('stock_${p.id}'),
-                      style: TextStyle(fontWeight: FontWeight.w700, color: changed ? t.colorScheme.primary : null)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      if (p.stock == null) const LuxeBadge('Unlimited', tone: LuxeTone.muted) else if (stock == 0) const LuxeBadge('Out of stock', tone: LuxeTone.bad) else if (low) const LuxeBadge('Low stock', tone: LuxeTone.warn),
+                      if (changed) const LuxeBadge('Unsaved', tone: LuxeTone.gold),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text(note, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                  ]),
                 ),
               ),
-            ),
-            IconButton(
-              key: Key('plus_${p.id}'),
-              tooltip: 'More',
-              style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-              onPressed: () => controller.bump(p, 1),
-              icon: const Icon(Icons.add_rounded),
-            ),
-          ] else
-            Text(p.stockLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
-          PopupMenuButton<String>(
-            key: Key('invMenu_${p.id}'),
-            tooltip: 'More',
-            style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-            onSelected: (v) => v == 'limit' ? _limit(p) : _history(p),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'limit', child: Text('Low-stock limit')),
-              PopupMenuItem(value: 'history', child: Text('Stock history')),
-            ],
+              if (editable) ...[
+                _Step(key: Key('minus_${p.id}'), icon: Icons.remove_rounded, label: 'Less', onTap: stock > 0 ? () => controller.bump(p, -1) : null),
+                GestureDetector(
+                  onTap: () => _typeStock(p),
+                  behavior: HitTestBehavior.opaque,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    child: Center(
+                      child: Text('$stock',
+                          key: Key('stock_${p.id}'),
+                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 18, fontWeight: FontWeight.w700, color: changed ? Luxe.goldDeep : cs.onSurface)),
+                    ),
+                  ),
+                ),
+                _Step(key: Key('plus_${p.id}'), icon: Icons.add_rounded, label: 'More', onTap: () => controller.bump(p, 1)),
+              ] else
+                Padding(padding: const EdgeInsets.only(top: 12, right: 6), child: Text(p.stockLabel, style: const TextStyle(fontWeight: FontWeight.w700))),
+              PopupMenuButton<String>(
+                key: Key('invMenu_${p.id}'),
+                tooltip: 'More',
+                style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                onSelected: (v) => v == 'limit' ? _limit(p) : _history(p),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'limit', child: Text('Low-stock limit')),
+                  PopupMenuItem(value: 'history', child: Text('Stock history')),
+                ],
+              ),
+            ]),
           ),
-        ]),
+        ),
       );
     });
   }
 
   Future<void> _typeStock(SellerProduct p) async {
-    final v = await Get.bottomSheet<int>(
+    final v = await showSellerSheet<int>(
       _NumberSheet(
         title: 'Stock',
         label: 'Stock',
         initial: '${controller.shownStock(p)}',
         validate: SellerProductsController.validateStock,
       ),
-      isScrollControlled: true,
-      backgroundColor: Get.theme.colorScheme.surface,
     );
     if (v != null) controller.setPending(p, v);
   }
 
   Future<void> _limit(SellerProduct p) async {
-    final v = await Get.bottomSheet<int>(
+    final v = await showSellerSheet<int>(
       _NumberSheet(
         title: 'Low-stock limit',
-        label: 'Warn me at',
-        helper: '0 to 1000. Default is 10.',
+        label: 'Warn me at (0 to 1000, default 10)',
         initial: '${p.lowStockThreshold}',
         validate: SellerInventoryController.validateThreshold,
         resetLabel: p.hasCustomThreshold ? 'Use default' : null,
       ),
-      isScrollControlled: true,
-      backgroundColor: Get.theme.colorScheme.surface,
     );
     if (v == null) return;
     await controller.setThreshold(p, v < 0 ? null : v);
   }
 
-  Future<void> _history(SellerProduct p) => Get.bottomSheet(
-        _HistorySheet(product: p, load: () => controller.history(p)),
-        isScrollControlled: true,
-        backgroundColor: Get.theme.colorScheme.surface,
-      );
+  Future<void> _history(SellerProduct p) =>
+      showSellerSheet(_HistorySheet(product: p, load: () => controller.history(p)));
+}
+
+/// 44 px round stepper button.
+class _Step extends StatelessWidget {
+  const _Step({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: onTap == null ? cs.surfaceContainerHighest : Luxe.gold.withValues(alpha: .18)),
+              child: Icon(icon, size: 20, color: onTap == null ? cs.outline : Luxe.goldDeep),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Validated whole-number entry. Returns the number, or -1 for [resetLabel].
 class _NumberSheet extends StatefulWidget {
-  const _NumberSheet({required this.title, required this.label, required this.validate, this.helper, this.initial = '', this.resetLabel});
+  const _NumberSheet({required this.title, required this.label, required this.validate, this.initial = '', this.resetLabel});
   final String title, label, initial;
-  final String? helper, resetLabel;
+  final String? resetLabel;
   final String? Function(String) validate;
 
   @override
@@ -362,41 +410,19 @@ class _NumberSheetState extends State<_NumberSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('numberField'),
-          controller: _c,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: widget.label,
-            helperText: widget.helper,
-            errorText: _error,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
+    return SellerSheetFrame(
+      title: widget.title,
+      children: [
+        LuxeField(key: const Key('numberField'), label: widget.label, controller: _c, keyboardType: TextInputType.number, errorText: _error),
+        const SizedBox(height: 16),
         Row(children: [
-          if (widget.resetLabel != null)
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-              onPressed: () => Get.back(result: -1),
-              child: Text(widget.resetLabel!),
-            ),
-          const Spacer(),
-          FilledButton(
-            key: const Key('numberOk'),
-            style: FilledButton.styleFrom(minimumSize: const Size(96, 48)),
-            onPressed: _submit,
-            child: const Text('OK'),
-          ),
+          if (widget.resetLabel != null) ...[
+            Expanded(child: LuxeButton(label: widget.resetLabel!, style: LuxeButtonStyle.ghost, height: 52, onPressed: () => Get.back(result: -1))),
+            const SizedBox(width: 10),
+          ],
+          Expanded(child: LuxeButton(key: const Key('numberOk'), label: 'OK', height: 52, onPressed: _submit)),
         ]),
-      ]),
+      ],
     );
   }
 }
@@ -426,17 +452,18 @@ class _HistorySheetState extends State<_HistorySheet> {
   @override
   Widget build(BuildContext context) {
     final df = DateFormat('d MMM y, h:mm a');
+    final cs = Theme.of(context).colorScheme;
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.6,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text('Stock history', style: Theme.of(context).textTheme.titleMedium),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+            child: Text('Stock history', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text('${widget.product.name} · last 20 changes', maxLines: 1, overflow: TextOverflow.ellipsis),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text('${widget.product.name} · last 20 changes', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.onSurfaceVariant)),
           ),
           Expanded(
             child: FutureBuilder<List<StockHistoryEntry>>(
@@ -448,10 +475,10 @@ class _HistorySheetState extends State<_HistorySheet> {
                 }
                 final items = snap.data ?? const [];
                 if (items.isEmpty) return const EmptyMessage(icon: Icons.history_rounded, title: 'No stock changes yet');
-                return ListView(children: [
+                return ListView(padding: const EdgeInsets.symmetric(horizontal: 8), children: [
                   for (final e in items)
                     ListTile(
-                      title: Text('${e.from ?? '–'} → ${e.to ?? '–'}'),
+                      title: Text('${e.from ?? '–'} → ${e.to ?? '–'}', style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text([sourceLabel(e.source), if (e.at != null) df.format(e.at!.toLocal())].join(' · ')),
                     ),
                 ]);

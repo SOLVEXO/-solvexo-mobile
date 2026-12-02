@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
@@ -33,7 +32,7 @@ class PlatformStatsStrip extends StatelessWidget {
             horizontal: BaseSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: Get.theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(BaseRadius.lg),
             boxShadow: BaseShadows.forLevel(BaseElevation.level1),
           ),
@@ -87,7 +86,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 30, color: AppColors.lightGrey2);
+    return Container(width: 1, height: 30, color: Get.theme.colorScheme.outlineVariant);
   }
 }
 
@@ -115,9 +114,9 @@ class _StatTile extends StatelessWidget {
           children: [
             CustomText(
               text: value,
-              color: AppColors.black2,
+              color: Get.theme.colorScheme.onSurface,
               fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
             isIcon
                 ? SvgIcon(assetName: assetName, size: 15)
@@ -127,7 +126,7 @@ class _StatTile extends StatelessWidget {
         SizedBox(height: BaseSpacing.xxs / 2),
         CustomText(
           text: label,
-          color: AppColors.gray600,
+          color: Get.theme.colorScheme.onSurfaceVariant,
           fontSize: AppFontSize.tiny,
           fontWeight: FontWeight.w400,
           maxLines: 1,

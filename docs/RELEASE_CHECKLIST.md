@@ -1,4 +1,103 @@
-# Release checklist (Phase 7 hardening)
+# Release checklist
+
+## Part A. Store steps left for the owner (nothing here has been done or uploaded)
+
+Status of the code on `design-luxe` (session 15, 2026-12-02): `flutter analyze`
+clean, `flutter test` passing, `flutter build appbundle --release` (81.6 MB) and
+`flutter build ios --release --no-codesign` (Runner.app 104.8 MB) both compile.
+No build was uploaded and no store setting was changed.
+
+### Version
+- `pubspec.yaml` says `1.0.0+1`. The line before the 2026-11-24 identity change
+  ended at `1.0.11+15` under the old app id. `com.edudeen.app` is a **new** Play
+  listing, so I assume nothing has been uploaded under it yet (last uploaded
+  versionCode = none) and that 15 is the highest code any earlier build used.
+- Proposal: **versionName `1.1.0`, versionCode `16`** (above everything seen).
+  Set `version: 1.1.0+16` in `pubspec.yaml` in the release commit, tag
+  `v1.1.0+16`. **Please confirm the highest versionCode you ever uploaded**; if
+  it is higher than 15, use that number + 1. Every upload (Android and iOS) needs
+  a higher build number than the last, even for the same versionName.
+
+### Google Play
+- [ ] Create the app **Edudeen** (`com.edudeen.app`) and enrol in Play App Signing.
+- [ ] Upload `app-release.aab` to **Internal testing** first; add testers.
+- [ ] **Data safety** form: use the draft in Part B (R7) and confirm with legal.
+- [ ] **Privacy policy** URL: `https://www.edudeen.com/privacy-policy`.
+- [ ] **Delete account** URL: `https://www.edudeen.com/delete-account` (also in the app).
+- [ ] Content rating, target audience (children are managed by a parent account:
+      answer the Families questions accordingly), ads = none, news = no.
+- [ ] Copy the **app signing SHA-1 and SHA-256** (Play Console > App integrity)
+      into: Firebase (Android app `com.edudeen.app`), the Google Sign-In Android
+      OAuth client, and `docs/deep-links/assetlinks.json` (then host it).
+- [ ] **Closed testing**: new personal Play accounts must run a closed test with
+      at least 12 testers for **14 days** before production. Start it as soon as
+      internal testing is clean.
+- [ ] Store listing: name, short and full description (English; Urdu optional),
+      screenshots (use the Luxe screens), feature graphic, icon 512 x 512.
+
+### Apple (App Store Connect / TestFlight)
+- [ ] App ID `com.edudeen.app` with Push, Associated Domains, Sign in with Apple.
+- [ ] Archive and upload from Xcode (the no-codesign build only proves it compiles).
+- [ ] App Privacy answers from Part B (R7); privacy + delete-account URLs as above.
+- [ ] Upload the APNs auth key to Firebase (push on iOS).
+
+### Firebase and keys
+- [ ] **Rotate the Firebase / Google API keys**: the keys in `google-services.json`,
+      `GoogleService-Info.plist`, `lib/firebase_options.dart` and the Maps key in
+      `AndroidManifest.xml` / `Info.plist` are in git history. They are client keys
+      (not secrets) but must be **restricted** (Android package + SHA, iOS bundle id,
+      API list) in Google Cloud Console; rotate any that are unrestricted.
+- [ ] Re-download `google-services.json` / `GoogleService-Info.plist` after adding the
+      signing SHA, and re-run `flutterfire configure` if the project changes.
+- [ ] Backend `firebase-admin` service account must be the same Firebase project.
+- [ ] Optional: create the Sentry project and pass `--dart-define=SENTRY_DSN=...` in the
+      release build command (never commit the DSN).
+
+### Website and backend (not part of this repo)
+- [ ] Host `https://edudeen.com/.well-known/assetlinks.json` and
+      `apple-app-site-association` (templates in `docs/deep-links/`) with the real
+      SHA-256 and team id; then test a link on a real phone.
+- [ ] Review `docs/BACKEND_GAPS.md` and decide which items to fix before launch
+      (B1 checkout line currency, B3 seller list quantity, B6 display vs charge currency).
+- [ ] Production onboarding slides exist (without them the app skips onboarding).
+
+### Real-phone Android checklist (do on a physical phone, release build)
+- [ ] Install the internal-testing build; cold start shows splash then onboarding.
+- [ ] Sign up, verify, log in, log out; buyer and seller switch; Google sign-in works
+      with the Play-signed build.
+- [ ] Browse, search, product page, add to cart, checkout up to the payment step;
+      place **one real Cash on Delivery order** and cancel it.
+- [ ] Urdu: switch language, check Home, Cart, Checkout, Account (right to left).
+- [ ] Large text (Settings > Font size > largest) on Home, Cart, Checkout, seller Orders.
+- [ ] Back button and the Android 14 back gesture; rotate the phone on Home and Checkout (no broken layout).
+- [ ] Push: register token, send a test notification, tap it (opens the right page).
+- [ ] Deep link `https://edudeen.com/product/<real slug>` opens the app (after hosting).
+- [ ] Camera and photo picker for a review or product photo; location "Pick on map".
+- [ ] Scroll Home and seller Products for 30 seconds (no stutter); airplane mode shows
+      error states with Retry, not a blank page.
+
+### Release configuration audit (checked 2026-12-02)
+| Check | Result |
+|---|---|
+| Release API URL | `https://api.edudeen.com` (found in the compiled release code; `localhost` / `10.0.2.2` not present) |
+| Debug/profile without `API_BASE_URL` | uses the local API, never production (test added) |
+| `usesCleartextTraffic` | `false` in the merged release manifest (`true` only in `src/debug`) |
+| Predictive back | `enableOnBackInvokedCallback="true"` |
+| `AppFeatures.digitalPurchases` | `false` |
+| Debug hooks, test accounts, seed code in release | none: `config/local.json`, `dev.json`, `test_accounts.json` are git-ignored and not in the bundle; debug logging is behind `kDebugMode` and `debugPrint` is silenced in release |
+| Sentry DSN | read from `--dart-define`, off by default |
+| Stripe publishable key | from `--dart-define`; empty = card hidden |
+| Signing | `android/key.properties` (git-ignored); release build refuses to use the debug key |
+| Secrets in the repo | none found for secret keys, passwords, tokens or private keys. Only public client keys (Firebase `AIza...` in `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`; Maps key in the manifests): restrict and rotate as above |
+| Permissions | audio, ad id and media/storage permissions removed in the manifest |
+
+### Build sizes (this machine, release)
+| Artifact | Size |
+|---|---|
+| `build/app/outputs/bundle/release/app-release.aab` | 81.6 MB (Play serves a smaller per-device APK) |
+| `build/ios/iphoneos/Runner.app` (no codesign) | 104.8 MB uncompressed |
+
+## Part B. Reference: R1-R7 tracker from the earlier release-prep phase
 
 Tracks R1-R7 (docs §10, §13, §14 phase 7). `[x]` = done in the app;
 "Owner" lines are things only the owner / web team / store accounts can do.

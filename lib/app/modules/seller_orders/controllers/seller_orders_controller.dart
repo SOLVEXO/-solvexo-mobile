@@ -1,5 +1,9 @@
 import 'package:book_store_app/app/data/repositories/seller_orders_repository.dart';
+import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
+import 'package:book_store_app/app/modules/seller_orders/models/seller_order_extras.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
+import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -216,6 +220,16 @@ class SellerOrder {
   final String? giftNote;
   final String? buyerPhone;
 
+  /// From the seller-order detail call (null on list rows): order currency,
+  /// the cash the rider collects, the dates of the package and its courier.
+  final String? currency;
+  final double? codAmount;
+  final DateTime? createdAt;
+  final DateTime? shippedAt;
+  final DateTime? deliveredAt;
+  final DateTime? cancelledAt;
+  final OrderTrackingInfo? tracking;
+
   const SellerOrder({
     required this.id,
     required this.orderNumber,
@@ -236,6 +250,13 @@ class SellerOrder {
     this.cancelReason,
     this.giftNote,
     this.buyerPhone,
+    this.currency,
+    this.codAmount,
+    this.createdAt,
+    this.shippedAt,
+    this.deliveredAt,
+    this.cancelledAt,
+    this.tracking,
   });
 
   /// Only while the package still has to go out.
@@ -266,6 +287,7 @@ class SellerOrder {
       !isPaid &&
       effectiveCodCollector == 'seller' &&
       status != OrderStatus.completed &&
+      status != OrderStatus.cancelled &&
       status != OrderStatus.refunded;
 
   bool get isPartiallyPaid => paymentStatus == 'partially_paid';
@@ -281,6 +303,7 @@ class SellerOrder {
   bool get canUpdateStatus =>
       isPhysical &&
       status != OrderStatus.completed &&
+      status != OrderStatus.cancelled &&
       status != OrderStatus.refunded;
 
   SellerOrder copyWith({bool? isPaid, OrderStatus? status}) => SellerOrder(
@@ -303,7 +326,65 @@ class SellerOrder {
         cancelReason: cancelReason,
         giftNote: giftNote,
         buyerPhone: buyerPhone,
+        currency: currency,
+        codAmount: codAmount,
+        createdAt: createdAt,
+        shippedAt: shippedAt,
+        deliveredAt: deliveredAt,
+        cancelledAt: cancelledAt,
+        tracking: tracking,
       );
+
+  /// Builds the order from the single-order detail answer
+  /// (`GET orders/seller-orders/:storeId/:orderId`), keeping what only the
+  /// list row knows (fulfilment mode, ship-by, payment status).
+  factory SellerOrder.fromDetailJson(Map<String, dynamic> json, SellerOrder previous) {
+    final amounts = json['amounts'] is Map ? json['amounts'] as Map : const {};
+    final merged = <String, dynamic>{
+      ...json,
+      'amount': (amounts['buyerPays'] as num?) ?? previous.amount,
+      'fulfillmentMode': previous.fulfillmentMode,
+      'paymentStatus': previous.paymentStatus,
+      'shipBy': previous.shipBy?.toIso8601String(),
+    };
+    final base = SellerOrder.fromApiJson(merged);
+    return SellerOrder(
+      id: base.id.isEmpty ? previous.id : base.id,
+      orderNumber: base.orderNumber,
+      customerName: base.customerName,
+      customerEmail: base.customerEmail,
+      amount: base.amount,
+      date: base.date,
+      status: base.status,
+      isPaid: base.isPaid,
+      paymentType: base.paymentType,
+      fulfillmentMode: previous.fulfillmentMode,
+      codCollector: base.codCollector,
+      paymentStatus: previous.paymentStatus,
+      items: base.items,
+      shippingAddress: base.shippingAddress,
+      shipBy: previous.shipBy,
+      paidAt: previous.paidAt,
+      cancelReason: base.cancelReason,
+      giftNote: base.giftNote,
+      buyerPhone: base.buyerPhone,
+      currency: json['currency']?.toString(),
+      codAmount: (json['codAmount'] as num?)?.toDouble(),
+      createdAt: _date(json['date']),
+      shippedAt: _date(json['shippedAt']),
+      deliveredAt: _date(json['deliveredAt']),
+      cancelledAt: _date(json['cancelledAt']),
+      tracking: OrderTrackingInfo.fromJson(json['tracking']),
+    );
+  }
+
+  /// What the rider collects: the server's COD amount, else the order amount.
+  double get cashDue => (codAmount ?? 0) > 0 ? codAmount! : amount;
+
+  /// Amount text for this order: in the order's own currency when the server
+  /// sent one, else the store's.
+  String money(num value) =>
+      (currency ?? '').isNotEmpty ? Money.format(value, currency) : StoreCurrency.format(value);
 
   factory SellerOrder.fromApiJson(Map<String, dynamic> json) {
     final customer = (json['customer'] as Map<String, dynamic>?) ?? {};
@@ -349,6 +430,10 @@ class SellerOrder {
       cancelReason: _str(json['cancelReason'] ?? json['cancellationReason']),
       giftNote: _str(json['giftMessage'] ?? json['giftNote']),
       buyerPhone: _str(customer['phone'] ?? rawAddress?['phone'] ?? json['buyerPhone']),
+      // The list row carries the order's own currency too (a PKR order in a
+      // USD store); amounts are in it, never in the store's currency.
+      currency: _str(json['currency']),
+      createdAt: _date(json['date']),
     );
   }
 
@@ -403,7 +488,9 @@ class SellerOrder {
 // ── Controller ────────────────────────────────────────────────────────────────
 
 class SellerOrdersController extends GetxController {
-  final _repo = SellerOrdersRepository();
+  SellerOrdersController({SellerOrdersRepository? repo}) : _repo = repo ?? SellerOrdersRepository();
+
+  final SellerOrdersRepository _repo;
 
   final RxBool isLoading = true.obs;
   final RxBool isLoadingMore = false.obs;
@@ -517,6 +604,20 @@ class SellerOrdersController extends GetxController {
     } finally {
       _updatingStatusIds.remove(orderId);
     }
+  }
+
+  /// Asks first ("Mark Rs X as received for this package of order #N?"), then
+  /// runs the existing call. Returns false when the seller said no.
+  Future<bool> confirmAndMarkPaid(SellerOrder order) async {
+    final ok = await LuxeDialog.show(
+      title: 'Mark as paid?',
+      message: markPaidMessage(amountText: order.money(order.cashDue), orderNumber: order.orderNumber),
+      icon: Icons.payments_outlined,
+      confirmLabel: 'Mark as paid',
+      confirmKey: const Key('confirmMarkPaid'),
+    );
+    if (ok != true) return false;
+    return markOrderPaid(order.id);
   }
 
   Future<bool> markOrderPaid(String orderId) async {

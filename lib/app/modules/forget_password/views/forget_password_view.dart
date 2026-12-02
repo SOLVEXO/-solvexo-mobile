@@ -1,52 +1,43 @@
-import 'package:book_store_app/app/components/custom_app_bar_two.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/forget_password/controllers/forget_password_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/base_view_screen.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
 
 class ForgetPasswordView extends StatelessWidget {
   const ForgetPasswordView({super.key});
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ForgotPasswordController>();
-    return BaseViewScreen(
-      controller: controller,
-      backgroundColor: AppColors.white,
-      appBar: CustomAppBarTwo(title: "Forget Password"),
-      padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md + 4, vertical: BaseSpacing.md + 4),
-      child: Column(
-        children: [
-          CustomText(
-            text: "Enter your email that exist on your account for reset your password, You will recieve OTP(One Time Password) on this email's inbox!",
-            color: AppColors.gray600,
-            fontSize: AppFontSize.extraSmall,
-          ),
-          SizedBox(height: BaseSpacing.md),
-          CustomTextField(
-            fillColor: AppColors.background,
-            borderRadius: BorderRadius.circular(BaseRadius.md),
-            hintText: "Enter your existing email!",
+    return LuxeAuthScaffold(
+      title: 'Forgot password'.tr,
+      subtitle:
+          "Enter your email that exist on your account for reset your password, You will recieve OTP(One Time Password) on this email's inbox!".tr,
+      children: [
+        LuxeRise(
+          order: 2,
+          child: LuxeField(
+            dark: true,
+            label: 'Email address'.tr,
             controller: controller.emailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
           ),
-          SizedBox(height: BaseSpacing.md),
-          Obx(
-            () => PrimaryButton(
-              label: controller.isLoading.value ? "Sending Otp..." : "Forget Password",
-              isLoading: controller.isLoading.value,
-              // Was unconditionally wired even while loading — could
-              // double-fire the request on a fast double-tap.
+        ),
+        const SizedBox(height: 18),
+        LuxeRise(
+          order: 3,
+          child: Obx(
+            () => LuxeButton(
+              label: (controller.isLoading.value ? 'Sending Otp...' : 'Send reset code').tr,
+              trailing: Icons.chevron_right_rounded,
+              loading: controller.isLoading.value,
+              // Never wired while loading: a fast double-tap must not fire twice.
               onPressed: controller.isLoading.value ? null : controller.sendOtp,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

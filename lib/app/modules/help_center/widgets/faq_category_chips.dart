@@ -1,8 +1,4 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/help_center_controller.dart';
@@ -17,9 +13,7 @@ String faqCategoryLabel(String value) {
       .join(' ');
 }
 
-/// Horizontal pill row for filtering FAQs by category — backed by
-/// [FaqController.categories]/[FaqController.selectedCategory], which
-/// already existed on the controller but had no UI wired to them.
+/// Category chips for filtering FAQs (Luxe).
 class FaqCategoryChips extends StatelessWidget {
   const FaqCategoryChips({super.key});
 
@@ -29,38 +23,21 @@ class FaqCategoryChips extends StatelessWidget {
     return Obx(() {
       if (controller.categories.length <= 1) return const SizedBox.shrink();
       return SizedBox(
-        height: 38,
-        child: ListView.separated(
+        height: 48,
+        child: LuxeEdgeFade(child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+          padding: const EdgeInsetsDirectional.only(start: 20, end: 40),
           itemCount: controller.categories.length,
-          separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.xs),
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (_, i) {
             final category = controller.categories[i];
-            final isSelected = controller.selectedCategory.value == category;
-            return PressableScale(
+            return LuxeChip(
+              label: faqCategoryLabel(category).tr,
+              selected: controller.selectedCategory.value == category,
               onTap: () => controller.filterByCategory(category),
-              child: AnimatedContainer(
-                duration: BaseMotion.fast,
-                padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md, vertical: BaseSpacing.xs),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryColor : AppColors.white,
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                  border: Border.all(
-                    color: isSelected ? AppColors.primaryColor : AppColors.lightGrey2,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: CustomText(
-                  text: faqCategoryLabel(category),
-                  color: isSelected ? AppColors.white : AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             );
           },
-        ),
+        )),
       );
     });
   }

@@ -2,11 +2,12 @@ import 'package:book_store_app/app/modules/support_chat/controllers/support_chat
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/app/routes/deep_link_router.dart';
 import 'package:book_store_app/config/app_config.dart';
-import 'package:book_store_app/core/theme/base_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/utils/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SupportChatView extends StatefulWidget {
@@ -65,45 +66,65 @@ class _SupportChatViewState extends State<SupportChatView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 64,
+        leadingWidth: 64,
+        leading: Center(
+          child: Semantics(
+            button: true,
+            label: 'Back'.tr,
+            child: GestureDetector(
+              onTap: () => Get.back(),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: cs.outlineVariant)),
+                child: const Icon(Icons.arrow_back_rounded, size: 22),
+              ),
+            ),
+          ),
+        ),
         title: Row(
           children: [
-            const CircleAvatar(
-              radius: 18,
-              backgroundColor: BaseColors.ink,
-              child: Icon(Icons.support_agent_rounded, color: Colors.white, size: 20),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(gradient: Luxe.goldGradient, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.support_agent_rounded, color: Luxe.onGold, size: 22),
             ),
-            const SizedBox(width: BaseSpacing.xs),
-            Text('Edudeen Help'.tr, style: theme.textTheme.titleLarge),
+            const SizedBox(width: 10),
+            Flexible(child: Text('Edudeen Help'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, fontWeight: FontWeight.w600, color: cs.onSurface))),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Contact Us'.tr,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             icon: const Icon(Icons.mail_outline_rounded),
             onPressed: () => Get.toNamed(Routes.contactUsView),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(
         children: [
           Obx(() => c.notice.value == null
               ? const SizedBox.shrink()
-              : MaterialBanner(
-                  content: Text(c.notice.value!),
-                  actions: [
-                    TextButton(
-                      onPressed: () => c.notice.value = null,
-                      child: Text('Close'.tr),
-                    ),
-                  ],
+              : Container(
+                  margin: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 4, 6),
+                  decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .12), borderRadius: BorderRadius.circular(16), border: Border.all(color: Luxe.gold.withValues(alpha: .4))),
+                  child: Row(children: [
+                    Expanded(child: Text(c.notice.value!, style: TextStyle(fontSize: 13, color: cs.onSurface))),
+                    TextButton(style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep), onPressed: () => c.notice.value = null, child: Text('Close'.tr)),
+                  ]),
                 )),
           Expanded(
             child: Obx(() => ListView.builder(
                   controller: _scroll,
-                  padding: const EdgeInsets.all(BaseSpacing.md),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
                   itemCount: c.messages.length + (c.sending.value ? 1 : 0),
                   itemBuilder: (_, i) {
                     if (i >= c.messages.length) return const _Typing();
@@ -111,36 +132,29 @@ class _SupportChatViewState extends State<SupportChatView> {
                   },
                 )),
           ),
+          // Quick replies.
           Obx(() => c.chips.isEmpty
               ? const SizedBox.shrink()
               : SizedBox(
                   height: 52,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
                     itemCount: c.chips.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: BaseSpacing.xs),
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (_, i) {
                       final chip = c.chips[i];
-                      return ActionChip(
-                        avatar: chip.link == null
-                            ? null
-                            : const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: Text(chip.label),
-                        onPressed: () => _onChip(chip),
-                      );
+                      return LuxeChip(label: chip.label, selected: false, icon: chip.link == null ? null : Icons.open_in_new_rounded, onTap: () => _onChip(chip));
                     },
                   ),
                 )),
-          Obx(() => c.pendingContactText.value == null
-              ? const SizedBox.shrink()
-              : _ContactCard(controller: c)),
+          Obx(() => c.pendingContactText.value == null ? const SizedBox.shrink() : _ContactCard(controller: c)),
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  BaseSpacing.md, BaseSpacing.xs, BaseSpacing.xs, BaseSpacing.xs),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 12, 8),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: TextField(
@@ -150,25 +164,33 @@ class _SupportChatViewState extends State<SupportChatView> {
                       maxLength: 1000,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
+                      cursorColor: Luxe.gold,
                       decoration: InputDecoration(
                         hintText: 'Type your question…'.tr,
                         counterText: '',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(BaseRadius.pill),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(BaseRadius.pill),
-                          borderSide: BorderSide.none,
-                        ),
+                        filled: true,
+                        fillColor: cs.surface,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: cs.outlineVariant)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: cs.outlineVariant)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: const BorderSide(color: Luxe.gold, width: 1.6)),
                       ),
                     ),
                   ),
-                  const SizedBox(width: BaseSpacing.xxs),
-                  Obx(() => IconButton.filled(
-                        tooltip: 'Send'.tr,
-                        onPressed: c.sending.value ? null : _send,
-                        icon: const Icon(Icons.send_rounded),
+                  const SizedBox(width: 8),
+                  Obx(() => Semantics(
+                        button: true,
+                        label: 'Send'.tr,
+                        child: GestureDetector(
+                          onTap: c.sending.value ? null : _send,
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(gradient: Luxe.goldGradient, shape: BoxShape.circle, boxShadow: Luxe.shadowGold),
+                            child: Icon(Icons.send_rounded, color: c.sending.value ? Luxe.onGold.withValues(alpha: .4) : Luxe.onGold),
+                          ),
+                        ),
                       )),
                 ],
               ),
@@ -186,44 +208,38 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     final mine = entry.author == ChatAuthor.me;
-    final bg = mine ? BaseColors.ink : theme.colorScheme.surface;
-    final fg = mine ? Colors.white : theme.colorScheme.onSurface;
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: BaseSpacing.xs),
-          padding: const EdgeInsets.symmetric(
-              horizontal: BaseSpacing.sm, vertical: BaseSpacing.xs + 2),
-          decoration: BoxDecoration(
-            color: bg,
-            border: mine ? null : Border.all(color: theme.colorScheme.outlineVariant),
-            borderRadius: BorderRadiusDirectional.only(
-              topStart: const Radius.circular(BaseRadius.lg),
-              topEnd: const Radius.circular(BaseRadius.lg),
-              bottomStart: Radius.circular(mine ? BaseRadius.lg : BaseRadius.xs),
-              bottomEnd: Radius.circular(mine ? BaseRadius.xs : BaseRadius.lg),
+    final fg = mine ? Colors.white : cs.onSurface;
+    return LuxeRise(
+      child: Align(
+        alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: mine ? Luxe.inkGradient : null,
+              color: mine ? null : cs.surface,
+              border: mine ? null : Border.all(color: cs.outlineVariant),
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: const Radius.circular(20),
+                topEnd: const Radius.circular(20),
+                bottomStart: Radius.circular(mine ? 20 : 6),
+                bottomEnd: Radius.circular(mine ? 6 : 20),
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (entry.author == ChatAuthor.team)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Text('Edudeen team'.tr,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: theme.colorScheme.primary)),
-                ),
-              Text(entry.text, style: theme.textTheme.bodyMedium?.copyWith(color: fg)),
-              const SizedBox(height: 2),
-              Text(DateFormat('h:mm a').format(entry.at),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      color: fg.withValues(alpha: 0.6), fontWeight: FontWeight.w400)),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (entry.author == ChatAuthor.team)
+                  Padding(padding: const EdgeInsets.only(bottom: 3), child: LuxeBadge('Edudeen team'.tr, icon: Icons.verified_rounded)),
+                Text(entry.text, style: TextStyle(fontSize: 14, height: 1.4, color: fg)),
+                const SizedBox(height: 3),
+                Text(AppFormat.date('h:mm a', entry.at), style: TextStyle(fontSize: 12, color: fg.withValues(alpha: 0.6))),
+              ],
+            ),
           ),
         ),
       ),
@@ -239,12 +255,8 @@ class _Typing extends StatelessWidget {
     return const Align(
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
-        padding: EdgeInsets.all(BaseSpacing.xs),
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+        padding: EdgeInsets.all(8),
+        child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Luxe.gold))),
       ),
     );
   }
@@ -280,60 +292,28 @@ class _ContactCardState extends State<_ContactCard> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-          BaseSpacing.md, 0, BaseSpacing.md, BaseSpacing.xs),
-      padding: const EdgeInsets.all(BaseSpacing.sm),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+      margin: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: cs.outlineVariant)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('So we can reply, share your name and an email or phone number.'.tr,
-              style: theme.textTheme.bodyMedium),
-          const SizedBox(height: BaseSpacing.xs),
-          TextField(
-            controller: _name,
-            maxLength: 80,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(labelText: 'Your name'.tr, counterText: ''),
-          ),
-          const SizedBox(height: BaseSpacing.xs),
-          TextField(
-            controller: _contact,
-            maxLength: 200,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: 'Email or phone'.tr,
-              counterText: '',
-              errorText: _error,
-            ),
-          ),
-          const SizedBox(height: BaseSpacing.xs),
+          Text('So we can reply, share your name and an email or phone number.'.tr, style: TextStyle(color: cs.onSurface, height: 1.4)),
+          const SizedBox(height: 12),
+          LuxeField(label: 'Your name'.tr, controller: _name, maxLength: 80, textInputAction: TextInputAction.next),
+          const SizedBox(height: 10),
+          LuxeField(label: 'Email or phone'.tr, controller: _contact, maxLength: 200, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.send, onSubmitted: (_) => _submit(), errorText: _error),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: widget.controller.cancelContact,
-                  child: Text('Cancel'.tr),
-                ),
-              ),
-              const SizedBox(width: BaseSpacing.xs),
+              Expanded(child: TextButton(style: TextButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: Luxe.goldDeep), onPressed: widget.controller.cancelContact, child: Text('Cancel'.tr, style: const TextStyle(fontWeight: FontWeight.w600)))),
+              const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: Obx(() => FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                      onPressed: widget.controller.sending.value ? null : _submit,
-                      child: Text('Send to Edudeen team'.tr),
-                    )),
+                child: Obx(() => LuxeButton(label: 'Send to Edudeen team'.tr, height: 48, loading: widget.controller.sending.value, onPressed: widget.controller.sending.value ? null : _submit)),
               ),
             ],
           ),

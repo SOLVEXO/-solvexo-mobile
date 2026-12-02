@@ -9,7 +9,7 @@ import 'package:book_store_app/app/modules/myorders/controllers/my_orders_contro
 import 'package:book_store_app/app/modules/myorders/widgets/review_item_picker_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
@@ -20,25 +20,26 @@ class CustomActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<MyOrdersController>();
-    final order = controller.orders[index];
+    final order = controller.filteredOrders[index];
 
     if (order.isCompleted || order.canReview) {
       return Row(
         children: [
           if (order.canReview) ...[
             Expanded(
-              child: PrimaryButton(
+              child: LuxeButton(
                 onPressed: () => ReviewItemPickerSheet.show(context, order),
-                label: "Write Review",
+                label: 'Write Review'.tr,
               ),
             ),
           ],
           if (order.canRequestReturn) ...[
             SizedBox(width: BaseSpacing.xs + 2),
             Expanded(
-              child: DangerButton(
+              child: LuxeButton(
+                style: LuxeButtonStyle.ghost,
                 onPressed: () => Get.toNamed(Routes.refundRequestView, arguments: order),
-                label: "Return or refund".tr,
+                label: 'Return or refund'.tr,
               ),
             ),
           ],
@@ -47,9 +48,10 @@ class CustomActionButtons extends StatelessWidget {
     }
 
     if (order.canCancel) {
-      return DangerButton(
+      return LuxeButton(
+        style: LuxeButtonStyle.danger,
         onPressed: () => controller.confirmCancel(context, order.orderId),
-        label: "Cancel Order",
+        label: 'Cancel Order'.tr,
       );
     }
 

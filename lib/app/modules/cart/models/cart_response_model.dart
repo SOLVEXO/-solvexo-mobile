@@ -10,6 +10,9 @@ class CartResponseModel {
   final List<CartItem> items;
   final int totalItems;
   final double totalPrice;
+
+  /// Unified cart only: the currency `totalPrice` (grandTotal) is in.
+  final String? displayCurrency;
   final String? status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -20,6 +23,7 @@ class CartResponseModel {
     required this.items,
     required this.totalItems,
     required this.totalPrice,
+    this.displayCurrency,
     this.status,
     this.createdAt,
     this.updatedAt,
@@ -38,6 +42,7 @@ class CartResponseModel {
         totalItems: (json['totalItems'] as num?)?.toInt() ?? 0,
         // get-cart: totalPrice; unified (multi-store) cart: grandTotal.
         totalPrice: ((json['totalPrice'] ?? json['grandTotal']) as num?)?.toDouble() ?? 0.0,
+        displayCurrency: json['displayCurrency'] as String?,
         status: json['status'] as String?,
         createdAt: json['createdAt'] != null
             ? DateTime.tryParse(json['createdAt'] as String)
@@ -116,6 +121,10 @@ class CartItem {
   // time — checkout re-derives the authoritative currency server-side.
   final String? currency;
 
+  /// Server-converted unit price in the cart's `displayCurrency` (unified
+  /// cart only). Shown as-is: the device never converts a cart line.
+  final double? displayPrice;
+
   // UI only
   bool isSelected;
 
@@ -131,6 +140,7 @@ class CartItem {
     this.productType = 'physical',
     this.options = const [],
     this.currency,
+    this.displayPrice,
     this.isSelected = true,
     this.storeId,
   });
@@ -177,6 +187,7 @@ class CartItem {
             .map((o) => VariantOption.fromJson(o as Map<String, dynamic>))
             .toList(),
         currency: json['currency'] as String?,
+        displayPrice: (json['displayUnitPrice'] as num?)?.toDouble(),
         isSelected: true,
         storeId: (json['storeId'] ?? (json['store'] is Map ? json['store']['storeId'] : null)) as String?,
       );
@@ -248,6 +259,7 @@ class CartItem {
     String? productType,
     List<VariantOption>? options,
     String? currency,
+    double? displayPrice,
     bool? isSelected,
     String? storeId,
   }) => CartItem(
@@ -262,6 +274,7 @@ class CartItem {
     productType: productType ?? this.productType,
     options: options ?? this.options,
     currency: currency ?? this.currency,
+    displayPrice: displayPrice ?? this.displayPrice,
     isSelected: isSelected ?? this.isSelected,
     storeId: storeId ?? this.storeId,
   );

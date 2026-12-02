@@ -1,10 +1,10 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/recommended_product_list.dart';
 import 'package:book_store_app/app/modules/product_details/controller/product_detail_controller.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_details_bottom_bar.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_detail_shimmer.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_hero_gallery.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_price_stock_row.dart';
+import 'package:book_store_app/app/modules/product_details/widgets/product_qty_stepper.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_rating_sold_row.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_reviews_section.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_section_title.dart';
@@ -12,10 +12,8 @@ import 'package:book_store_app/app/modules/product_details/widgets/product_varia
 import 'package:book_store_app/app/modules/product_details/widgets/seller_store_card.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/modules/premium/views/premium_view.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/buyer_extras_widgets.dart';
 import 'package:flutter/material.dart';
@@ -34,12 +32,13 @@ class ProductDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      // Bottom bar only shown once product is loaded and user is logged in
+      // Theme background (ivory in light mode).
+      // Bottom bar only shown once the product is loaded.
       bottomNavigationBar: Obx(
-        () => controller.isLoading.value
+        () => controller.isLoading.value || controller.product.value == null
             ? const SizedBox.shrink()
             : ProductDetailsBottomBar(
                 controller: controller,
@@ -48,137 +47,147 @@ class ProductDetailsView extends StatelessWidget {
               ),
       ),
       body: SafeArea(
-        bottom: profileController.user.isNull,
+        bottom: false,
         child: Obx(() {
-          // ── Loading state ───────────────────────────────────────────────
+          // Loading state
           if (controller.isLoading.value) {
             return ProductDetailShimmer();
           }
 
           final product = controller.product.value;
 
-          // ── Error / not found state ─────────────────────────────────────
+          // Error / not found state, with Retry
           if (product == null) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    size: 40,
-                    color: AppColors.gray600,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomText(
-                    text: 'Product not found',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.small,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline_rounded, size: 44, color: cs.onSurfaceVariant),
+                    const SizedBox(height: 12),
+                    Text('Product not found'.tr, style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 18),
+                    LuxeButton(
+                      label: 'Retry'.tr,
+                      icon: Icons.refresh_rounded,
+                      expand: false,
+                      onPressed: controller.fetchProductDetails,
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                      onPressed: () => Get.back(),
+                      child: Text('Back'.tr),
+                    ),
+                  ],
+                ),
               ),
             );
           }
 
-          // ── Product loaded ──────────────────────────────────────────────
+          // Product loaded
           return SingleChildScrollView(
-            physics: AlwaysScrollableScrollPhysics(
-              parent: ClampingScrollPhysics(),
-            ),
+            physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Hero image carousel + floating back/share/heart ───────
-                ProductHeroGallery(controller: controller, product: product),
+                // Hero gallery + floating back / cart / heart
+                LuxeRise(child: ProductHeroGallery(controller: controller, product: product)),
 
-                Container(
-                  color: AppColors.white,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: BaseSpacing.xl,
-                    vertical: BaseSpacing.sm,
-                  ),
-                  width: double.infinity,
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 32),
                   child: Column(
-                    spacing: BaseSpacing.xs,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ── Seller / store row ──────────────────────────────
-                      if (product.sellerId.isNotEmpty)
-                        SellerStoreCard(product: product),
-
-                      // ── Name ─────────────────────────────────────────────
-                      CustomText(
-                        text: product.name,
-                        color: AppColors.black,
-                        fontSize: AppFontSize.regular,
-                        fontWeight: FontWeight.w600,
+                      // Badges: sale % (server campaign), type, COD
+                      LuxeRise(
+                        order: 1,
+                        child: Obx(() {
+                          final p = controller.product.value ?? product;
+                          return Wrap(spacing: 8, runSpacing: 6, children: [
+                            if (p.isOnSale) LuxeBadge(p.activeCampaign!.badgeLabel),
+                            LuxeBadge((p.isDigital ? 'Digital' : 'Physical').tr, tone: LuxeTone.blue),
+                          ]);
+                        }),
                       ),
+                      const SizedBox(height: 10),
 
-                      // ── Price + Stock pill ──────────────────────────────
-                      ProductPriceStockRow(controller: controller),
+                      // Name (serif)
+                      LuxeRise(
+                        order: 1,
+                        child: Text(
+                          product.name,
+                          style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.18, fontWeight: FontWeight.w600, color: cs.onSurface),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Rating + sold (hidden without reviews)
+                      ProductRatingSoldRow(controller: controller, product: product),
+                      const SizedBox(height: 12),
+
+                      // Price + stock
+                      LuxeRise(order: 2, child: ProductPriceStockRow(controller: controller)),
+                      const SizedBox(height: 12),
+
+                      // Member price (server value only) / early access
                       Obx(() => MemberPriceChips(
                             premiumPrice: controller.selectedVariant.value?.premiumPrice,
                             currency: controller.selectedVariant.value?.currency,
                             earlyAccess: product.activeCampaign?.earlyAccess ?? false,
                           )),
+
+                      // Delivery / COD (GET /api/checkout/delivery-info)
                       Obx(() => DeliveryInfoRow(
                             productId: product.id,
                             variantId: controller.selectedVariant.value?.id,
                             currency: controller.selectedVariant.value?.currency,
                           )),
 
-                      // ── Preview before you buy (digital products only) ──
+                      // Preview before you buy (digital products only)
                       if (product.isDigital && product.previewAvailable)
                         Padding(
-                          padding: EdgeInsets.only(top: BaseSpacing.xs),
-                          child: GhostButton(
-                            label: 'Preview before you buy',
-                            icon: const Icon(
-                              Icons.visibility_outlined,
-                              size: 18,
-                              color: AppColors.primaryColor,
-                            ),
-                            onPressed: () => Get.toNamed(
-                              Routes.productPreviewView,
-                              arguments: {'productId': product.id},
-                            ),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: LuxeButton(
+                            label: 'Preview before you buy'.tr,
+                            icon: Icons.visibility_outlined,
+                            style: LuxeButtonStyle.ghost,
+                            onPressed: () => Get.toNamed(Routes.productPreviewView, arguments: {'productId': product.id}),
                           ),
                         ),
 
-                      const Divider(),
+                      const SizedBox(height: 16),
 
-                      // ── Variants ────────────────────────────────────────
-                      ProductVariantSelector(
-                        controller: controller,
-                        product: product,
-                      ),
+                      // Store trust card
+                      if (product.sellerId.isNotEmpty) LuxeRise(order: 3, child: SellerStoreCard(product: product)),
+                      const SizedBox(height: 18),
 
-                      const Divider(),
+                      // Variants + quantity
+                      ProductVariantSelector(controller: controller, product: product),
+                      const SizedBox(height: 12),
+                      ProductQtyStepper(controller: controller),
 
+                      const SizedBox(height: 22),
                       const ProductSectionTitle('Description'),
-                      CustomText(
-                        text: product.description,
-                        color: AppColors.black,
-                        fontSize: AppFontSize.tiny,
+                      const SizedBox(height: 8),
+                      Text(product.description, style: TextStyle(fontSize: 14, height: 1.55, color: cs.onSurface)),
+
+                      const SizedBox(height: 18),
+
+                      // Reviews
+                      Container(
+                        decoration: BoxDecoration(
+                          color: cs.surface,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: cs.outlineVariant.withValues(alpha: .7)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: ProductReviewsSection(controller: controller, profileController: profileController),
                       ),
 
-                      // ── Rating + sold row ───────────────────────────────
-                      ProductRatingSoldRow(
-                        controller: controller,
-                        product: product,
-                      ),
-
-                      const Divider(),
-
-                      // ── Reviews expansion tile ──────────────────────────
-                      ProductReviewsSection(
-                        controller: controller,
-                        profileController: profileController,
-                      ),
-
-                      const Divider(),
-
+                      const SizedBox(height: 22),
                       const ProductSectionTitle('Related Products'),
+                      const SizedBox(height: 8),
                       RecommendedProductList(),
                     ],
                   ),

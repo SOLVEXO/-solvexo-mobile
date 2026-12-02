@@ -1,12 +1,12 @@
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/app/modules/ai_studio/ai_format.dart';
 import 'package:book_store_app/app/modules/ai_studio/ai_tool_meta.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 
-/// One tool tile on the AI Studio hub grid.
+/// One tool tile on the AI Studio hub grid. [costCredits] is the server's
+/// price for the tool; without it no badge is shown.
 class AiToolGridCard extends StatelessWidget {
   final AiToolMeta meta;
   final int? costCredits;
@@ -16,57 +16,31 @@ class AiToolGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(BaseSpacing.sm + 4),
-      child: InkWell(
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: meta.title,
+      child: GestureDetector(
+        key: Key('tool_${meta.toolType}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(BaseSpacing.sm + 4),
-        child: Container(
-          padding: EdgeInsets.all(BaseSpacing.sm),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(BaseSpacing.sm + 4),
-            boxShadow: BaseShadows.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomText(text: meta.emoji, fontSize: AppFontSize.veryLarge),
-              SizedBox(height: BaseSpacing.xs),
-              CustomText(
-                text: meta.title,
-                color: AppColors.black2,
-                fontSize: AppFontSize.verySmall,
-                fontWeight: FontWeight.w700,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              SizedBox(height: BaseSpacing.xxs),
-              CustomText(
-                text: meta.description,
-                color: AppColors.gray600,
-                fontSize: AppFontSize.tiny,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const Spacer(),
-              if (costCredits != null) ...[
-                SizedBox(height: BaseSpacing.xs),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(BaseSpacing.xxs),
-                  ),
-                  child: CustomText(
-                    text: '$costCredits credits',
-                    color: AppColors.primaryColor,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.expand(
+          child: LuxeSurface(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AiToolIcon(meta.icon),
+                const SizedBox(height: 12),
+                Text(meta.title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(height: 4),
+                Text(meta.description, style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
+                if (costCredits != null) ...[
+                  const SizedBox(height: 10),
+                  LuxeBadge(costCredits == 0 ? 'Free' : AiFormat.credits(costCredits!), icon: Icons.bolt_rounded),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

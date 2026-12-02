@@ -19,6 +19,7 @@ class SocialSignInRow extends StatelessWidget {
     required this.isBusy,
     required this.activeProvider,
     this.appleEnabled,
+    this.dark = false,
   });
   final VoidCallback onGoogle;
   final VoidCallback? onApple;
@@ -27,6 +28,9 @@ class SocialSignInRow extends StatelessWidget {
 
   /// Overrides the iOS-only check (tests).
   final bool? appleEnabled;
+
+  /// Glass-on-dark variant for the Luxe night auth screens.
+  final bool dark;
 
   bool get _showApple =>
       onApple != null &&
@@ -43,6 +47,7 @@ class SocialSignInRow extends StatelessWidget {
           onTap: onGoogle,
           disabled: isBusy,
           isLoading: activeProvider == 'google',
+          dark: dark,
         ),
         if (_showApple) ...[
           SizedBox(width: BaseSpacing.sm),
@@ -53,6 +58,7 @@ class SocialSignInRow extends StatelessWidget {
             onTap: onApple!,
             disabled: isBusy,
             isLoading: activeProvider == 'apple',
+            dark: dark,
           ),
         ],
       ],
@@ -68,7 +74,9 @@ class _SocialButton extends StatelessWidget {
     required this.onTap,
     this.disabled = false,
     this.isLoading = false,
+    this.dark = false,
   });
+  final bool dark;
   final String icon;
   final String label;
   final VoidCallback onTap;
@@ -83,11 +91,11 @@ class _SocialButton extends StatelessWidget {
         child: Opacity(
           opacity: disabled && !isLoading ? 0.5 : 1,
           child: Container(
-            height: 48,
+            height: dark ? 52 : 48,
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.lightGrey2),
-              borderRadius: BorderRadius.circular(BaseRadius.md),
-              color: AppColors.white,
+              border: Border.all(color: dark ? const Color(0x24FFFFFF) : AppColors.lightGrey2),
+              borderRadius: BorderRadius.circular(dark ? 17 : BaseRadius.md),
+              color: dark ? const Color(0x12FFFFFF) : AppColors.white,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -99,20 +107,21 @@ class _SocialButton extends StatelessWidget {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation(
-                            AppColors.primaryColor,
+                            dark ? const Color(0xFFD4AC00) : AppColors.primaryColor,
                           ),
                         ),
                       ),
                     ]
                   : [
-                      SvgIcon(assetName: icon, size: 18),
+                      // The Apple glyph is black; on glass it must read white.
+                      SvgIcon(assetName: icon, size: 18, color: dark && icon == AppIcons.appleIcon ? Colors.white : null),
                       SizedBox(width: BaseSpacing.xxs + 1),
                       Flexible(
                         child: CustomText(
                           text: label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          color: AppColors.black2,
+                          color: dark ? Colors.white : AppColors.black2,
                           fontSize: AppFontSize.tiny,
                           fontWeight: FontWeight.w600,
                         ),

@@ -1,14 +1,11 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/product_preview/controller/product_preview_controller.dart';
 import 'package:book_store_app/app/modules/product_preview/widgets/preview_audio_player.dart';
 import 'package:book_store_app/app/modules/product_preview/widgets/preview_image_view.dart';
 import 'package:book_store_app/app/modules/product_preview/widgets/preview_pdf_pager.dart';
 import 'package:book_store_app/app/modules/product_preview/widgets/preview_video_player.dart';
 import 'package:book_store_app/app/modules/product_preview/widgets/product_preview_shimmer.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,12 +16,16 @@ class ProductPreviewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Media sits on the midnight Luxe backdrop (a viewer, not a page).
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: Luxe.midnight,
       appBar: AppBar(
-        backgroundColor: AppColors.black,
-        iconTheme: const IconThemeData(color: AppColors.white),
-        title: const CustomText(text: 'Preview', color: AppColors.white),
+        backgroundColor: Luxe.midnight,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text('Preview'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white)),
       ),
       body: SafeArea(
         child: Obx(() {
@@ -33,30 +34,7 @@ class ProductPreviewView extends StatelessWidget {
           }
 
           if (controller.hasError.value || controller.preview.value == null) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    size: 40,
-                    color: AppColors.gray600,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  const CustomText(
-                    text: 'Preview unavailable',
-                    color: AppColors.gray600,
-                    fontSize: AppFontSize.small,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  SizedBox(height: BaseSpacing.md),
-                  GhostButton(
-                    label: 'Try again',
-                    onPressed: controller.fetchPreview,
-                  ),
-                ],
-              ),
-            );
+            return _unavailable(withRetry: true);
           }
 
           final preview = controller.preview.value!;
@@ -70,15 +48,33 @@ class ProductPreviewView extends StatelessWidget {
             case 'audio':
               return PreviewAudioPlayer(controller: controller, url: preview.url ?? '');
             default:
-              return const Center(
-                child: CustomText(
-                  text: 'Preview unavailable',
-                  color: AppColors.white,
-                ),
-              );
+              return _unavailable(withRetry: false);
           }
         }),
       ),
     );
   }
+
+  Widget _unavailable({required bool withRetry}) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(24)),
+                child: const Icon(Icons.visibility_off_outlined, size: 32, color: Luxe.mutedOnDark),
+              ),
+              const SizedBox(height: 16),
+              Text('Preview unavailable'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white)),
+              if (withRetry) ...[
+                const SizedBox(height: 18),
+                LuxeButton(label: 'Try again'.tr, icon: Icons.refresh_rounded, expand: false, height: 46, onPressed: controller.fetchPreview),
+              ],
+            ],
+          ),
+        ),
+      );
 }

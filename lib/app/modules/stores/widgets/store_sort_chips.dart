@@ -1,15 +1,9 @@
-import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/modules/stores/controllers/stores_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/core/theme/base_animations.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Sort pills for the Stores browse screen — same selected/unselected pill
-/// look as Home's `TabHeader`.
+/// Sort chips for the Stores browse screen (Luxe).
 class StoreSortChips extends StatelessWidget {
   StoreSortChips({super.key});
 
@@ -24,43 +18,17 @@ class StoreSortChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
-      child: ListView.separated(
+      height: 48,
+      child: LuxeEdgeFade(child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: BaseSpacing.md),
+        padding: const EdgeInsetsDirectional.only(start: 20, end: 40),
         itemCount: _options.length,
-        separatorBuilder: (_, __) => SizedBox(width: BaseSpacing.sm),
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final (value, label) = _options[i];
-          return Obx(() {
-            final selected = controller.sort.value == value;
-            return GestureDetector(
-              onTap: () => controller.changeSort(value),
-              child: AnimatedContainer(
-                duration: BaseMotion.normal,
-                curve: Curves.easeOut,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                  color: selected ? AppColors.primaryColor : AppColors.white,
-                  border: Border.all(
-                    width: 0.3,
-                    color: selected ? AppColors.primaryColor : AppColors.textPrimary,
-                  ),
-                ),
-                padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs, horizontal: BaseSpacing.sm),
-                alignment: Alignment.center,
-                child: CustomText(
-                  text: label,
-                  color: selected ? AppColors.white : AppColors.textPrimary,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  fontFamily: AppTextStyles.monoFontFamily,
-                ),
-              ),
-            );
-          });
+          return Obx(() => LuxeChip(label: label.tr, selected: controller.sort.value == value, onTap: () => controller.changeSort(value)));
         },
-      ),
+      )),
     );
   }
 }

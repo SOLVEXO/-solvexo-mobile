@@ -1,4 +1,8 @@
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -10,23 +14,19 @@ class OrdersTabsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(children: [
-            for (final t in OrdersTab.values)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: ChoiceChip(
-                  key: Key('tab_${t.api}'),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  label: Text('${t.label} (${controller.countForTab(t)})'),
-                  selected: controller.selectedTab.value == t,
-                  onSelected: (_) => controller.setTab(t),
-                ),
-              ),
-          ]),
-        ));
+    return Obx(() {
+      // Read the observables here (Obx only tracks what build touches).
+      final selected = controller.selectedTab.value;
+      final counts = {for (final t in OrdersTab.values) t: controller.countForTab(t)};
+      return SellerFilterChipRow<OrdersTab>(
+        values: OrdersTab.values,
+        selected: selected,
+        labelOf: (t) => t.label,
+        countOf: (t) => counts[t],
+        keyOf: (t) => Key('tab_${t.api}'),
+        onSelected: controller.setTab,
+      );
+    });
   }
 }
 
@@ -38,18 +38,12 @@ class ShipByBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = switch (shipByLevel(due, now)) {
-      ShipByLevel.overdue => (scheme.errorContainer, scheme.onErrorContainer),
-      ShipByLevel.soon => (const Color(0xFFFFE8B3), const Color(0xFF7A4B00)),
-      ShipByLevel.normal => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+    final urgency = switch (shipByLevel(due, now)) {
+      ShipByLevel.overdue => SellerUrgency.overdue,
+      ShipByLevel.soon => SellerUrgency.soon,
+      ShipByLevel.normal => SellerUrgency.normal,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(shipByLabel(due, now),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg)),
-    );
+    return SellerUrgencyBadge(shipByLabel(due, now), urgency: urgency);
   }
 }
 
@@ -60,55 +54,56 @@ class FreeClaimsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     return Obx(() {
       Widget body;
       if (controller.freeClaimsLoading.value && controller.freeClaims.isEmpty) {
         body = const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator());
       } else if (controller.freeClaimsFailed.value) {
         body = Row(children: [
-          Expanded(
-            child: Text('Could not load free claims.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: controller.loadFreeClaims,
-            child: const Text('Retry'),
-          ),
+          Expanded(child: Text('Could not load free claims.', style: TextStyle(fontSize: 13, color: cs.error))),
+          LuxeButton(label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: controller.loadFreeClaims),
         ]);
       } else if (controller.freeClaims.isEmpty) {
-        body = Text('No free items claimed yet.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+        body = Text('No free items claimed yet.', style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant));
       } else {
         body = Column(children: [
           for (final c in controller.freeClaims.take(5))
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              minTileHeight: 48,
-              title: Text(c.productName.isEmpty ? 'Free item' : c.productName),
-              subtitle: Text([
-                if (c.buyerName.isNotEmpty) c.buyerName,
-                if (c.orderNumber.isNotEmpty) '#${c.orderNumber}',
-                if (c.date != null) DateFormat('d MMM').format(c.date!),
-              ].join(' · ')),
-              trailing: const Chip(label: Text('Availed')),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(c.productName.isEmpty ? 'Free item' : c.productName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    Text(
+                      [
+                        if (c.buyerName.isNotEmpty) c.buyerName,
+                        if (c.orderNumber.isNotEmpty) '#${c.orderNumber}',
+                        if (c.date != null) DateFormat('d MMM').format(c.date!),
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                const LuxeBadge('Availed', tone: LuxeTone.ok),
+              ]),
             ),
         ]);
       }
-      return Card(
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-        child: Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            key: const Key('freeClaims'),
-            minTileHeight: 48,
-            title: Text('Free claims (${controller.freeClaimsTotal.value})',
-                style: theme.textTheme.titleSmall),
-            subtitle: const Text('Free items buyers availed. Not counted as revenue.'),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            children: [body],
-          ),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: LuxeExpandCard(
+          key: const Key('freeClaims'),
+          title: 'Free claims (${controller.freeClaimsTotal.value})',
+          leading: const Icon(Icons.card_giftcard_rounded, color: Luxe.goldDeep, size: 20),
+          body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Free items buyers availed. Not counted as revenue.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            const SizedBox(height: 10),
+            body,
+          ]),
         ),
       );
     });

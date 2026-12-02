@@ -1,12 +1,10 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_seo_products/controllers/seller_seo_products_controller.dart';
 import 'package:book_store_app/app/modules/seller_seo_products/widgets/seo_product_widgets.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,42 +14,40 @@ class SellerSeoProductsView extends GetView<SellerSeoProductsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: const CustomAppBarTwo(title: 'Product SEO'),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primaryColor),
-          );
+        if (controller.isLoading.value) return const ListSkeleton(rows: 5, rowHeight: 76);
+        final locked = controller.lockedMessage.value;
+        if (locked != null) return PlanLockedCard(title: 'Product SEO is not on your plan', message: locked);
+        if (controller.loadFailed.value && controller.products.isEmpty) {
+          return ErrorRetry(message: 'Could not load your product SEO.', onRetry: controller.refresh);
         }
         return CustomRefreshWrapper(
           onRefresh: controller.refresh,
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, 0),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Obx(
-                        () => OutlineButton(
-                          label: 'Bulk Template',
-                          compact: true,
-                          isLoading: controller.isApplyingTemplate.value,
-                          onPressed: () => BulkTemplateFormSheet.show(context, controller),
-                        ),
-                      ),
+                      child: Obx(() => LuxeButton(
+                            label: 'Bulk template',
+                            style: LuxeButtonStyle.ghost,
+                            height: 48,
+                            loading: controller.isApplyingTemplate.value,
+                            onPressed: () => BulkTemplateFormSheet.show(context, controller),
+                          )),
                     ),
-                    SizedBox(width: BaseSpacing.sm),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Obx(
-                        () => OutlineButton(
-                          label: 'Export CSV',
-                          compact: true,
-                          isLoading: controller.isExporting.value,
-                          onPressed: controller.exportCsv,
-                        ),
-                      ),
+                      child: Obx(() => LuxeButton(
+                            label: 'Export CSV',
+                            style: LuxeButtonStyle.ghost,
+                            height: 48,
+                            loading: controller.isExporting.value,
+                            onPressed: controller.exportCsv,
+                          )),
                     ),
                   ],
                 ),
@@ -59,29 +55,19 @@ class SellerSeoProductsView extends GetView<SellerSeoProductsController> {
               Expanded(
                 child: Obx(() {
                   if (controller.products.isEmpty) {
-                    return Center(
-                      child: CustomText(
-                        text: 'No products found',
-                        color: AppColors.gray600,
-                        fontSize: AppFontSize.small2,
-                      ),
-                    );
+                    return const EmptyMessage(icon: Icons.search_rounded, title: 'No products found', body: 'Add a product to manage its search listing here.');
                   }
-                  return ListView.builder(
+                  return ListView.separated(
                     controller: controller.scrollController,
-                    padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.md, BaseSpacing.md, BaseSpacing.xxl * 2),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 48),
                     itemCount: controller.products.length + (controller.hasMore.value ? 1 : 0),
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       if (index >= controller.products.length) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: BaseSpacing.md),
-                          child: Center(
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryColor),
-                          ),
-                        );
+                        return const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
                       }
-                      final product = controller.products[index];
-                      return SeoProductTile(product: product, controller: controller);
+                      return SeoProductTile(product: controller.products[index], controller: controller);
                     },
                   );
                 }),

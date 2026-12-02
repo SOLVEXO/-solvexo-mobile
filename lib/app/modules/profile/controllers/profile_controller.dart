@@ -1,8 +1,9 @@
+import 'package:book_store_app/app/data/services/currency_controller.dart';
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/services/device_camera.dart';
 import 'dart:io';
 import 'package:book_store_app/core/i18n/locale_service.dart';
-import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/common_models/user_model.dart';
 import 'package:book_store_app/app/data/repositories/auth_repository.dart';
@@ -16,6 +17,9 @@ import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:book_store_app/app/services/legal_links.dart';
 import 'package:get/get.dart';
@@ -176,30 +180,41 @@ class ProfileController extends GetxController {
 
   /// English / Urdu. Urdu flips the app to RTL and the Nastaliq font.
   void chooseLanguage() {
-    Widget option(String label, bool urdu) => ListTile(
-      title: Text(label),
-      trailing: LocaleService.isUrdu == urdu
-          ? Icon(Icons.check_rounded, color: Get.theme.colorScheme.primary)
-          : null,
-      onTap: () {
-        Get.back();
-        LocaleService.setUrdu(urdu);
-      },
-    );
+    Widget option(String label, bool urdu) {
+      final selected = LocaleService.isUrdu == urdu;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: LuxeOptionCard(
+          selected: selected,
+          onTap: () {
+            Get.back();
+            LocaleService.setUrdu(urdu);
+          },
+          child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Get.theme.colorScheme.onSurface)),
+        ),
+      );
+    }
+
     Get.bottomSheet(
       SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Text('Language'.tr, style: Get.textTheme.titleMedium),
-            option('English', false),
-            option('اردو', true),
-            const SizedBox(height: 8),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Get.theme.colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2)))),
+              const SizedBox(height: 16),
+              Text('Language'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface)),
+              const SizedBox(height: 14),
+              option('English', false),
+              option('اردو', true),
+            ],
+          ),
         ),
       ),
       backgroundColor: Get.theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     );
   }
 
@@ -228,7 +243,7 @@ class ProfileController extends GetxController {
   }
 
   final AuthRepository _authRepository = AuthRepository();
-  final AuthController _authController = Get.put(AuthController());
+  final AuthController _authController = AuthController.to;
   final UploadRepository _uploadRepository = UploadRepository();
 
   // Loading states
@@ -316,6 +331,9 @@ class ProfileController extends GetxController {
       if (userData != null) {
         user.value = userData;
         _updateControllers();
+        if (Get.isRegistered<CurrencyController>()) {
+          Get.find<CurrencyController>().adoptAccount(userData.displayCurrency, userData.currencyPreference);
+        }
         debugPrint('Profile loaded successfully: ${userData.name}');
       } else {
         debugPrint('Failed to load profile - userData is null');
@@ -405,43 +423,47 @@ class ProfileController extends GetxController {
     }
   }
 
+  Widget _sheetRow(IconData icon, String label, VoidCallback onTap, {bool danger = false}) {
+    final color = danger ? const Color(0xFFDE4560) : Luxe.goldDeep;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: LuxeSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(children: [
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 20, color: color)),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: danger ? color : Get.theme.colorScheme.onSurface))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   /// Show image picker options
   void showImagePickerOptions() {
-    Get.bottomSheet(
-      CustomBottomSheet(
-        title: 'Choose Profile Picture',
-        widget: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.photo_library),
-              title: CustomText(text: 'Choose from Gallery'),
-              onTap: () {
-                Get.back();
-                pickImage();
-              },
-            ),
-            if (DeviceCamera.available)
-              ListTile(
-                leading: Icon(Icons.camera_alt),
-                title: CustomText(text: 'Take Photo'),
-                onTap: () {
-                  Get.back();
-                  takePhoto();
-                },
-              ),
-            if (user.value?.profileImage != null ||
-                selectedImageFile.value != null)
-              ListTile(
-                leading: Icon(Icons.delete, color: AppColors.red),
-                title: CustomText(text: 'Remove Photo', color: AppColors.red),
-                onTap: () {
-                  Get.back();
-                  removeProfileImage();
-                },
-              ),
-          ],
-        ),
+    LuxeSheet.show(
+      title: 'Choose Profile Picture',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _sheetRow(Icons.photo_library_outlined, 'Choose from Gallery', () {
+            Get.back();
+            pickImage();
+          }),
+          if (DeviceCamera.available)
+            _sheetRow(Icons.camera_alt_outlined, 'Take Photo', () {
+              Get.back();
+              takePhoto();
+            }),
+          if (user.value?.profileImage != null || selectedImageFile.value != null)
+            _sheetRow(Icons.delete_outline_rounded, 'Remove Photo', () {
+              Get.back();
+              removeProfileImage();
+            }, danger: true),
+        ],
       ),
     );
   }
@@ -754,81 +776,90 @@ class ProfileController extends GetxController {
     final passwordCtrl = TextEditingController();
     final busy = false.obs;
     final error = RxnString();
+    final cs = Get.theme.colorScheme;
     await Get.dialog(
-      AlertDialog(
-        title: Text('Delete Account'.tr),
-        content: SingleChildScrollView(
+      Dialog(
+        backgroundColor: cs.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: const Color(0xFFDE4560).withValues(alpha: .12), borderRadius: BorderRadius.circular(17)),
+                child: const Icon(Icons.warning_amber_rounded, color: Color(0xFFDE4560), size: 28),
+              ),
+              const SizedBox(height: 14),
+              Text('Delete Account'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
+              const SizedBox(height: 8),
               Text(
-                'This permanently deletes your Edudeen account. Orders that are still open must be finished first.'
-                    .tr,
+                'This permanently deletes your Edudeen account. Orders that are still open must be finished first.'.tr,
+                style: TextStyle(height: 1.45, color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: confirmCtrl,
-                autocorrect: false,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: 'Type DELETE to confirm'.tr,
-                ),
-              ),
+              LuxeField(label: 'Type DELETE to confirm'.tr, controller: confirmCtrl),
               const SizedBox(height: 12),
-              TextField(
-                controller: passwordCtrl,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'Password (if your account has one)'.tr,
-                ),
+              LuxeField(label: 'Password'.tr, controller: passwordCtrl, obscure: true),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+                child: Text('Only if your account has one'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ),
               Obx(
                 () => error.value == null
                     ? const SizedBox.shrink()
                     : Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                          error.value!,
-                          style: TextStyle(color: Get.theme.colorScheme.error),
-                        ),
+                        child: Text(error.value!, style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
                       ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: LuxeButton(label: 'Cancel'.tr, style: LuxeButtonStyle.ghost, height: 50, onPressed: () => Get.back()),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Obx(
+                      () => LuxeButton(
+                        label: 'Delete'.tr,
+                        style: LuxeButtonStyle.danger,
+                        height: 50,
+                        loading: busy.value,
+                        onPressed: busy.value
+                            ? null
+                            : () async {
+                                if (confirmCtrl.text.trim() != 'DELETE') {
+                                  error.value = 'Type DELETE to confirm'.tr;
+                                  return;
+                                }
+                                busy.value = true;
+                                error.value = null;
+                                final result = await _authRepository.deleteAccount(
+                                  password: passwordCtrl.text,
+                                );
+                                busy.value = false;
+                                if (result.ok) {
+                                  Get.back();
+                                  ToastUtil.showToast('Account deleted successfully');
+                                  await _authController.logout();
+                                } else {
+                                  error.value = result.message;
+                                }
+                              },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: Text('Cancel'.tr)),
-          Obx(
-            () => FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Get.theme.colorScheme.error,
-              ),
-              onPressed: busy.value
-                  ? null
-                  : () async {
-                      if (confirmCtrl.text.trim() != 'DELETE') {
-                        error.value = 'Type DELETE to confirm'.tr;
-                        return;
-                      }
-                      busy.value = true;
-                      error.value = null;
-                      final result = await _authRepository.deleteAccount(
-                        password: passwordCtrl.text,
-                      );
-                      busy.value = false;
-                      if (result.ok) {
-                        Get.back();
-                        ToastUtil.showToast('Account deleted successfully');
-                        await _authController.logout();
-                      } else {
-                        error.value = result.message;
-                      }
-                    },
-              child: Text('Delete'.tr),
-            ),
-          ),
-        ],
       ),
     );
     confirmCtrl.dispose();

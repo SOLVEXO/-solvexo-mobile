@@ -15,6 +15,7 @@ import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/utils/upload_rules.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:book_store_app/app/modules/seller/utils/product_limits.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -189,7 +190,7 @@ class EditSellerProductController extends GetxController {
   // ── Product image management ──────────────────────────────────────────────
 
   Future<void> pickAndUploadImage() async {
-    if (isUploadingImage.value || productImages.length >= 5) return;
+    if (isUploadingImage.value || productImages.length >= kMaxProductImages) return;
     isUploadingImage.value = true;
     final url = await _uploadRepo.pickAndUpload(source: ImageSource.gallery);
     isUploadingImage.value = false;
@@ -213,10 +214,9 @@ class EditSellerProductController extends GetxController {
 
     final p = result.product;
     if (p == null) {
+      // No blank default variant (price 0 / stock 0) on failure: the form
+      // shows an error with Retry, and Save stays off until the variants load.
       detailsLoadFailed.value = true;
-      if (isPhysical && variants.isEmpty) {
-        variants.add(VariantEntry()..isDefault.value = true);
-      }
       return;
     }
     coverStyle.value = PublishRules.knownCoverStyle(p['coverStyle'] as String?);
@@ -294,7 +294,7 @@ class EditSellerProductController extends GetxController {
 
   Future<void> pickAndUploadVariantImage(int index) async {
     final v = variants[index];
-    if (v.isUploadingImage.value || v.images.length >= 5) return;
+    if (v.isUploadingImage.value || v.images.length >= kMaxProductImages) return;
     v.isUploadingImage.value = true;
     final url = await _uploadRepo.pickAndUpload(source: ImageSource.gallery);
     v.isUploadingImage.value = false;

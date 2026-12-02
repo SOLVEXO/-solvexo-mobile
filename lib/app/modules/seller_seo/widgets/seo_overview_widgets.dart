@@ -1,12 +1,11 @@
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/data/models/seo/seo_dashboard_model.dart';
 import 'package:book_store_app/app/data/models/seo/seo_meta_model.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
 import 'package:book_store_app/app/modules/seller_seo/controllers/seller_seo_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
-import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -18,45 +17,23 @@ class SeoCompletenessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'SEO Completeness',
-            color: AppColors.black2,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.bold,
-          ),
-          SizedBox(height: BaseSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: _ScoreStat(label: 'Store', value: data.storeCompleteness),
-              ),
-              SizedBox(width: BaseSpacing.sm),
-              Expanded(
-                child: _ScoreStat(label: 'Products avg', value: data.productCompletenessAvg),
-              ),
-              SizedBox(width: BaseSpacing.sm),
-              Expanded(
-                child: _ScoreStat(label: 'Checklist', value: data.checklistCompletion),
-              ),
-            ],
-          ),
-          SizedBox(height: BaseSpacing.xs),
-          CustomText(
-            text: '${data.productCount} product(s) tracked',
-            color: AppColors.gray600,
-            fontSize: AppFontSize.tiny,
-          ),
+          Text('SEO completeness', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: _ScoreStat(label: 'Store', value: data.storeCompleteness)),
+            const SizedBox(width: 8),
+            Expanded(child: _ScoreStat(label: 'Products avg', value: data.productCompletenessAvg)),
+            const SizedBox(width: 8),
+            Expanded(child: _ScoreStat(label: 'Checklist', value: data.checklistCompletion)),
+          ]),
+          const SizedBox(height: 10),
+          Text('${data.productCount} product(s) tracked', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
         ],
       ),
     );
@@ -68,37 +45,19 @@ class _ScoreStat extends StatelessWidget {
   final int value;
   const _ScoreStat({required this.label, required this.value});
 
-  Color get _color {
-    if (value >= 80) return AppColors.greenSuccess;
-    if (value >= 50) return AppColors.amberDark;
-    return AppColors.red;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tone = value >= 80 ? LuxeTone.ok : (value >= 50 ? LuxeTone.warn : LuxeTone.bad);
+    final color = switch (tone) { LuxeTone.ok => const Color(0xFF17A07A), LuxeTone.warn => const Color(0xFFB7791F), _ => cs.error };
     return Container(
-      padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs),
-      decoration: BoxDecoration(
-        color: AppColors.lightGrey10,
-        borderRadius: BorderRadius.circular(BaseRadius.md),
-      ),
-      child: Column(
-        children: [
-          CustomText(
-            text: '$value%',
-            color: _color,
-            fontSize: AppFontSize.small2,
-            fontWeight: FontWeight.w800,
-          ),
-          SizedBox(height: 2),
-          CustomText(
-            text: label,
-            color: AppColors.gray600,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .5), borderRadius: BorderRadius.circular(16)),
+      child: Column(children: [
+        Text('$value%', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w700, color: color)),
+        const SizedBox(height: 2),
+        Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+      ]),
     );
   }
 }
@@ -111,33 +70,22 @@ class SeoChecklistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
       child: Obx(() {
         final checklist = controller.dashboard.value?.checklist ?? const <SeoChecklistItemModel>[];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CustomText(
-              text: 'SEO Checklist',
-              color: AppColors.black2,
-              fontSize: AppFontSize.small2,
-              fontWeight: FontWeight.bold,
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            ...checklist.map((item) => _ChecklistRow(
-                  item: item,
-                  isBusy: controller.isTogglingChecklist.value,
-                  onToggle: item.automated
-                      ? null
-                      : (value) => controller.toggleChecklistItem(item.key, value),
-                )),
+            Text('SEO checklist', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+            const SizedBox(height: 6),
+            for (final item in checklist)
+              SellerToggleRowCompat(
+                item: item,
+                busy: controller.isTogglingChecklist.value,
+                onToggle: item.automated ? null : (v) => controller.toggleChecklistItem(item.key, v),
+              ),
           ],
         );
       }),
@@ -145,52 +93,32 @@ class SeoChecklistCard extends StatelessWidget {
   }
 }
 
-class _ChecklistRow extends StatelessWidget {
+class SellerToggleRowCompat extends StatelessWidget {
   final SeoChecklistItemModel item;
-  final bool isBusy;
+  final bool busy;
   final ValueChanged<bool>? onToggle;
-  const _ChecklistRow({required this.item, required this.isBusy, required this.onToggle});
+  const SellerToggleRowCompat({super.key, required this.item, required this.busy, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: BaseSpacing.xs),
+    final cs = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
-          Icon(
-            item.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-            size: 20,
-            color: item.done ? AppColors.greenSuccess : AppColors.lightGrey7,
-          ),
-          SizedBox(width: BaseSpacing.xs),
+          Icon(item.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: item.done ? const Color(0xFF17A07A) : cs.outline),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CustomText(
-                  text: item.label,
-                  color: AppColors.black2,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
-                if (item.automated)
-                  CustomText(
-                    text: 'Automatic',
-                    color: AppColors.gray600,
-                    fontSize: 10.5,
-                  ),
+                Text(item.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                if (item.automated) Text('Automatic', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ],
             ),
           ),
-          if (onToggle != null)
-            Transform.scale(
-              scale: 0.8,
-              child: Switch(
-                value: item.done,
-                onChanged: isBusy ? null : onToggle,
-                activeColor: AppColors.primaryColor,
-              ),
-            ),
+          if (onToggle != null) Switch(value: item.done, onChanged: busy ? null : onToggle),
         ],
       ),
     );
@@ -205,74 +133,34 @@ class SeoStoreMetaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Obx(() {
       final meta = controller.storeMeta.value;
-      return Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(BaseSpacing.sm + 2),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(BaseRadius.lg),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-        ),
+      final hasTitle = meta?.metaTitle?.isNotEmpty ?? false;
+      final hasDesc = meta?.metaDescription?.isNotEmpty ?? false;
+      return LuxeSurface(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: CustomText(
-                    text: 'Store Meta',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                GestureDetector(
+            Row(children: [
+              Expanded(child: Text('Store meta', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
+              Semantics(
+                button: true,
+                label: 'Edit store meta',
+                child: GestureDetector(
                   onTap: () => _StoreMetaFormSheet.show(context, controller, existing: meta),
-                  child: CustomText(
-                    text: 'Edit',
-                    color: AppColors.primaryColor,
-                    fontSize: AppFontSize.tiny,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: BaseSpacing.xs),
-            CustomText(
-              text: (meta?.metaTitle?.isNotEmpty ?? false) ? meta!.metaTitle! : 'No meta title set',
-              color: (meta?.metaTitle?.isNotEmpty ?? false) ? AppColors.black2 : AppColors.gray600,
-              fontSize: AppFontSize.verySmall,
-              fontWeight: FontWeight.w600,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            SizedBox(height: 2),
-            CustomText(
-              text: (meta?.metaDescription?.isNotEmpty ?? false)
-                  ? meta!.metaDescription!
-                  : 'No meta description set',
-              color: AppColors.gray600,
-              fontSize: AppFontSize.tiny,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (meta?.noindex ?? false) ...[
-              SizedBox(height: BaseSpacing.xs),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: BaseSpacing.xs, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.red.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(BaseRadius.pill),
-                ),
-                child: CustomText(
-                  text: 'Hidden from search (noindex)',
-                  color: AppColors.red,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+                  behavior: HitTestBehavior.opaque,
+                  child: const SizedBox(height: 44, child: Center(child: Text('Edit', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Luxe.goldDeep)))),
                 ),
               ),
+            ]),
+            Text(hasTitle ? meta!.metaTitle! : 'No meta title set', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: hasTitle ? cs.onSurface : cs.onSurfaceVariant)),
+            const SizedBox(height: 4),
+            Text(hasDesc ? meta!.metaDescription! : 'No meta description set', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant)),
+            if (meta?.noindex ?? false) ...[
+              const SizedBox(height: 10),
+              const LuxeBadge('Hidden from search (noindex)', tone: LuxeTone.bad),
             ],
           ],
         ),
@@ -287,11 +175,7 @@ class _StoreMetaFormSheet extends StatefulWidget {
   const _StoreMetaFormSheet({required this.controller, this.existing});
 
   static void show(BuildContext context, SellerSeoController controller, {SeoMetaModel? existing}) {
-    Get.bottomSheet(
-      _StoreMetaFormSheet(controller: controller, existing: existing),
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-    );
+    showSellerSheet<void>(_StoreMetaFormSheet(controller: controller, existing: existing));
   }
 
   @override
@@ -335,115 +219,25 @@ class _StoreMetaFormSheetState extends State<_StoreMetaFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    return SellerSheetFrame(
+      title: 'Edit store meta',
+      children: [
+        LuxeField(label: 'Meta title', controller: _titleCtrl, maxLength: 70),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Meta description', controller: _descCtrl, maxLines: 3, maxLength: 320),
+        const SizedBox(height: 12),
+        LuxeField(label: 'Keywords, comma separated', controller: _keywordsCtrl),
+        const SizedBox(height: 12),
+        SellerToggleTile(
+          icon: Icons.visibility_off_outlined,
+          title: 'Hide from search engines',
+          subtitle: 'noindex',
+          value: _noindex,
+          onChanged: () => setState(() => _noindex = !_noindex),
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(BaseSpacing.lg, BaseSpacing.sm, BaseSpacing.lg, BaseSpacing.lg),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: EdgeInsets.only(bottom: BaseSpacing.md),
-                      decoration: BoxDecoration(color: AppColors.lightGrey2, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  CustomText(
-                    text: 'Edit Store Meta',
-                    color: AppColors.black2,
-                    fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  SizedBox(height: BaseSpacing.md),
-                  CustomTextField(
-                    label: 'Meta Title',
-                    hintText: 'e.g. My Shop | Handmade Goods',
-                    controller: _titleCtrl,
-                    isborder: true,
-                    maxLength: 70,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Meta Description',
-                    hintText: 'A short summary shown in search results',
-                    controller: _descCtrl,
-                    isborder: true,
-                    maxLines: 3,
-                    maxLength: 320,
-                  ),
-                  SizedBox(height: BaseSpacing.sm),
-                  CustomTextField(
-                    label: 'Keywords, comma separated',
-                    hintText: 'handmade, gifts, jewelry',
-                    controller: _keywordsCtrl,
-                    isborder: true,
-                  ),
-                  SizedBox(height: BaseSpacing.xs),
-                  StatefulBuilder(
-                    builder: (context, setSheetState) => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomText(
-                          text: 'Hide from search engines (noindex)',
-                          color: AppColors.black2,
-                          fontSize: AppFontSize.tiny,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        Transform.scale(
-                          scale: 0.8,
-                          child: Switch(
-                            value: _noindex,
-                            activeColor: AppColors.primaryColor,
-                            onChanged: (v) => setSheetState(() => _noindex = v),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: BaseSpacing.lg),
-                  Obx(
-                    () => GestureDetector(
-                      onTap: widget.controller.isSavingStoreMeta.value ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 50),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(BaseRadius.md),
-                        ),
-                        child: widget.controller.isSavingStoreMeta.value
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
-                              )
-                            : CustomText(
-                                text: 'Save Changes',
-                                color: AppColors.white,
-                                fontSize: AppFontSize.small,
-                                fontWeight: FontWeight.w700,
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+        const SizedBox(height: 18),
+        Obx(() => LuxeButton(label: 'Save changes', height: 52, loading: widget.controller.isSavingStoreMeta.value, onPressed: widget.controller.isSavingStoreMeta.value ? null : _submit)),
+      ],
     );
   }
 }

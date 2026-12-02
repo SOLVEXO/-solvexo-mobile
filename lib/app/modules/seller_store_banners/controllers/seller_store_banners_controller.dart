@@ -15,6 +15,9 @@ class SellerStoreBannersController extends GetxController {
   final StoreBannerRepository _repo = StoreBannerRepository();
 
   final RxBool isLoading = true.obs;
+
+  /// The list request failed (not "no banners"): error + Retry.
+  final RxBool loadFailed = false.obs;
   final RxBool isSaving = false.obs;
   final RxList<StoreBannerModel> banners = <StoreBannerModel>[].obs;
 
@@ -37,7 +40,8 @@ class SellerStoreBannersController extends GetxController {
       return;
     }
     isLoading.value = true;
-    banners.assignAll(await _repo.list(storeId));
+    loadFailed.value = false;
+    banners.assignAll(await _repo.list(storeId, onFailed: () => loadFailed.value = true));
     isLoading.value = false;
   }
 

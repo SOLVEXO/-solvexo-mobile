@@ -6,7 +6,7 @@ import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_or
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_payment_methods_card.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_revenue_breakdown_card.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_revenue_chart.dart';
-import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_shimmer.dart';
+import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_top_products_card.dart';
 import 'package:book_store_app/app/modules/seller_analytics/widgets/analytics_traffic_donut.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
@@ -20,7 +20,10 @@ class OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.isLoadingOverview.value) return const AnalyticsShimmer();
+      if (controller.isLoadingOverview.value) return const ListSkeleton(rows: 4, rowHeight: 110);
+      if (controller.overviewFailed.value) {
+        return ErrorRetry(message: 'Could not load your analytics.', onRetry: controller.loadOverview);
+      }
 
       return CustomRefreshWrapper(
         onRefresh: controller.loadOverview,
@@ -41,9 +44,7 @@ class OverviewTab extends StatelessWidget {
                 data: controller.revenueBreakdown.value,
                 currency: controller.currency,
               ),
-            if (controller.revenueBreakdown.value.recurringSubscriptionRevenue >
-                0)
-              SizedBox(height: BaseSpacing.sm),
+            SizedBox(height: BaseSpacing.sm),
             AnalyticsRevenueChart(
               series: controller.revenueSeries,
               granularity: controller.chartGranularity.value,

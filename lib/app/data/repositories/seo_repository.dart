@@ -1,4 +1,5 @@
 import 'package:book_store_app/app/data/models/seo/seo_dashboard_model.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/app/network/api_error.dart';
 import 'package:book_store_app/app/data/models/seo/seo_meta_model.dart';
 import 'package:book_store_app/app/data/models/seo/seo_product_list_item_model.dart';
@@ -39,7 +40,7 @@ class SeoRepository {
     return data;
   }
 
-  Future<SeoDashboardModel?> getDashboard(String storeId) async {
+  Future<SeoDashboardModel?> getDashboard(String storeId, {void Function(Object error)? onError}) async {
     try {
       final response = await _client.get(ApiConstants.seoDashboard(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -47,15 +48,18 @@ class SeoRepository {
       }
       return null;
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      final lock = PlanLockedException.from(e);
+      if (lock == null) DioExceptionHandler.handleDioException(e);
+      onError?.call(lock ?? e);
       return null;
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getDashboard error: $e');
       return null;
     }
   }
 
-  Future<SeoMetaModel?> getStoreSeo(String storeId) async {
+  Future<SeoMetaModel?> getStoreSeo(String storeId, {void Function(Object error)? onError}) async {
     try {
       final response = await _client.get(ApiConstants.seoStoreMeta(storeId), requiresAuth: true);
       if (response.data['success'] == true) {
@@ -63,9 +67,12 @@ class SeoRepository {
       }
       return null;
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      final lock = PlanLockedException.from(e);
+      if (lock == null) DioExceptionHandler.handleDioException(e);
+      onError?.call(lock ?? e);
       return null;
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getStoreSeo error: $e');
       return null;
     }
@@ -167,6 +174,7 @@ class SeoRepository {
     String storeId, {
     int page = 1,
     int limit = 20,
+    void Function(Object error)? onError,
   }) async {
     try {
       final response = await _client.get(
@@ -187,9 +195,12 @@ class SeoRepository {
       }
       return (items: <SeoProductListItemModel>[], total: 0, pages: 0);
     } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
+      final lock = PlanLockedException.from(e);
+      if (lock == null) DioExceptionHandler.handleDioException(e);
+      onError?.call(lock ?? e);
       return (items: <SeoProductListItemModel>[], total: 0, pages: 0);
     } catch (e) {
+      onError?.call(e);
       debugPrint('❌ getProducts error: $e');
       return (items: <SeoProductListItemModel>[], total: 0, pages: 0);
     }

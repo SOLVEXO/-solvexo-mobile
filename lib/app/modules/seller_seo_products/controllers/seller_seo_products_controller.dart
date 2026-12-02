@@ -1,4 +1,5 @@
 import 'package:book_store_app/app/data/models/seo/seo_product_list_item_model.dart';
+import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
 import 'package:book_store_app/app/data/repositories/seo_repository.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +17,12 @@ class SellerSeoProductsController extends GetxController {
   final ScrollController scrollController = ScrollController();
 
   final RxBool isLoading = true.obs;
+
+  /// The list could not be loaded (error + Retry, never the empty state).
+  final RxBool loadFailed = false.obs;
+
+  /// The plan has no product SEO tools (server 403): the locked card.
+  final RxnString lockedMessage = RxnString();
   final RxBool isLoadingMore = false.obs;
   final RxBool hasMore = true.obs;
   final RxBool isSavingProduct = false.obs;
@@ -57,8 +64,16 @@ class SellerSeoProductsController extends GetxController {
   @override
   Future<void> refresh() async {
     isLoading.value = true;
+    loadFailed.value = false;
+    lockedMessage.value = null;
     _page = 1;
-    final result = await _repo.getProducts(storeId, page: _page, limit: _limit);
+    final result = await _repo.getProducts(storeId, page: _page, limit: _limit, onError: (e) {
+      if (e is PlanLockedException) {
+        lockedMessage.value = e.message;
+      } else {
+        loadFailed.value = true;
+      }
+    });
     products.assignAll(result.items);
     hasMore.value = _page < result.pages;
     isLoading.value = false;

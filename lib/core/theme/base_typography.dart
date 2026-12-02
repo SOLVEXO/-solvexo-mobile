@@ -14,37 +14,78 @@ class BaseTypography {
   /// app language is Urdu and as a fallback for Urdu glyphs otherwise.
   static const String urduFontFamily = 'NotoNastaliqUrdu';
 
-  static TextStyle _s(double size, FontWeight weight, {double? height, Color? color}) => TextStyle(
-        fontFamily: fontFamily,
-        fontFamilyFallback: const [urduFontFamily],
-        fontSize: size,
-        fontWeight: weight,
-        height: height,
-        color: color ?? BaseColors.onSurfaceLight,
-        letterSpacing: size >= 24 ? -0.4 : 0,
-      );
+  /// Optical size match between Nastaliq and Inter.
+  static const double urduScale = 0.92;
 
-  static TextStyle displayLarge({Color? color}) => _s(34, FontWeight.w800, height: 1.15, color: color);
-  static TextStyle displayMedium({Color? color}) => _s(28, FontWeight.w800, height: 1.2, color: color);
+  // Calm mobile scale (Luxe v2). Weights stay at w600 or lighter; w700+ is
+  // reserved for one or two hero figures (e.g. an order total).
+  //   screen heading 22/w600  section 17/w600  card title 15/w500
+  //   body 14/w400 (1.4)      caption 12/w400  button 15/w600  app bar 17/w600
+  static TextStyle _s(
+    double size,
+    FontWeight weight, {
+    double? height,
+    Color? color,
+  }) => TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: const [urduFontFamily],
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color ?? BaseColors.onSurfaceLight,
+    letterSpacing: 0,
+  );
 
-  static TextStyle headlineLarge({Color? color}) => _s(24, FontWeight.w700, height: 1.25, color: color);
-  static TextStyle headlineMedium({Color? color}) => _s(20, FontWeight.w700, height: 1.3, color: color);
-  static TextStyle headlineSmall({Color? color}) => _s(18, FontWeight.w600, height: 1.3, color: color);
+  /// Luxe display serif (Fraunces, bundled) for titles and big numbers.
+  static const String displayFamily = 'Fraunces';
 
-  static TextStyle titleLarge({Color? color}) => _s(17, FontWeight.w600, height: 1.3, color: color);
-  static TextStyle titleMedium({Color? color}) => _s(15, FontWeight.w600, height: 1.35, color: color);
-  static TextStyle titleSmall({Color? color}) => _s(13, FontWeight.w600, height: 1.35, color: color);
+  static TextStyle _d(double size, {double? height, Color? color}) => TextStyle(
+    fontFamily: displayFamily,
+    fontFamilyFallback: const [urduFontFamily],
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    height: height,
+    color: color ?? BaseColors.onSurfaceLight,
+    letterSpacing: -0.2,
+  );
 
-  static TextStyle bodyLarge({Color? color}) => _s(16, FontWeight.w400, height: 1.45, color: color);
-  static TextStyle bodyMedium({Color? color}) => _s(14, FontWeight.w400, height: 1.45, color: color);
-  static TextStyle bodySmall({Color? color}) => _s(12.5, FontWeight.w400, height: 1.4, color: color);
+  static TextStyle displayLarge({Color? color}) =>
+      _d(26, height: 1.15, color: color);
+  static TextStyle displayMedium({Color? color}) =>
+      _d(24, height: 1.15, color: color);
 
-  static TextStyle labelLarge({Color? color}) => _s(14, FontWeight.w600, height: 1.2, color: color);
-  static TextStyle labelMedium({Color? color}) => _s(12, FontWeight.w600, height: 1.2, color: color);
-  static TextStyle labelSmall({Color? color}) => _s(11, FontWeight.w600, height: 1.2, color: color);
+  static TextStyle headlineLarge({Color? color}) =>
+      _d(22, height: 1.2, color: color);
+  static TextStyle headlineMedium({Color? color}) =>
+      _d(22, height: 1.2, color: color);
+  static TextStyle headlineSmall({Color? color}) =>
+      _s(17, FontWeight.w600, height: 1.3, color: color);
+
+  static TextStyle titleLarge({Color? color}) =>
+      _d(17, height: 1.3, color: color);
+  static TextStyle titleMedium({Color? color}) =>
+      _s(15, FontWeight.w500, height: 1.35, color: color);
+  static TextStyle titleSmall({Color? color}) =>
+      _s(14, FontWeight.w500, height: 1.35, color: color);
+
+  static TextStyle bodyLarge({Color? color}) =>
+      _s(15, FontWeight.w400, height: 1.4, color: color);
+  static TextStyle bodyMedium({Color? color}) =>
+      _s(14, FontWeight.w400, height: 1.4, color: color);
+  static TextStyle bodySmall({Color? color}) =>
+      _s(12, FontWeight.w400, height: 1.4, color: color);
+
+  static TextStyle labelLarge({Color? color}) =>
+      _s(15, FontWeight.w600, height: 1.2, color: color);
+  static TextStyle labelMedium({Color? color}) =>
+      _s(12, FontWeight.w500, height: 1.2, color: color);
+  static TextStyle labelSmall({Color? color}) =>
+      _s(11, FontWeight.w500, height: 1.2, color: color);
 
   static TextTheme textTheme(Brightness brightness, {bool urdu = false}) {
-    final onSurface = brightness == Brightness.dark ? BaseColors.onSurfaceDark : BaseColors.onSurfaceLight;
+    final onSurface = brightness == Brightness.dark
+        ? BaseColors.onSurfaceDark
+        : BaseColors.onSurfaceLight;
     final theme = TextTheme(
       displayLarge: displayLarge(color: onSurface),
       displayMedium: displayMedium(color: onSurface),
@@ -63,10 +104,13 @@ class BaseTypography {
     );
     // Nastaliq sits tall: give it the main family and more line height.
     if (!urdu) return theme;
+    // Nastaliq runs visually larger than Inter at the same size, so it is
+    // scaled down (0.92) while the line height stays generous.
     TextStyle? u(TextStyle? t) => t?.copyWith(
-          fontFamily: urduFontFamily,
-          height: (t.height ?? 1.3) * 1.3,
-        );
+      fontFamily: urduFontFamily,
+      fontSize: (t.fontSize ?? 14) * urduScale,
+      height: (t.height ?? 1.3) * 1.3,
+    );
     return theme.copyWith(
       displayLarge: u(theme.displayLarge),
       displayMedium: u(theme.displayMedium),

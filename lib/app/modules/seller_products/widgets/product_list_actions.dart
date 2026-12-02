@@ -7,6 +7,11 @@ import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/money.dart';
 import 'package:book_store_app/app/modules/seller_products/controllers/seller_products_controller.dart';
+import 'package:book_store_app/app/modules/seller/widgets/seller_sheet.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,23 +24,18 @@ class ProductsTabsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(children: [
-            for (final t in ProductsTab.values)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: ChoiceChip(
-                  key: Key('ptab_${t.name}'),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  label: Text('${t.label} (${controller.countForTab(t)})'),
-                  selected: controller.selectedTab.value == t,
-                  onSelected: (_) => controller.setTab(t),
-                ),
-              ),
-          ]),
-        ));
+    return Obx(() {
+      final selected = controller.selectedTab.value;
+      final counts = {for (final t in ProductsTab.values) t: controller.countForTab(t)};
+      return SellerFilterChipRow<ProductsTab>(
+        values: ProductsTab.values,
+        selected: selected,
+        labelOf: (t) => t.label,
+        countOf: (t) => counts[t],
+        keyOf: (t) => Key('ptab_${t.name}'),
+        onSelected: controller.setTab,
+      );
+    });
   }
 }
 
@@ -50,30 +50,27 @@ class ProductsSelectionBar extends StatelessWidget {
       if (!controller.selecting) return const SizedBox.shrink();
       final ids = controller.selectedIds.toList();
       final busy = ids.any(controller.busyIds.contains);
-      return Material(
-        color: Theme.of(context).colorScheme.secondaryContainer,
+      final cs = Theme.of(context).colorScheme;
+      return Container(
+        decoration: BoxDecoration(color: cs.surface, border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: .7)))),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
             child: Row(children: [
-              IconButton(
-                tooltip: 'Clear selection',
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: controller.clearSelection,
-                icon: const Icon(Icons.close_rounded),
+              Semantics(
+                button: true,
+                label: 'Clear selection',
+                child: GestureDetector(
+                  onTap: controller.clearSelection,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(width: 48, height: 48, child: Icon(Icons.close_rounded, color: cs.onSurface)),
+                ),
               ),
-              Expanded(child: Text('${ids.length} selected')),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: busy ? null : () => _run(context, ids, true),
-                child: const Text('Activate'),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: busy ? null : () => _run(context, ids, false),
-                child: const Text('Deactivate'),
-              ),
+              Expanded(child: Text('${ids.length} selected', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: cs.onSurface))),
+              LuxeButton(label: 'Activate', expand: false, height: 44, style: LuxeButtonStyle.ghost, onPressed: busy ? null : () => _run(context, ids, true)),
+              const SizedBox(width: 8),
+              LuxeButton(label: 'Deactivate', expand: false, height: 44, style: LuxeButtonStyle.ink, onPressed: busy ? null : () => _run(context, ids, false)),
             ]),
           ),
         ),
@@ -89,7 +86,8 @@ class ProductsSelectionBar extends StatelessWidget {
 
 /// The server's per-product reasons for anything it did not change.
 Future<void> showSkipped(List<String> skipped) => Get.dialog(AlertDialog(
-      title: Text('${skipped.length} not changed'),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text('${skipped.length} not changed', style: const TextStyle(fontFamily: Luxe.serif, fontWeight: FontWeight.w600)),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,13 +95,7 @@ Future<void> showSkipped(List<String> skipped) => Get.dialog(AlertDialog(
           children: [for (final s in skipped) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s))],
         ),
       ),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: () => Get.back(),
-          child: const Text('OK'),
-        ),
-      ],
+      actions: [LuxeButton(label: 'OK', expand: false, height: 44, onPressed: () => Get.back())],
     ));
 
 /// Inline price / stock edit (validated before the call).
@@ -123,7 +115,7 @@ class InlineEditSheet extends StatefulWidget {
   final String? Function(String) validate;
   final Future<bool> Function(String) save;
 
-  static Future<void> price(SellerProductsController c, SellerProduct p) => Get.bottomSheet(
+  static Future<void> price(SellerProductsController c, SellerProduct p) => showSellerSheet(
         InlineEditSheet(
           title: 'Price',
           initial: p.price % 1 == 0 ? p.price.toInt().toString() : p.price.toString(),
@@ -131,11 +123,9 @@ class InlineEditSheet extends StatefulWidget {
           validate: SellerProductsController.validatePrice,
           save: (v) => c.setPrice(p, v),
         ),
-        isScrollControlled: true,
-        backgroundColor: Get.theme.colorScheme.surface,
       );
 
-  static Future<void> stock(SellerProductsController c, SellerProduct p) => Get.bottomSheet(
+  static Future<void> stock(SellerProductsController c, SellerProduct p) => showSellerSheet(
         InlineEditSheet(
           title: 'Stock',
           initial: p.stock?.toString() ?? '',
@@ -143,8 +133,6 @@ class InlineEditSheet extends StatefulWidget {
           validate: SellerProductsController.validateStock,
           save: (v) => c.setStock(p, v),
         ),
-        isScrollControlled: true,
-        backgroundColor: Get.theme.colorScheme.surface,
       );
 
   @override
@@ -176,44 +164,30 @@ class _InlineEditSheetState extends State<InlineEditSheet> {
   @override
   Widget build(BuildContext context) {
     final symbol = StoreCurrency.symbol;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Edit ${widget.title.toLowerCase()}', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
-        TextField(
+    return SellerSheetFrame(
+      title: 'Edit ${widget.title.toLowerCase()}',
+      children: [
+        LuxeField(
           key: const Key('inlineEditField'),
+          label: widget.isPrice && symbol.isNotEmpty ? '${widget.title} ($symbol)' : widget.title,
           controller: _c,
-          autofocus: true,
           keyboardType: TextInputType.numberWithOptions(decimal: widget.isPrice),
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: widget.title,
-            prefixText: widget.isPrice && symbol.isNotEmpty ? '$symbol ' : null,
-            errorText: _error,
-            border: const OutlineInputBorder(),
-          ),
+          errorText: _error,
         ),
-        const SizedBox(height: 12),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save'),
-        ),
-      ]),
+        const SizedBox(height: 16),
+        LuxeButton(label: 'Save', loading: _busy, height: 52, onPressed: _busy ? null : _submit),
+      ],
     );
   }
 }
 
 /// Raw-status label for the card (null = use the stock-based badge).
-(String, Color)? rawStatusLabel(SellerProduct p, ColorScheme c) {
-  if (p.pausedByPlan) return ('Paused – plan ended', c.error);
+(String, LuxeTone)? rawStatusLabel(SellerProduct p) {
+  if (p.pausedByPlan) return ('Paused – plan ended', LuxeTone.bad);
   return switch (p.rawStatus) {
-    'pending_review' => ('In review', const Color(0xFF7A4B00)),
-    'rejected' => ('Needs changes', c.error),
-    'inactive' => ('Inactive', c.outline),
+    'pending_review' => ('In review', LuxeTone.warn),
+    'rejected' => ('Needs changes', LuxeTone.bad),
+    'inactive' => ('Inactive', LuxeTone.muted),
     _ => null,
   };
 }
@@ -232,6 +206,7 @@ class PremiumOfferSheet extends StatefulWidget {
         PremiumOfferSheet(controller: c, product: p),
         isScrollControlled: true,
         backgroundColor: Get.theme.colorScheme.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       );
 
   @override
@@ -298,86 +273,61 @@ class _PremiumOfferSheetState extends State<PremiumOfferSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final small = TextStyle(fontSize: 12, height: 1.4, color: cs.onSurfaceVariant);
     final e = _estimate;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Premium offer', style: t.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text('Edudeen Premium members get this discount on top of the platform\'s member discount. '
-            'A product is in Premium or in a platform sale, not both.',
-            style: t.textTheme.bodySmall),
+    return SellerSheetFrame(
+      title: 'Premium offer',
+      subtitle: 'Edudeen Premium members get this discount on top of the platform\'s member discount. '
+          'A product is in Premium or in a platform sale, not both.',
+      children: [
         if (widget.product.inPlatformSale) ...[
-          const SizedBox(height: 8),
-          Text('This product is in a platform sale.', style: TextStyle(color: t.colorScheme.error)),
+          const SellerNoteCard(tone: LuxeTone.bad, icon: Icons.sell_outlined, text: 'This product is in a platform sale.'),
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 12),
-        TextField(
+        LuxeField(
           key: const Key('premiumPercent'),
+          label: 'Member discount (%, 1 to 50)',
           controller: _c,
-          autofocus: true,
           keyboardType: TextInputType.number,
-          onSubmitted: (_) => _save(),
-          decoration: InputDecoration(
-            labelText: 'Member discount',
-            suffixText: '%',
-            helperText: '1 to 50',
-            errorText: _error,
-            border: const OutlineInputBorder(),
-          ),
+          errorText: _error,
         ),
         const SizedBox(height: 12),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: e != null
-                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Your earnings', style: t.textTheme.titleSmall),
-                    const SizedBox(height: 4),
-                    Text('At ${Money.format(e.price, e.currency)}: platform fee ${Money.format(e.fee, e.currency)}, '
-                        'you get ${Money.format(e.net, e.currency)}.',
-                        key: const Key('earningsLine')),
-                    if (e.reason != null) Text(e.reason!, style: t.textTheme.bodySmall),
-                    if (e.premium != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                          'Members pay ${Money.format(e.premium!.memberPrice, e.currency)}'
-                          '${e.premium!.platformFunded > 0 ? ' (Edudeen adds ${Money.format(e.premium!.platformFunded, e.currency)})' : ''}: '
-                          'platform fee ${Money.format(e.premium!.fee, e.currency)}, you get ${Money.format(e.premium!.net, e.currency)}.',
-                          key: const Key('memberEarningsLine')),
-                    ] else if (e.premiumAsked) ...[
-                      const SizedBox(height: 6),
-                      Text('Members would not pay less than the normal price here, so no member price applies.',
-                          key: const Key('memberEarningsLine'), style: t.textTheme.bodySmall),
-                    ],
-                    const SizedBox(height: 4),
-                    Text('Member orders are paid at the member price; each order shows what you earn.',
-                        style: t.textTheme.bodySmall),
-                  ])
-                : _estimateFailed
-                    ? Row(children: [
-                        const Expanded(child: Text('Could not load your earnings.')),
-                        TextButton(
-                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                          onPressed: _loadEstimate,
-                          child: const Text('Retry'),
-                        ),
-                      ])
-                    : const Skeleton(height: 48, width: double.infinity, cornerRadius: 8),
-          ),
+        LuxeSurface(
+          padding: const EdgeInsets.all(14),
+          child: e != null
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Your earnings', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                  const SizedBox(height: 4),
+                  Text('At ${Money.format(e.price, e.currency)}: platform fee ${Money.format(e.fee, e.currency)}, '
+                      'you get ${Money.format(e.net, e.currency)}.',
+                      key: const Key('earningsLine')),
+                  if (e.reason != null) Text(e.reason!, style: small),
+                  if (e.premium != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                        'Members pay ${Money.format(e.premium!.memberPrice, e.currency)}'
+                        '${e.premium!.platformFunded > 0 ? ' (Edudeen adds ${Money.format(e.premium!.platformFunded, e.currency)})' : ''}: '
+                        'platform fee ${Money.format(e.premium!.fee, e.currency)}, you get ${Money.format(e.premium!.net, e.currency)}.',
+                        key: const Key('memberEarningsLine')),
+                  ] else if (e.premiumAsked) ...[
+                    const SizedBox(height: 6),
+                    Text('Members would not pay less than the normal price here, so no member price applies.',
+                        key: const Key('memberEarningsLine'), style: small),
+                  ],
+                  const SizedBox(height: 4),
+                  Text('Member orders are paid at the member price; each order shows what you earn.', style: small),
+                ])
+              : _estimateFailed
+                  ? Row(children: [
+                      const Expanded(child: Text('Could not load your earnings.')),
+                      LuxeButton(label: 'Retry', style: LuxeButtonStyle.ghost, expand: false, height: 44, onPressed: _loadEstimate),
+                    ])
+                  : const Skeleton(height: 48, width: double.infinity, cornerRadius: 12),
         ),
-        const SizedBox(height: 12),
-        FilledButton(
-          key: const Key('savePremium'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: _busy ? null : _save,
-          child: _busy
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save'),
-        ),
-      ]),
+        const SizedBox(height: 16),
+        LuxeButton(key: const Key('savePremium'), label: 'Save', loading: _busy, height: 52, onPressed: _busy ? null : _save),
+      ],
     );
   }
 }

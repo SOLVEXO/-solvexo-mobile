@@ -256,7 +256,7 @@ void main() {
     // ── SELLER ───────────────────────────────────────────────────────────────
     final seller = await login(_seller);
     print('seller logged in: ${seller.userId} role=${seller.role}');
-    final stores = await SellerRepository().getMyStores();
+    final stores = await SellerRepository().getMyStores() ?? [];
     final sid = stores.firstOrNull?.id;
     print('seller stores: ${stores.map((s) => s.id).toList()}');
     if (sid != null) await AppPreferences.saveStoreId(sid);

@@ -53,7 +53,7 @@ class CartIconWithCount extends StatelessWidget {
               child: CustomText(
                 text: count > 9 ? "9+" : count.toString(),
                 color: AppColors.white,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             );

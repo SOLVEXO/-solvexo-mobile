@@ -1,3 +1,4 @@
+import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,25 +27,14 @@ class PermissionRationale {
 
   /// true = user wants to continue to the system prompt.
   static Future<bool> ask(PermissionKind k) async {
-    final r = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text(title(k)),
-        content: Text(body(k)),
-        actions: [
-          TextButton(
-            key: const Key('rationaleNotNow'),
-            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Get.back(result: false),
-            child: Text('Not now'.tr),
-          ),
-          FilledButton(
-            key: const Key('rationaleContinue'),
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-            onPressed: () => Get.back(result: true),
-            child: Text('Continue'.tr),
-          ),
-        ],
-      ),
+    final r = await LuxeDialog.show(
+      icon: Icons.lock_outline_rounded,
+      title: title(k),
+      message: body(k),
+      confirmLabel: 'Continue',
+      cancelLabel: 'Not now',
+      confirmKey: const Key('rationaleContinue'),
+      cancelKey: const Key('rationaleNotNow'),
     );
     return r == true;
   }

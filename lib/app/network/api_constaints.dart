@@ -1,28 +1,38 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConstants {
-  // Backend URL. Production by default; point the app at a local API without
-  // editing code by passing a compile-time define:
+  // Backend URL. Release builds use production unless API_BASE_URL is given.
+  // Debug and profile builds NEVER fall back to production: with no define
+  // they use the local API on this machine. Point them elsewhere with:
   //   iOS simulator / macOS / web : flutter run --dart-define=API_BASE_URL=http://localhost:3009
   //   Android emulator            : flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3009
   //   real phone (same Wi-Fi)     : flutter run --dart-define=API_BASE_URL=http://<your-LAN-IP>:3009
   // The REST routes live under `<baseUrl>/api`; sockets connect to `<baseUrl>/messaging`
   // and `<baseUrl>/notifications`, so no trailing slash and no `/api` in the define.
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: "https://api.edudeen.com",
-  );
+  static const String productionUrl = 'https://api.edudeen.com';
+  static const String localUrl = 'http://localhost:3009';
+  static const String _define = String.fromEnvironment('API_BASE_URL');
+
+  /// The URL a build talks to: the define if given; otherwise production for
+  /// release builds only and the local API for debug/profile builds.
+  static String resolveBaseUrl({required String define, required bool release}) =>
+      define.isNotEmpty ? define : (release ? productionUrl : localUrl);
+
+  static const String baseUrl = _define != '' ? _define : (kReleaseMode ? productionUrl : localUrl);
   static const String apiPrefix = "$baseUrl/api";
 
   /// True when the build still points at the production API.
   static bool get isProduction => baseUrl.contains('api.edudeen.com');
 
-  /// Debug builds must not exercise new flows against production. Called once
+  /// True when a debug/profile build was started without API_BASE_URL.
+  static bool get usesLocalDefault => _define.isEmpty && !kReleaseMode;
+
+  /// Non-release builds must not exercise flows against production. Called once
   /// from `main()`; only prints, never blocks the app.
   static void warnIfDebugBuildUsesProduction() {
-    if (kDebugMode && isProduction) {
+    if (!kReleaseMode && isProduction) {
       debugPrint(
-        '\n⚠️⚠️⚠️  DEBUG BUILD IS POINTING AT PRODUCTION ($baseUrl)  ⚠️⚠️⚠️\n'
+        '\n⚠️⚠️⚠️  NON-RELEASE BUILD IS POINTING AT PRODUCTION ($baseUrl)  ⚠️⚠️⚠️\n'
         '    Pass --dart-define=API_BASE_URL=http://10.0.2.2:3009 (Android emulator)\n'
         '    or  --dart-define=API_BASE_URL=http://localhost:3009 (iOS simulator).\n',
       );
@@ -162,6 +172,7 @@ class ApiConstants {
     double? minRating,
     String? sortBy,
     String? classLevel,
+    String? campaignId,
   }) {
     String url = '$apiPrefix/products/products-by-category';
     List<String> queryParams = [];
@@ -171,6 +182,8 @@ class ApiConstants {
     if (categoryId != null && categoryId.isNotEmpty) {
       queryParams.add('id=$categoryId');
     }
+    // Products that joined a platform sale (docs §5.3).
+    if (campaignId != null && campaignId.isNotEmpty) queryParams.add('campaignId=$campaignId');
     queryParams.add('page=$page');
     queryParams.add('limit=$limit');
     if (productType != null && productType.isNotEmpty) {
@@ -191,6 +204,13 @@ class ApiConstants {
 
     return '$url?${queryParams.join('&')}';
   }
+
+  /// Public, read-only: a store's latest reviews, paged (store page Reviews tab).
+  static String publicStoreReviews(String storeId, {int page = 1, int limit = 10}) =>
+      '$apiPrefix/rating/store/$storeId/reviews?page=$page&limit=$limit';
+
+  /// Public home shelf: best sellers by units on paid orders.
+  static String bestsellers({int limit = 10}) => '$apiPrefix/products/bestsellers?limit=$limit';
 
   // ============ Address Endpoints ============
   static const String addAdresses = "$baseUrl/address/add-address";
@@ -357,6 +377,8 @@ class ApiConstants {
       "$apiPrefix/inventory/stock-history/$storeId/$productId";
   static String sellerOrders(String storeId) =>
       "$apiPrefix/orders/seller-orders/$storeId";
+  static String sellerOrderDetail(String storeId, String orderId) =>
+      "$apiPrefix/orders/seller-orders/$storeId/$orderId";
   static String sellerFreeClaims(String storeId) =>
       "$apiPrefix/orders/seller-free-claims/$storeId";
   static String markOrderPaid(String orderId) =>

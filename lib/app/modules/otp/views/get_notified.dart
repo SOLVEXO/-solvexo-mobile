@@ -33,7 +33,7 @@ class GetNotified extends StatelessWidget {
                 text: "Get notified about important stuff",
                 fontFamily: AppTextStyles.headingFontFamily,
                 fontSize: AppFontSize.large,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
               CustomText(
                 text: "We will notify you when",
@@ -101,7 +101,7 @@ class GetNotified extends StatelessWidget {
         spacing: 15,
         children: [
           SvgIcon(assetName: assetName),
-          CustomText(text: text, fontSize: AppFontSize.small),
+          Expanded(child: CustomText(text: text, fontSize: AppFontSize.small)),
         ],
       ),
     );

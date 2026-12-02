@@ -1,13 +1,12 @@
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:get/get.dart';
 import 'package:book_store_app/app/data/models/analytics/revenue_point_model.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/theme/base_typography.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/currency_formatter.dart';
 
 /// Interactive revenue-over-time line chart — tap/drag any point to see its
@@ -26,34 +25,16 @@ class AnalyticsRevenueChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(BaseSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(BaseRadius.lg),
-        boxShadow: BaseShadows.forLevel(BaseElevation.level1),
-      ),
-      child: Column(
+    return LuxeSurface(padding: const EdgeInsets.all(16), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'Revenue Over Time',
-            color: AppColors.black2,
-            fontSize: AppFontSize.extraSmall,
-            fontWeight: FontWeight.w700,
-          ),
+          Text('Revenue Over Time', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w700, fontFamily: Luxe.serif)),
           SizedBox(height: BaseSpacing.md),
           if (series.isEmpty || series.every((s) => s.netRevenue == 0))
             SizedBox(
-              height: 180,
+              height: 120,
               child: Center(
-                child: CustomText(
-                  text: 'No revenue in this period',
-                  color: AppColors.gray600,
-                  fontSize: AppFontSize.tiny,
-                  fontWeight: FontWeight.w600,
-                ),
+                child: Text('No revenue in this period', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             )
           else
@@ -76,7 +57,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
           show: true,
           drawVerticalLine: false,
           horizontalInterval: (maxY == 0 ? 10 : maxY * 1.2) / 4,
-          getDrawingHorizontalLine: (_) => FlLine(color: AppColors.lightGrey2, strokeWidth: 1),
+          getDrawingHorizontalLine: (_) => FlLine(color: Get.theme.colorScheme.outlineVariant, strokeWidth: 1),
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
@@ -86,12 +67,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 40,
-              getTitlesWidget: (value, meta) => CustomText(
-                text: CurrencyFormatter.compact(value, currency),
-                color: AppColors.gray600,
-                fontWeight: FontWeight.w600,
-                fontSize: 9.5,
-              ),
+              getTitlesWidget: (value, meta) => Text(CurrencyFormatter.compact(value, currency), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -104,12 +80,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
                 if (i < 0 || i >= series.length) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: CustomText(
-                    text: _dateLabel(series[i].date),
-                    color: AppColors.gray600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 9.5,
-                  ),
+                  child: Text(_dateLabel(series[i].date), style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 );
               },
             ),
@@ -117,12 +88,12 @@ class AnalyticsRevenueChart extends StatelessWidget {
         ),
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => AppColors.black2,
+            getTooltipColor: (_) => Get.theme.colorScheme.onSurface,
             getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
               final point = series[s.x.toInt()];
               return LineTooltipItem(
                 '${_dateLabel(point.date)}\n${CurrencyFormatter.amount(point.netRevenue, currency)}',
-                BaseTypography.labelSmall(color: AppColors.white).copyWith(fontWeight: FontWeight.w600),
+                BaseTypography.labelSmall(color: Get.theme.colorScheme.surface).copyWith(fontWeight: FontWeight.w600),
               );
             }).toList(),
           ),
@@ -131,8 +102,9 @@ class AnalyticsRevenueChart extends StatelessWidget {
           LineChartBarData(
             spots: spots,
             isCurved: true,
+            preventCurveOverShooting: true,
             curveSmoothness: 0.25,
-            color: AppColors.primaryColor,
+            color: Luxe.brand,
             barWidth: 2.5,
             dotData: FlDotData(show: series.length <= 14),
             belowBarData: BarAreaData(
@@ -140,7 +112,7 @@ class AnalyticsRevenueChart extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.primaryColor.withOpacity(0.25), AppColors.primaryColor.withOpacity(0.0)],
+                colors: [Luxe.brand.withOpacity(0.25), Luxe.brand.withOpacity(0.0)],
               ),
             ),
           ),

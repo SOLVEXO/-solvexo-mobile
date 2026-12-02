@@ -1,7 +1,6 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/core/theme/base_shadows.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
@@ -20,16 +19,9 @@ class WorksheetTrialPromoCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(BaseSpacing.md),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppColors.primaryColor,
-              AppColors.primaryColor.withOpacity(0.75),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: Luxe.heroGradient,
           borderRadius: BorderRadius.circular(BaseRadius.xl),
-          boxShadow: BaseShadows.forLevel(BaseElevation.level2),
+          boxShadow: Luxe.shadowSoft(false),
         ),
         child: Row(
           children: [
@@ -38,12 +30,12 @@ class WorksheetTrialPromoCard extends StatelessWidget {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.white.withOpacity(0.18),
+                color: Colors.white.withOpacity(0.18),
                 borderRadius: BorderRadius.circular(BaseRadius.md),
               ),
               child: const Icon(
                 Icons.auto_awesome_rounded,
-                color: AppColors.white,
+                color: Colors.white,
                 size: 24,
               ),
             ),
@@ -54,14 +46,14 @@ class WorksheetTrialPromoCard extends StatelessWidget {
                 children: [
                   CustomText(
                     text: 'Try our free AI Worksheet Builder',
-                    color: AppColors.white,
+                    color: Colors.white,
                     fontSize: AppFontSize.small2,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   SizedBox(height: BaseSpacing.xxs / 2),
                   CustomText(
                     text: 'Generate a custom worksheet in seconds — no sign-up needed',
-                    color: AppColors.white.withOpacity(0.9),
+                    color: Colors.white.withOpacity(0.9),
                     fontSize: AppFontSize.tiny,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -72,7 +64,7 @@ class WorksheetTrialPromoCard extends StatelessWidget {
             SizedBox(width: BaseSpacing.xs),
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: 16,
             ),
           ],

@@ -35,8 +35,7 @@ class OtpController extends BaseController {
   final CartRepository _cartRepository;
 
   AuthController get _authController {
-    if (!Get.isRegistered<AuthController>()) Get.put(AuthController());
-    return Get.find<AuthController>();
+    return AuthController.to;
   }
 
   final int otpLength = 6;

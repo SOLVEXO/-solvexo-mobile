@@ -1,11 +1,8 @@
-import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
-import 'package:book_store_app/app/components/custom_text_field.dart';
 import 'package:book_store_app/app/modules/seller_onboarding/controllers/seller_onboarding_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
-import 'package:book_store_app/utils/dimens.dart';
+import 'package:book_store_app/app/modules/seller_onboarding/widgets/onboarding_option_card.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,77 +13,60 @@ class Step2StoreInfoForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppDimen.allPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppDimen.allPadding),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(
-                AppDimen.serviceCountTileRadius + 4,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.black.withOpacity(0.05),
-                  blurRadius: 12,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CustomText(
-                  text: 'Set up your store',
-                  fontFamily: AppTextStyles.headingFontFamily,
-                  fontSize: AppFontSize.regular,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.black,
-                  textAlign: TextAlign.center,
-                ),
-                const CustomText(
-                  text:
-                      'You can always update these details later from Settings.',
-                  fontSize: AppFontSize.verySmall,
-                  color: AppColors.grey,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                _LogoUpload(controller: controller),
-                const SizedBox(height: 20),
-                _FieldLabel(label: 'Store Name', required: true),
-                const SizedBox(height: 6),
-                CustomTextField(
-                  controller: controller.storeNameCtrl,
-                  onChanged: (v) => controller.storeName.value = v,
-                  hintText: 'e.g. Creative Classroom Resources',
-                  isborder: true,
-                  fillColor: AppColors.textfldFillColor,
-                ),
-                const SizedBox(height: 16),
-                _CategoryField(controller: controller),
-                const SizedBox(height: 16),
-                _CurrencyField(controller: controller),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Store Description', optional: true),
-                const SizedBox(height: 6),
-                CustomTextField(
-                  controller: controller.storeDescCtrl,
-                  onChanged: (v) => controller.storeDescription.value = v,
-                  hintText: 'Tell buyers what makes your store special...',
-                  isborder: true,
-                  fillColor: AppColors.textfldFillColor,
-                  maxLines: 4,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const OnboardingStepHeader(
+          title: 'Tell us about your store',
+          hint: 'You can always update these details later from Settings.',
+        ),
+        _LogoUpload(controller: controller),
+        const SizedBox(height: 18),
+        LuxeField(
+          key: const Key('store_name'),
+          label: 'Store name *',
+          controller: controller.storeNameCtrl,
+          onChanged: (v) => controller.storeName.value = v,
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 16),
+        SellerFormSection(
+          title: 'Store category',
+          child: Obx(() => SellerPickerField(
+                text: controller.storeCategory.value,
+                placeholder: 'Select your main category',
+                loading: controller.isLoadingCategories.value,
+                onTap: controller.pickCategory,
+              )),
+        ),
+        const SizedBox(height: 16),
+        SellerFormSection(
+          title: 'Store currency *',
+          hint: "This is the currency for your prices and payouts. It can't be changed after your store is created.",
+          child: Obx(() => SellerPickerField(
+                text: controller.storeCurrency.value,
+                placeholder: 'Select the currency for your prices',
+                onTap: controller.pickCurrency,
+              )),
+        ),
+        const SizedBox(height: 16),
+        LuxeField(
+          key: const Key('store_desc'),
+          label: 'Store description (optional)',
+          controller: controller.storeDescCtrl,
+          onChanged: (v) => controller.storeDescription.value = v,
+          maxLines: 4,
+        ),
+        Obx(() {
+          if (controller.canProceed) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text('Store name and currency are required to continue.',
+                style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+          );
+        }),
+      ]),
     );
   }
 }
@@ -97,252 +77,44 @@ class _LogoUpload extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final cs = Theme.of(context).colorScheme;
+    return LuxeSurface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppDimen.serviceCountTileRadius),
-      ),
-      child: Row(
-        children: [
-          Obx(() {
-            final hasFile = controller.logoFile.value != null;
-            return GestureDetector(
-              onTap: controller.pickLogo,
-              child: Container(
-                width: 70,
-                height: 70,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(
-                    AppDimen.serviceCountTileRadius,
-                  ),
-                  border: Border.all(
-                    color: AppColors.primaryColor.withOpacity(0.5),
-                    width: 1.5,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: hasFile
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          AppDimen.serviceCountTileRadius,
-                        ),
-                        child: CommonImageView(
-                          file: controller.logoFile.value,
-                          fit: BoxFit.cover,
-                          width: 70,
-                          height: 70,
-                        ),
-                      )
-                    : const Icon(
-                        Icons.camera_alt_outlined,
-                        size: 28,
-                        color: AppColors.primaryColor,
-                      ),
-              ),
-            );
-          }),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CustomText(
-                  text: 'Upload your store logo',
-                  fontSize: AppFontSize.verySmall,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.black,
-                ),
-                const SizedBox(height: 4),
-                const CustomText(
-                  text:
-                      'PNG or JPG, min 200×200px.\nHelps buyers recognise your brand.',
-                  fontSize: AppFontSize.tiny,
-                  color: AppColors.grey,
-                ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: controller.pickLogo,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Obx(
-                      () => CustomText(
-                        text: controller.logoFile.value != null
-                            ? 'Change Photo'
-                            : 'Choose File',
-                        fontSize: AppFontSize.tiny,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryColor,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryField extends StatelessWidget {
-  final SellerOnboardingController controller;
-  const _CategoryField({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _FieldLabel(label: 'Store Category'),
-        const SizedBox(height: 6),
-        Obx(
-          () => GestureDetector(
-            onTap: controller.pickCategory,
+      child: Row(children: [
+        Obx(() {
+          final file = controller.logoFile.value;
+          return GestureDetector(
+            onTap: controller.pickLogo,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                color: AppColors.textfldFillColor,
-                borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                border: Border.all(color: AppColors.lightGrey, width: 0.3),
+                borderRadius: BorderRadius.circular(16),
+                color: cs.surfaceContainerHighest,
+                border: Border.all(color: cs.outlineVariant),
+                image: file != null ? DecorationImage(image: FileImage(file), fit: BoxFit.cover) : null,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: CustomText(
-                      text: controller.storeCategory.value.isEmpty
-                          ? 'Select your main category...'
-                          : controller.storeCategory.value,
-                      fontSize: AppFontSize.verySmall,
-                      color: controller.storeCategory.value.isEmpty
-                          ? AppColors.grey
-                          : AppColors.black,
-                    ),
-                  ),
-                  controller.isLoadingCategories.value
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryColor,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 20,
-                          color: AppColors.grey,
-                        ),
-                ],
-              ),
+              child: file == null ? Icon(Icons.add_a_photo_outlined, color: cs.primary) : null,
             ),
-          ),
+          );
+        }),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Store logo', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface)),
+            const SizedBox(height: 2),
+            Text('PNG or JPG, at least 200×200 px.', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            const SizedBox(height: 6),
+            Obx(() => TextButton(
+                  key: const Key('pick_logo'),
+                  style: TextButton.styleFrom(minimumSize: const Size(64, 44), padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                  onPressed: controller.pickLogo,
+                  child: Text(controller.logoFile.value != null ? 'Change photo' : 'Choose file',
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                )),
+          ]),
         ),
-      ],
-    );
-  }
-}
-
-class _CurrencyField extends StatelessWidget {
-  final SellerOnboardingController controller;
-  const _CurrencyField({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _FieldLabel(label: 'Store Currency', required: true),
-        const SizedBox(height: 6),
-        Obx(
-          () => GestureDetector(
-            onTap: controller.pickCurrency,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: AppColors.textfldFillColor,
-                borderRadius: BorderRadius.circular(AppDimen.borderRadius),
-                border: Border.all(color: AppColors.lightGrey, width: 0.3),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: CustomText(
-                      text: controller.storeCurrency.value.isEmpty
-                          ? 'Select the currency for your prices...'
-                          : controller.storeCurrency.value,
-                      fontSize: AppFontSize.verySmall,
-                      color: controller.storeCurrency.value.isEmpty
-                          ? AppColors.grey
-                          : AppColors.black,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 20,
-                    color: AppColors.grey,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        const CustomText(
-          text:
-              "This is the currency for your prices and payouts. It can't be changed after your store is created.",
-          fontSize: AppFontSize.tiny,
-          color: AppColors.grey,
-        ),
-      ],
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  final String label;
-  final bool required;
-  final bool optional;
-
-  const _FieldLabel({
-    required this.label,
-    this.required = false,
-    this.optional = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        CustomText(
-          text: label,
-          fontSize: AppFontSize.verySmall,
-          fontWeight: FontWeight.w600,
-          color: AppColors.black2,
-        ),
-        if (required)
-          const CustomText(
-            text: ' *',
-            fontSize: AppFontSize.verySmall,
-            fontWeight: FontWeight.w600,
-            color: AppColors.red,
-          ),
-        if (optional)
-          const CustomText(
-            text: ' (optional)',
-            fontSize: AppFontSize.tiny,
-            color: AppColors.grey,
-          ),
-      ],
+      ]),
     );
   }
 }

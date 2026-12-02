@@ -16,6 +16,9 @@ class SellerActivityLogController extends GetxController {
   final TextEditingController searchController = TextEditingController();
 
   final RxBool isLoading = true.obs;
+
+  /// The list request failed (not "no activity"): error + Retry.
+  final RxBool loadFailed = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxBool isExporting = false.obs;
   final RxList<ActivityLogModel> logs = <ActivityLogModel>[].obs;
@@ -71,6 +74,7 @@ class SellerActivityLogController extends GetxController {
   Future<void> loadLogs() async {
     if (_storeId.isEmpty) return;
     isLoading.value = true;
+    loadFailed.value = false;
     _page = 1;
     try {
       final result = await _repo.getLogs(
@@ -80,6 +84,7 @@ class SellerActivityLogController extends GetxController {
         search: searchQuery.value,
         from: _fmt(from.value),
         to: _fmt(to.value),
+        onFailed: () => loadFailed.value = true,
       );
       logs.assignAll(result.items);
       _hasMore = result.hasMore;

@@ -1,3 +1,6 @@
+import 'package:book_store_app/core/design/luxe_overlays.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'dart:typed_data';
 
 import 'package:book_store_app/app/data/models/orders/digital_download_file_model.dart';
@@ -46,41 +49,30 @@ class DigitalDownloadService {
   }
 
   Future<DigitalDownloadFile?> _pick(List<DigitalDownloadFile> files) {
-    return Get.bottomSheet<DigitalDownloadFile>(
-      SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Text('Choose a file',
-                style: Get.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                itemCount: files.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (_, i) {
-                  final f = files[i];
-                  return ListTile(
-                    leading: Icon(
-                      f.mimeType.contains('pdf')
-                          ? Icons.picture_as_pdf_outlined
-                          : Icons.insert_drive_file_outlined,
-                    ),
-                    title: Text(f.fileName),
-                    subtitle: f.size == null ? null : Text(_size(f.size!)),
-                    onTap: () => Get.back(result: f),
-                  );
-                },
+    return LuxeSheet.show<DigitalDownloadFile>(
+      title: 'Choose a file',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final f in files)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LuxeSurface(
+                child: LuxeListItem(
+                  title: f.fileName,
+                  subtitle: f.size == null ? null : _size(f.size!),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: Luxe.gold.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)),
+                    child: Icon(f.mimeType.contains('pdf') ? Icons.picture_as_pdf_outlined : Icons.insert_drive_file_outlined, size: 20, color: Luxe.goldDeep),
+                  ),
+                  onTap: () => Get.back(result: f),
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
-      backgroundColor: Get.theme.colorScheme.surface,
-      isScrollControlled: true,
     );
   }
 

@@ -16,6 +16,9 @@ class AiGenerationDetailController extends GetxController {
 
   final RxBool isLoading = true.obs;
   final RxBool isAccepting = false.obs;
+
+  /// True when the load failed or the generation does not exist.
+  final RxBool loadFailed = false.obs;
   final Rx<AiGenerationModel?> generation = Rx<AiGenerationModel?>(null);
 
   @override
@@ -28,13 +31,18 @@ class AiGenerationDetailController extends GetxController {
     _storeId = await AppPreferences.getStoreId() ?? '';
     if (_storeId.isEmpty) {
       debugPrint('⚠️ AiGenerationDetailController: no storeId in prefs');
+      loadFailed.value = true;
       isLoading.value = false;
       return;
     }
     isLoading.value = true;
     generation.value = await _repo.getGeneration(_storeId, generationId);
+    loadFailed.value = generation.value == null;
     isLoading.value = false;
   }
+
+  /// Re-reads the generation (Retry, pull to refresh).
+  Future<void> reload() => _load();
 
   Future<void> accept({bool applyToProduct = false}) async {
     if (isAccepting.value) return;

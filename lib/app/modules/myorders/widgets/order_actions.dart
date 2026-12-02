@@ -5,7 +5,7 @@ import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/review_item_picker_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/theme/base_spacing.dart';
-import 'package:book_store_app/core/widgets/buttons/base_buttons.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,20 +22,22 @@ class OrderActions extends StatelessWidget {
         children: [
           if (order.canReview) ...[
             Expanded(
-              child: OutlineButton(
+              child: LuxeButton(
+                style: LuxeButtonStyle.ghost,
+                height: 46,
                 onPressed: () => ReviewItemPickerSheet.show(context, order),
-                label: 'Review',
-                compact: true,
+                label: 'Review'.tr,
               ),
             ),
           ],
           if (order.canRequestReturn) ...[
             SizedBox(width: BaseSpacing.xs + 2),
             Expanded(
-              child: DangerButton(
+              child: LuxeButton(
+                style: LuxeButtonStyle.danger,
+                height: 46,
                 onPressed: () => Get.toNamed(Routes.refundRequestView, arguments: order),
-                label: 'Request Refund',
-                compact: true,
+                label: 'Request Refund'.tr,
               ),
             ),
           ],
@@ -44,10 +46,11 @@ class OrderActions extends StatelessWidget {
     }
 
     if (order.canCancel) {
-      return DangerButton(
+      return LuxeButton(
+        style: LuxeButtonStyle.danger,
+        height: 46,
         onPressed: () => controller.confirmCancel(context, order.orderId),
-        label: 'Cancel Order',
-        compact: true,
+        label: 'Cancel Order'.tr,
       );
     }
 

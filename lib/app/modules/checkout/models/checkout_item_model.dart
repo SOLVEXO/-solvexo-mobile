@@ -11,6 +11,10 @@ class CheckoutItem {
   final int quantity;
   final String productType; // 'physical' or 'digital'
 
+  /// The line's own (seller) currency: `price` is denominated in it, which
+  /// can differ from the checkout's currency.
+  final String? currency;
+
   /// Non-null only when a subscriber (member) discount was applied
   /// server-side — `price` already reflects the discounted amount, this is
   /// the pre-discount unit price kept for strikethrough display.
@@ -27,6 +31,7 @@ class CheckoutItem {
     required this.quantity,
     this.productType = 'physical',
     this.originalPrice,
+    this.currency,
   });
 
   bool get hasMemberDiscount => originalPrice != null && originalPrice! > price;
@@ -45,6 +50,7 @@ class CheckoutItem {
       quantity: json['quantity'],
       productType: json['productType'] as String? ?? 'physical',
       originalPrice: json['originalPrice'] != null ? double.parse(json['originalPrice'].toString()) : null,
+      currency: json['currency'] as String?,
     );
   }
 

@@ -1,9 +1,8 @@
 import 'package:book_store_app/app/components/common_image_view.dart';
-import 'package:book_store_app/app/components/custom_text.dart';
+import 'package:book_store_app/app/data/models/common_models/store_status_style.dart';
 import 'package:book_store_app/app/modules/seller_store_profile/controllers/seller_store_profile_controller.dart';
-import 'package:book_store_app/config/resources/app_colors.dart';
-import 'package:book_store_app/config/resources/app_text_styles.dart';
-import 'package:book_store_app/utils/app_font_size.dart';
+import 'package:book_store_app/core/design/luxe.dart';
+import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -17,150 +16,112 @@ class StoreProfileHero extends StatelessWidget {
       final s = c.store.value;
       final coverUrl = s?.coverImage ?? '';
       final logoUrl = s?.logo ?? '';
-
-      return Container(
-        width: double.infinity,
-        clipBehavior: Clip.hardEdge,
-        decoration: const BoxDecoration(gradient: AppColors.appbarGradient),
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            if (coverUrl.isNotEmpty) ...[
-              Positioned.fill(
-                child: CommonImageView(url: coverUrl, fit: BoxFit.cover),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.black.withOpacity(0.15),
-                        AppColors.black.withOpacity(0.55),
-                      ],
+      final status = storeStatusStyle(s?.status ?? '');
+      final category = c.categoryName;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(gradient: Luxe.heroGradient),
+          child: Stack(
+            children: [
+              if (coverUrl.isNotEmpty) ...[
+                Positioned.fill(
+                  child: CommonImageView(url: coverUrl, fit: BoxFit.cover),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: .2),
+                          Colors.black.withValues(alpha: .65),
+                        ],
+                      ),
                     ),
+                  ),
+                ),
+              ],
+              SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                          gradient: Luxe.goldGradient,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                        ),
+                        alignment: Alignment.center,
+                        child: logoUrl.isEmpty
+                            ? Text(
+                                c.initials,
+                                style: const TextStyle(
+                                  fontFamily: Luxe.serif,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: Luxe.onGold,
+                                ),
+                              )
+                            : ClipOval(
+                                child: CommonImageView(
+                                  url: logoUrl,
+                                  fit: BoxFit.cover,
+                                  width: 84,
+                                  height: 84,
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        s?.name ?? '',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: Luxe.serif,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          if (category != '—')
+                            LuxeBadge(
+                              category,
+                              tone: LuxeTone.gold,
+                              icon: Icons.category_outlined,
+                              dark: true,
+                            ),
+                          if (s != null)
+                            LuxeBadge(
+                              status.label,
+                              tone:
+                                  status.label.toLowerCase().startsWith(
+                                    'active',
+                                  )
+                                  ? LuxeTone.ok
+                                  : LuxeTone.warn,
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                MediaQuery.of(context).padding.top > 0 ? 20 : 30,
-                20,
-                52,
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 84,
-                    height: 84,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.appbarGradient,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.black.withOpacity(0.2),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: logoUrl.isEmpty
-                        ? CustomText(
-                            text: c.initials,
-                            fontSize: AppFontSize.large,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                          )
-                        : ClipOval(
-                            child: CommonImageView(
-                              url: logoUrl,
-                              fit: BoxFit.cover,
-                              width: 84,
-                              height: 84,
-                            ),
-                          ),
-                  ),
-                  const SizedBox(height: 14),
-                  CustomText(
-                    text: s?.name ?? '',
-                    fontFamily: AppTextStyles.headingFontFamily,
-                    fontSize: AppFontSize.medium,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      StorePill(
-                        label: s?.categoryId ?? '',
-                        bgColor: AppColors.white.withOpacity(0.18),
-                        textColor: AppColors.white,
-                        icon: Icons.category_rounded,
-                      ),
-                      const SizedBox(width: 8),
-                      StorePill(
-                        label: 'Active',
-                        bgColor: AppColors.darkGreen.withOpacity(0.9),
-                        textColor: AppColors.white,
-                        icon: Icons.circle,
-                        iconSize: 7,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       );
     });
-  }
-}
-
-class StorePill extends StatelessWidget {
-  final String label;
-  final Color bgColor;
-  final Color textColor;
-  final IconData icon;
-  final double iconSize;
-
-  const StorePill({
-    super.key,
-    required this.label,
-    required this.bgColor,
-    required this.textColor,
-    required this.icon,
-    this.iconSize = 12,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: iconSize, color: textColor),
-          const SizedBox(width: 5),
-          CustomText(
-            text: label,
-            fontSize: AppFontSize.tiny,
-            fontWeight: FontWeight.w600,
-            color: textColor,
-          ),
-        ],
-      ),
-    );
   }
 }

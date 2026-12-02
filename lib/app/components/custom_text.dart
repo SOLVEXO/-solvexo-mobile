@@ -3,7 +3,6 @@ import 'package:book_store_app/config/resources/app_text_styles.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 
 class CustomText extends StatelessWidget {
   final String text;
@@ -49,8 +48,11 @@ class CustomText extends StatelessWidget {
 
       style: TextStyle(
         color: color,
-        fontSize: fontSize.sp,
-        // fontSize: fontSize,
+        // The size is the literal value from the Luxe type scale. It used to go
+        // through responsive_sizer's `.sp`, which rendered 14 as 9.5 on a 360x640
+        // phone and 12.6 on a Pixel (unreadably small on small devices); the
+        // text scale the user chose (up to 1.3) is applied by the app.
+        fontSize: fontSize,
         letterSpacing: letterSpacing ?? 0.0,
         fontFamily: fontFamily,
         // Inter has no Urdu glyphs; Urdu text falls back to Nastaliq.

@@ -8,7 +8,8 @@ import 'package:book_store_app/app/modules/profile/controllers/profile_controlle
 import 'package:book_store_app/app/modules/seller/utils/plan_lapse.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/app/services/account_switch_prompt.dart';
-import 'package:book_store_app/config/resources/app_icons.dart';
+import 'package:book_store_app/app/modules/seller_home/controllers/seller_home_controller.dart';
+import 'package:book_store_app/app/modules/seller_messages/controllers/seller_messaging_badge_controller.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/custom_alert_dialog_util.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -18,16 +19,22 @@ import 'package:book_store_app/app/services/legal_links.dart';
 import 'package:get/get.dart';
 
 class SettingsTile {
-  final String emoji;
+  final IconData icon;
   final String title;
+  final String? subtitle;
   final String? trailing;
+
+  /// Count pill (returns waiting, unread messages). Read when the menu builds.
+  final int badge;
   final bool isDanger;
   final VoidCallback? onTap;
 
   const SettingsTile({
-    required this.emoji,
+    required this.icon,
     required this.title,
+    this.subtitle,
     this.trailing,
+    this.badge = 0,
     this.isDanger = false,
     this.onTap,
   });
@@ -62,187 +69,102 @@ class SellerSettingsController extends GetxController {
   // ── Store settings ──────────────────────────────────────────────────────────
   final RxString storeName = ''.obs;
 
-  // ── Sections ─────────────────────────────────────────────────────────────────
-  List<SettingsSection> get sections => [
-    SettingsSection(
-      header: 'STORE',
-      tiles: [
+  /// Store card data (real values only; blank = hidden).
+  final RxString storeLogo = ''.obs;
+  final RxString storeStatus = ''.obs;
+
+  /// How many stores this seller has (legacy sellers can have several).
+  final RxInt storeCount = 1.obs;
+
+  /// Opens the store picker for a seller with several stores; with one store
+  /// (the normal case) it opens that store's profile instead (the picker would
+  /// only bounce back to the Dashboard).
+  void openStoreCard() {
+    if (storeCount.value > 1) {
+      Get.toNamed(Routes.sellerStores);
+    } else {
+      Get.toNamed(Routes.sellerStoreProfile);
+    }
+  }
+
+  int get _returnsWaiting =>
+      Get.isRegistered<SellerHomeController>() ? (Get.find<SellerHomeController>().summary.value?.actions.returnsPending ?? 0) : 0;
+
+  int get _unreadMessages =>
+      Get.isRegistered<SellerMessagingBadgeController>() ? Get.find<SellerMessagingBadgeController>().unreadCount.value : 0;
+
+  // ── Sections (only entries whose screen exists in the app) ───────────────────
+  List<SettingsSection> get sections {
+    final returns = _returnsWaiting;
+    final unread = _unreadMessages;
+    return [
+      SettingsSection(header: 'Run your store', tiles: [
+        SettingsTile(icon: Icons.inventory_2_outlined, title: 'Inventory', subtitle: 'Stock & low-stock limits', onTap: () => Get.toNamed(Routes.sellerInventory)),
         SettingsTile(
-          emoji: AppIcons.profileIcon,
-          title: 'Store Profile',
-          trailing: storeName.value,
-          onTap: () => Get.toNamed(Routes.sellerStoreProfile),
+          icon: Icons.undo_rounded,
+          title: 'Returns & refunds',
+          subtitle: returns > 0 ? '$returns waiting' : 'Requests and refunds',
+          badge: returns,
+          onTap: () => Get.toNamed(Routes.sellerReturns),
         ),
         SettingsTile(
-          emoji: AppIcons.starOutlined,
-          title: AppFeatures.digitalPurchases ? 'Plan & Billing' : 'Plan',
+          icon: Icons.chat_bubble_outline_rounded,
+          title: 'Messages',
+          subtitle: unread > 0 ? '$unread unread' : 'Buyer conversations',
+          badge: unread,
+          onTap: () => Get.toNamed(Routes.sellerMessages),
+        ),
+        SettingsTile(icon: Icons.groups_outlined, title: 'Students', subtitle: 'Course roster', onTap: () => Get.toNamed(Routes.sellerStudents)),
+      ]),
+      SettingsSection(header: 'Money', tiles: [
+        SettingsTile(icon: Icons.account_balance_wallet_outlined, title: 'Finance', subtitle: 'Earnings, payouts, statements', onTap: () => Get.toNamed(Routes.sellerFinance)),
+        SettingsTile(
+          icon: Icons.workspace_premium_outlined,
+          title: AppFeatures.digitalPurchases ? 'Plan & billing' : 'Plan',
+          subtitle: plan.value.isNotEmpty ? plan.value : null,
           onTap: () => Get.toNamed(Routes.sellerPlatformPlan),
         ),
+      ]),
+      SettingsSection(header: 'Grow', tiles: [
+        SettingsTile(icon: Icons.sell_outlined, title: 'Platform sales', subtitle: 'Join mega sales', onTap: () => Get.toNamed(Routes.sellerPlatformSales)),
+        SettingsTile(icon: Icons.bolt_rounded, title: 'Promotions', subtitle: 'Paid placement', onTap: () => Get.toNamed(Routes.sellerPromotions)),
+        SettingsTile(icon: Icons.card_giftcard_rounded, title: 'Coupons & discounts', onTap: () => Get.toNamed(Routes.sellerCoupons)),
+        SettingsTile(icon: Icons.military_tech_outlined, title: 'Loyalty & rewards', onTap: () => Get.toNamed(Routes.sellerLoyalty)),
+        SettingsTile(icon: Icons.public_rounded, title: 'SEO', onTap: () => Get.toNamed(Routes.sellerSeo)),
+        SettingsTile(icon: Icons.auto_awesome_outlined, title: 'AI Studio', subtitle: 'Create with AI', onTap: () => Get.toNamed(Routes.sellerAiStudio)),
+      ]),
+      SettingsSection(header: 'Your store', tiles: [
+        SettingsTile(icon: Icons.storefront_outlined, title: 'Store profile', subtitle: storeName.value.isNotEmpty ? storeName.value : null, onTap: () => Get.toNamed(Routes.sellerStoreProfile)),
+        SettingsTile(icon: Icons.view_carousel_outlined, title: 'Storefront banners', onTap: () => Get.toNamed(Routes.sellerStoreBanners)),
+        SettingsTile(icon: Icons.local_shipping_outlined, title: 'Shipping', subtitle: 'Zones & delivery days', onTap: () => Get.toNamed(Routes.sellerShipping)),
+        SettingsTile(icon: Icons.settings_outlined, title: 'Store settings', subtitle: 'COD, returns, ships from', onTap: () => Get.toNamed(Routes.sellerStoreSettings)),
+      ]),
+      SettingsSection(header: 'Account', tiles: [
+        SettingsTile(icon: Icons.person_outline_rounded, title: 'Edit profile', onTap: () => Get.toNamed(Routes.sellerEditProfile)),
+        SettingsTile(icon: Icons.lock_outline_rounded, title: 'Password & security', onTap: () => Get.toNamed(Routes.sellerPasswordSecurity)),
         SettingsTile(
-          emoji: AppIcons.billsIcon,
-          title: 'Finance & Payouts',
-          onTap: () => Get.toNamed(Routes.sellerFinance),
-        ),
-        SettingsTile(
-          emoji: AppIcons.reportIcon,
-          title: 'Activity Log',
-          onTap: () => Get.toNamed(Routes.sellerActivityLog),
-        ),
-      ],
-    ),
-    SettingsSection(
-      header: 'GROWTH',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.saleIcon,
-          title: 'Coupons & Discounts',
-          onTap: () => Get.toNamed(Routes.sellerCoupons),
-        ),
-        SettingsTile(
-          emoji: AppIcons.coinIcon,
-          title: 'Loyalty & Rewards',
-          onTap: () => Get.toNamed(Routes.sellerLoyalty),
-        ),
-        SettingsTile(
-          emoji: AppIcons.dashboardIcon,
-          title: 'Storefront Banners',
-          onTap: () => Get.toNamed(Routes.sellerStoreBanners),
-        ),
-        SettingsTile(
-          emoji: AppIcons.dashboardIcon,
-          title: 'Store settings',
-          onTap: () => Get.toNamed(Routes.sellerStoreSettings),
-        ),
-        SettingsTile(
-          emoji: AppIcons.dashboardIcon,
-          title: 'Shipping',
-          onTap: () => Get.toNamed(Routes.sellerShipping),
-        ),
-        SettingsTile(
-          emoji: AppIcons.dashboardIcon,
-          title: 'Students',
-          onTap: () => Get.toNamed(Routes.sellerStudents),
-        ),
-        SettingsTile(
-          emoji: AppIcons.dashboardIcon,
-          title: 'Inventory',
-          onTap: () => Get.toNamed(Routes.sellerInventory),
-        ),
-        SettingsTile(
-          emoji: AppIcons.anylaticsIcon,
-          title: 'Platform sales',
-          onTap: () => Get.toNamed(Routes.sellerPlatformSales),
-        ),
-        SettingsTile(
-          emoji: AppIcons.anylaticsIcon,
-          title: 'Promotions',
-          onTap: () => Get.toNamed(Routes.sellerPromotions),
-        ),
-        SettingsTile(
-          emoji: AppIcons.aiStudioIcon,
-          title: 'AI Studio',
-          onTap: () => Get.toNamed(Routes.sellerAiStudio),
-        ),
-        SettingsTile(
-          emoji: AppIcons.searchIcon,
-          title: 'SEO',
-          onTap: () => Get.toNamed(Routes.sellerSeo),
-        ),
-      ],
-    ),
-    SettingsSection(
-      header: 'NOTIFICATIONS',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.notificationIcon,
-          title: 'New Orders',
-          trailing: newOrdersNotif.value ? 'On' : 'Off',
+          icon: Icons.notifications_none_rounded,
+          title: 'Notifications',
+          subtitle: 'Orders ${newOrdersNotif.value ? 'on' : 'off'} · Messages ${customerMessagesNotif.value ? 'on' : 'off'} · Low stock ${lowStockNotif.value ? 'on' : 'off'}',
           onTap: () => Get.toNamed(Routes.sellerNotifications),
         ),
-        SettingsTile(
-          emoji: AppIcons.messageIcon,
-          title: 'Customer Messages',
-          trailing: customerMessagesNotif.value ? 'On' : 'Off',
-          onTap: () => Get.toNamed(Routes.sellerNotifications),
-        ),
-        SettingsTile(
-          emoji: AppIcons.alertIcon,
-          title: 'Low Stock Alerts',
-          trailing: lowStockNotif.value ? 'On' : 'Off',
-          onTap: () => Get.toNamed(Routes.sellerNotifications),
-        ),
-      ],
-    ),
-    SettingsSection(
-      header: 'ACCOUNT',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.editIcon,
-          title: 'Edit Profile',
-          onTap: () => Get.toNamed(Routes.sellerEditProfile),
-        ),
-        SettingsTile(
-          emoji: AppIcons.privacy,
-          title: 'Password & Security',
-          onTap: () => Get.toNamed(Routes.sellerPasswordSecurity),
-        ),
+        SettingsTile(icon: Icons.history_rounded, title: 'Activity log', onTap: () => Get.toNamed(Routes.sellerActivityLog)),
         // Checklist #5: switch-to-buyer (or create-buyer-account).
-        SettingsTile(
-          emoji: AppIcons.shoppingBag,
-          title: 'Switch to buyer account',
-          onTap: AccountSwitchPrompt.toBuyer,
-        ),
-      ],
-    ),
-    SettingsSection(
-      header: 'SUPPORT',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.emailIcon,
-          title: 'Contact Us',
-          onTap: () => Get.toNamed(Routes.contactUsView),
-        ),
-      ],
-    ),
-    // R7: store-compliance pages (seller panel stays English).
-    SettingsSection(
-      header: 'LEGAL',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.privacy,
-          title: 'Privacy Policy',
-          onTap: () => LegalLinks.open(LegalLinks.privacyPolicy),
-        ),
-        SettingsTile(
-          emoji: AppIcons.privacy,
-          title: 'Terms of Service',
-          onTap: () => LegalLinks.open(LegalLinks.termsOfService),
-        ),
-        SettingsTile(
-          emoji: AppIcons.deleteIcon,
-          title: 'Delete account on the website',
-          onTap: () => LegalLinks.open(LegalLinks.deleteAccount),
-        ),
-      ],
-    ),
-    SettingsSection(
-      header: 'DANGER ZONE',
-      tiles: [
-        SettingsTile(
-          emoji: AppIcons.logoutIcon,
-          title: 'Logout',
-          isDanger: true,
-          onTap: signOut,
-        ),
-        SettingsTile(
-          emoji: AppIcons.deleteIcon,
-          title: 'Delete Account',
-          isDanger: true,
-          onTap: deleteAccount,
-        ),
-      ],
-    ),
-  ];
+        SettingsTile(icon: Icons.shopping_bag_outlined, title: 'Switch to buyer account', subtitle: 'Shop on Edudeen', onTap: AccountSwitchPrompt.toBuyer),
+      ]),
+      SettingsSection(header: 'Support & legal', tiles: [
+        SettingsTile(icon: Icons.mail_outline_rounded, title: 'Contact us', onTap: () => Get.toNamed(Routes.contactUsView)),
+        // R7: store-compliance pages (seller panel stays English).
+        SettingsTile(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', onTap: () => LegalLinks.open(LegalLinks.privacyPolicy)),
+        SettingsTile(icon: Icons.description_outlined, title: 'Terms of service', onTap: () => LegalLinks.open(LegalLinks.termsOfService)),
+        SettingsTile(icon: Icons.delete_outline_rounded, title: 'Delete account on the website', onTap: () => LegalLinks.open(LegalLinks.deleteAccount)),
+      ]),
+      SettingsSection(header: 'Sign out', tiles: [
+        SettingsTile(icon: Icons.logout_rounded, title: 'Logout', isDanger: true, onTap: signOut),
+        SettingsTile(icon: Icons.delete_forever_outlined, title: 'Delete account', isDanger: true, onTap: deleteAccount),
+      ]),
+    ];
+  }
 
   @override
   void onInit() {
@@ -290,7 +212,11 @@ class SellerSettingsController extends GetxController {
     final store = await _repo.getStoreById(storeId);
     if (store != null) {
       storeName.value = store.name;
+      storeLogo.value = store.logo;
+      storeStatus.value = store.status;
     }
+    final mine = await _repo.getMyStores();
+    if (mine != null && mine.isNotEmpty) storeCount.value = mine.length;
   }
 
   void _applyUser(UserModel? user) {
@@ -339,7 +265,10 @@ class SellerSettingsController extends GetxController {
     await _authRepository.logout();
     StoreCurrency.code.value = '';
     if (Get.isRegistered<AuthController>()) {
-      Get.find<AuthController>().currentUser.value = null;
+      // The next login form opens in Buyer mode.
+      await Get.find<AuthController>().resetToBuyerAfterSignOut();
+    } else {
+      await AppPreferences.saveIntentRole('user');
     }
     if (Get.isRegistered<ProfileController>()) {
       Get.find<ProfileController>().user.value = null;
@@ -417,7 +346,7 @@ class SellerSettingsController extends GetxController {
                         if (result.ok) {
                           Get.back();
                           ToastUtil.showToast('Account deleted successfully');
-                          await Get.find<AuthController>().logout();
+                          await AuthController.to.logout();
                         } else {
                           error.value = result.message ?? 'Failed to delete account';
                         }
